@@ -176,8 +176,10 @@ class ChecksSheet(unittest.TestCase):
         import dataclasses
         from checkmodel.measures_reference import compute_measures
         from checkmodel.outputs_reference import compute_outputs
+        # yearly growth of the factor at which the state occurs; the residual
+        # mix of 2024 is lower than that of 2025 used before, so it takes 9%
         states = (("Location-based", "EF_GridLB_Change", 8.0),
-                  ("Market-based", "EF_ResidualMB_Change", 8.0),
+                  ("Market-based", "EF_ResidualMB_Change", 9.0),
                   ("Market-based", "EF_ResidualMB_Change", 10.0))
         for basis, rid, pct in states:
             ins = tuple(dataclasses.replace(r, published_value=pct)
@@ -267,10 +269,8 @@ class ChecksSheet(unittest.TestCase):
             gb = _as_bool(got)
             for n in out.checks:
                 self.assertEqual(gb[n], out.checks[n], (basis, n))
-        # and a full rebuild at that rate: every cached Measures, MACC and
-        # Checks value (from the reference) equals the formula evaluation.
-        # (Disclosure caches Sens_RankStab_AnyChanged as 0/1 while the name
-        # is a count, a separate Phase 5 matter, so it is not asserted here.)
+        # and a full rebuild at that rate: every cached Measures, MACC,
+        # Checks and Disclosure value equals the formula evaluation.
         ins = tuple(dataclasses.replace(r, published_value=infl.published_value)
                     if r.id == "Fin_CoC_ChemSpecialty" else r
                     for r in self.ds.inputs)
@@ -279,7 +279,8 @@ class ChecksSheet(unittest.TestCase):
         bad, n = compare_cached(data)
         self.assertGreater(n, 0)
         bad = [x for x in bad
-               if x.split("!", 1)[0] in ("Measures", "MACC", "Checks")]
+               if x.split("!", 1)[0] in ("Measures", "MACC", "Checks",
+                                         "Disclosure")]
         self.assertEqual(bad, [])
 
     def test_annuity_check_can_fail(self):

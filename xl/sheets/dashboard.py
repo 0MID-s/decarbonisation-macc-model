@@ -1,10 +1,11 @@
-"""Dashboard (plan 05-04, OUT-03, D-07 to D-10): headline tiles, selector
-display, three charts, navigation and one-page print.
+"""Dashboard: headline tiles, selector display, three charts, navigation and
+one-page print.
 
-Links only. The formulas on this sheet are =Name links, one CHOOSE per helper
-cell for the selected basis, one ratio of two untagged helper cells and text
-labels. Nothing is calculated here; the owner sheets do the work.
+Links only. The formulas on this sheet are =Name links, CHOOSE for the
+selected basis, ratios of two linked figures of the same basis, and text
+labels. Nothing else is calculated here; the owner sheets do the work.
 """
+from checkmodel.exposure_reference import price_cross_check
 from checkmodel.outputs_reference import compute_outputs
 from xl.charts import bridge_chart, exposure_scenario_chart, macc_area_chart
 from xl.layout import dashboard_print, setup_sheet
@@ -32,6 +33,19 @@ R_CHART2 = 38
 R_DATA = 58
 
 TIER_KEYS = (("Low", "CP"), ("Central", "NDC"), ("High", "NZ50"))
+LOW_NOTE = ("Low scenario: the cost can be near zero or negative. Its carbon "
+            "price stays below the 2025 price that power bills already "
+            "contain, and that saving offsets the new ETS2 cost on fuels.")
+
+
+def cross_check_note(inputs):
+    """Text line: Central against official price assumptions, computed at
+    build for the default inputs (details on Notes)."""
+    cost = [c for k, c, _ in price_cross_check(inputs) if k == "official"][0]
+    return ("Central is one NGFS scenario in one model, not a forecast. With "
+            "official EU price assumptions the cost of not acting would be "
+            "EUR %.1f million (default inputs, computed at build; see Notes, "
+            "Price cross-check)." % (cost / 1e6))
 
 
 def build_dashboard(wb, styles, cells, dataset, cfg, out):
@@ -80,7 +94,7 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
 
     t = R_TILE
     for rr, h in ((t, 30), (t + 1, 26), (t + 2, 30), (t + 3, 26),
-                  (t + 4, 30), (t + 5, 26), (t + 6, 30), (t + 7, 30)):
+                  (t + 4, 44), (t + 5, 26), (t + 6, 30)):
         ws.set_row(rr, h)
     # (1) portfolio NPV
     c = 1
@@ -102,6 +116,14 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     label(t + 2, c, None,
           "tCO2e per year, net of all six measures; the MACC omits any "
           "negative one")
+    tile_cell(t + 3, c, "Dash_ContractSel", "=M_RC_AvgtSel", ref.contract_sel,
+              "tco2e")
+    label(t + 4, c, None,
+          "of which the renewable electricity contract. It lowers reported "
+          "market-based emissions, not the carbon bill")
+    tile_cell(t + 5, c, "Dash_ContractShare",
+              "=Dash_ContractSel/Dash_AbatedSel", ref.contract_share, "pct")
+    label(t + 6, c, None, "Share of the cut that comes from the contract")
     # (3) share of Scope 1+2
     c = 3
     label(t, c, '="Share of Scope 1+2 abated, "&Sel_Basis&" basis"',
@@ -111,6 +133,14 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     label(t + 2, c, None, "Scope 1+2 on the same basis, tCO2e")
     tile_cell(t + 3, c, "Dash_S12Sel",
               "=CHOOSE(M_BasisIdx,BL_S12_LB,BL_S12_MB)", ref.s12_sel, "tco2e")
+    label(t + 4, c, '=CHOOSE(M_BasisIdx,"Share abated on the market-based '
+          'basis","Share abated on the location-based basis")',
+          lab["other_basis"])
+    tile_cell(t + 5, c, "Dash_ShareOther",
+              "=CHOOSE(M_BasisIdx,Dash_ShareMB,Dash_ShareLB)",
+              ref.share_other, "pct")
+    label(t + 6, c, None, "Both bases have to be reported (GHG Protocol "
+          "Scope 2 Guidance, ESRS E1)")
     # (4) cost of not acting
     c = 4
     label(t, c, '="Cost of not acting, "&Sel_Scenario&" scenario"',
@@ -128,8 +158,6 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     tile_cell(t + 5, c, "Dash_CostNotActingDisc", "=Expo_DiscBAU_Sel",
               ref.disc_bau_sel, "eur")
     label(t + 6, c, None, "Same window, discounted at the real rate")
-    label(t + 7, c, None, "Under the Low scenario this can be negative: the "
-          "electricity bill falls when carbon prices fall (pass-through).")
     # (5) model checks
     c = 5
     label(t, c, None, "Model checks")
@@ -143,6 +171,11 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     sheet, cell = "Checks", "A1"
     cells.internal_link(ws, t + 5, c, sheet, cell, "Go to Checks", nav,
                         "Open the Checks sheet")
+
+    # --- two reading notes across the page, above the charts
+    cells.text(ws, t + 7, 1, LOW_NOTE, note)
+    if not dataset.synthetic:
+        cells.text(ws, t + 8, 1, cross_check_note(dataset.inputs), note)
 
     # --- chart data block (links only)
     d = R_DATA
@@ -170,6 +203,30 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
             cells.formula(ws, row, 2 + cc, "=" + nm + key,
                           styles.get("link", "eur"), value=v)
     first, last = hr + 1, hr + len(TIER_KEYS)
+
+    # --- the same result on both Scope 2 bases
+    b = last + 2
+    cells.text(ws, b, 1, "Result on both Scope 2 bases (average per year)",
+               sec)
+    for cc in range(2, LAST_COL + 1):
+        cells.blank(ws, b, cc, sec)
+    for cc, h in enumerate(("Basis", "Scope 1+2 before, tCO2e",
+                            "Abated, tCO2e", "Share abated",
+                            "of which the electricity contract, tCO2e")):
+        cells.text(ws, b + 1, 1 + cc, h, hdr)
+    for k, (title, x) in enumerate((("Location-based", "LB"),
+                                    ("Market-based", "MB"))):
+        row = b + 2 + k
+        s12, abated, share, contract = ref.bases[title]
+        cells.text(ws, row, 1, title, lbl)
+        for cc, (f, val, num) in enumerate((
+                ("=BL_S12_" + x, s12, "tco2e"),
+                ("=M_Total_t" + x, abated, "tco2e"),
+                ("=M_Total_t%s/BL_S12_%s" % (x, x), share, "pct"),
+                ("=M_RC_Avgt" + x, contract, "tco2e"))):
+            cells.formula(ws, row, 2 + cc, f, styles.get("link", num),
+                          value=val)
+        cells.define_name("Dash_Share" + x, "=%s!$E$%d" % (SHEET, row + 1))
 
     # --- charts (D-08): three new objects, formula-linked titles
     m = out["macc"]
@@ -206,6 +263,6 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     cells.text(ws, n + 6, 3, "Source of every figure: the sheet named in each "
                "link; inputs and sources are on Inputs and Sources.", note)
 
-    last_row = last + 1
+    last_row = b + 4
     dashboard_print(ws, last_row, LAST_COL + 1)
     return {"last_row": last_row, "first_col": FIRST_COL, "last_col": LAST_COL}

@@ -41,6 +41,11 @@ class OutputsResult:
     checks: Dict[str, bool]
     chk_master: str
     chk_fail_count: int
+    contract_sel: float
+    contract_share: float
+    share_other: float
+    # basis: Scope 1+2, abated, share, abated by the contract
+    bases: Dict[str, Tuple[float, float, float, float]]
     labels: Dict[str, object] = field(default_factory=dict)
     # named values behind linked_value()
     named: Dict[str, object] = field(default_factory=dict)
@@ -65,6 +70,12 @@ def compute_outputs(inputs, basis, scenario, direct_ets, overrides=None):
     abated = t_mb if mb else t_lb
     s12 = base.s12_mb_t if mb else base.s12_lb_t
     macc_total = sum(_excel_round0(w) for w in meas.chart_widths)
+    rc = meas.by_key("RC")
+    bases = {"Location-based": (base.s12_lb_t, t_lb, t_lb / base.s12_lb_t,
+                                rc.avg_t_lb),
+             "Market-based": (base.s12_mb_t, t_mb, t_mb / base.s12_mb_t,
+                              rc.avg_t_mb)}
+    other = "Location-based" if mb else "Market-based"
 
     sel = expo.scen[expo.sel_key]
     chart = {}
@@ -98,8 +109,10 @@ def compute_outputs(inputs, basis, scenario, direct_ets, overrides=None):
                              if m.key == "HP"),
         "Carbon_ICP_Level": float(next(
             r.published_value for r in inputs if r.id == "Carbon_ICP_Level")),
-        "Sens_RankStab_AnyChanged": int(any(
-            r.flag != "Same" for r in sens.rank_stab)),
+        # A count of changed ranks, as on the Sensitivity sheet.
+        "Sens_RankStab_AnyChanged": sum(
+            rank != r.rank_base for r in sens.rank_stab
+            for rank in (r.rank_r1, r.rank_r2, r.rank_r3)),
     }
     named["Expo_ICP_Level"] = named["Carbon_ICP_Level"]
     for m in meas.measures:
@@ -116,6 +129,7 @@ def compute_outputs(inputs, basis, scenario, direct_ets, overrides=None):
     labels = {
         "abated": "Abated per year, %s basis" % basis,
         "share": "Share of Scope 1+2 abated, %s basis" % basis,
+        "other_basis": "Share abated on the %s basis" % other.lower(),
         "npv_incl": "Including carbon cash savings, %s scenario, %s basis"
                     % (scenario, basis),
         "cost": "Cost of not acting, %s scenario" % scenario,
@@ -137,7 +151,9 @@ def compute_outputs(inputs, basis, scenario, direct_ets, overrides=None):
         cum_avoided_sel=sel.cum["avoided"], disc_bau_sel=sel.disc["total_bau"],
         disc_avoided_sel=sel.disc["avoided"], chart_block=chart,
         checks=checks, chk_master="OK" if fails == 0 else "ERROR",
-        chk_fail_count=fails, labels=labels, named=named)
+        chk_fail_count=fails, contract_sel=rc.avg_t_sel,
+        contract_share=rc.avg_t_sel / abated if abated else 0.0,
+        share_other=bases[other][2], bases=bases, labels=labels, named=named)
 
 
 _MKEYS = ("LED", "VSD", "HP", "PV", "Fleet", "RC")

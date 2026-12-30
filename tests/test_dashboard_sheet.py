@@ -57,6 +57,9 @@ SHAPES = (
     r"^=[A-Za-z_][A-Za-z0-9_]*$",
     r"^=CHOOSE\(M_BasisIdx,[A-Za-z0-9_]+,[A-Za-z0-9_]+\)$",
     r"^=Dash_AbatedSel/Dash_S12Sel$",
+    r"^=Dash_ContractSel/Dash_AbatedSel$",
+    r"^=M_Total_t(LB|MB)/BL_S12_\1$",      # share on one basis
+    r"^=CHOOSE\(M_BasisIdx,\"[^\"]*\",\"[^\"]*\"\)$",  # label of a tile
     r"^=(%s|%s)(&(%s|%s))*$" % (STR, SEL, STR, SEL),
 )
 
@@ -142,6 +145,11 @@ class DashboardSheet(unittest.TestCase):
                            ("Dash_Share", r.share),
                            ("Dash_CostNotActing", r.cum_bau_sel),
                            ("Dash_CostAvoided", r.cum_avoided_sel),
+                           ("Dash_ContractSel", r.contract_sel),
+                           ("Dash_ContractShare", r.contract_share),
+                           ("Dash_ShareOther", r.share_other),
+                           ("Dash_ShareLB", r.bases["Location-based"][2]),
+                           ("Dash_ShareMB", r.bases["Market-based"][2]),
                            ("Dash_CostNotActingDisc", r.disc_bau_sel)):
             self.assertAlmostEqual(val(name), want, delta=1e-6 * max(1, abs(want)),
                                    msg=name)
@@ -155,7 +163,41 @@ class DashboardSheet(unittest.TestCase):
         text = [c.value for row in self.ws.iter_rows() for c in row
                 if isinstance(c.value, str)]
         self.assertTrue(any("undiscounted" in t for t in text))
-        self.assertTrue(any("can be negative" in t for t in text))
+        self.assertTrue(any("can be near zero or negative" in t
+                            for t in text))
+
+    def test_both_bases_and_contract_beside_the_headline_share(self):
+        """The share abated is never shown alone: the other Scope 2 basis and
+        the part of the contract stand in the same tiles, in every state."""
+        text = " ".join(c.value for row in self.ws.iter_rows() for c in row
+                        if isinstance(c.value, str))
+        self.assertIn("lowers reported market-based emissions, not the "
+                      "carbon bill", text)
+        self.assertIn("Both bases have to be reported", text)
+        # values recomputed outside the project
+        self.assertAlmostEqual(self.ref.share, 0.35531, delta=1e-5)
+        self.assertAlmostEqual(self.ref.share_other, 0.12739, delta=1e-5)
+        self.assertAlmostEqual(self.ref.contract_sel, 1705.1, delta=0.1)
+        self.assertAlmostEqual(self.ref.contract_share, 1705.1 / 2747.4,
+                               delta=1e-4)
+        names = ["Dash_Share", "Dash_ShareOther", "Dash_ContractSel",
+                 "Dash_ContractShare", "Dash_ShareLB", "Dash_ShareMB"]
+        sheet, addr = self._addr("Sel_Basis")
+        got = evaluate_names(self.data, names,
+                             overrides={(sheet, addr): "Location-based"})
+        self.assertAlmostEqual(got["Dash_Share"], got["Dash_ShareLB"])
+        self.assertAlmostEqual(got["Dash_ShareOther"], got["Dash_ShareMB"])
+        self.assertAlmostEqual(got["Dash_Share"], 0.12739, delta=1e-5)
+        self.assertAlmostEqual(got["Dash_ShareOther"], 0.35531, delta=1e-5)
+        self.assertEqual(got["Dash_ContractSel"], 0)
+        self.assertEqual(got["Dash_ContractShare"], 0)
+
+    def test_central_is_set_against_official_prices(self):
+        text = [c.value for row in self.ws.iter_rows() for c in row
+                if isinstance(c.value, str)]
+        hit = [t for t in text if "not a forecast" in t]
+        self.assertEqual(len(hit), 1)
+        self.assertIn("would be EUR 4.2 million", hit[0])
 
     def test_cost_window_label_is_live(self):
         # CR-02: the cumulative tiles cover the exposure window only, so the
@@ -183,7 +225,8 @@ class DashboardSheet(unittest.TestCase):
         sheet, addr = self._addr("Sel_Scenario")
         got = evaluate_names(self.data, ["Dash_CostNotActing", "Chk_Master"],
                              overrides={(sheet, addr): "Low"})
-        self.assertLess(got["Dash_CostNotActing"], 0)
+        # fuels cost about as much as power bills save: close to zero
+        self.assertLess(abs(got["Dash_CostNotActing"]), 10000)
         self.assertEqual(got["Chk_Master"], "OK")
 
 
