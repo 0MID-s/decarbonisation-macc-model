@@ -44,35 +44,35 @@ class Notes(unittest.TestCase):
         vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]
         for h in ("About this model", "Data scope and conventions",
                   "Limitations", "Exclusions", "Carbon price notes",
-                  "Transcribed inputs (D-14 route 3)", "Version log"):
+                  "Transcribed inputs", "Version log"):
             self.assertIn(h, vals)
 
     def test_phase3_section(self):
         vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]
-        self.assertIn("Measures and MACC method (Phase 3)", vals)
+        self.assertIn("Measures and MACC method", vals)
         t = self._text()
         for w in ("not an optimiser", "Kesicki", "stack", "shadow-price",
-                  "Phase 3: measures engine"):
+                  "Measures engine, basis selector and MACC"):
             self.assertIn(w, t)
         fx = build.load_dataset("fixtures")
         data, _ = build.build_bytes("main", fx)
         import io, openpyxl
         fvals = [c.value for row in openpyxl.load_workbook(
             io.BytesIO(data))["Notes"].iter_rows() for c in row]
-        self.assertNotIn("Measures and MACC method (Phase 3)", fvals)
+        self.assertNotIn("Measures and MACC method", fvals)
 
     def test_phase4_section(self):
         vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]
-        self.assertIn("Carbon exposure and sensitivity method (Phase 4)", vals)
+        self.assertIn("Carbon exposure and sensitivity method", vals)
         t = " ".join(self._text().split())
         for w in ("not a live cell", "Python-verified at build",
-                  "upper end of the literature", "Phase 4: carbon cost exposure"):
+                  "upper end of the literature", "Carbon cost exposure, scenarios and sensitivity"):
             self.assertIn(w, t)
         fx = build.load_dataset("fixtures")
         data, _ = build.build_bytes("main", fx)
         fvals = [c.value for row in openpyxl.load_workbook(
             io.BytesIO(data))["Notes"].iter_rows() for c in row]
-        self.assertNotIn("Carbon exposure and sensitivity method (Phase 4)",
+        self.assertNotIn("Carbon exposure and sensitivity method",
                          fvals)
 
     def _text(self):
@@ -147,7 +147,7 @@ class Notes(unittest.TestCase):
 
     def test_phase5_sections(self):
         vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]
-        for h in ("Method choices", "Limitations (Phase 5)",
+        for h in ("Method choices", "Limitations: method and scope",
                   "Dashboard wording",
                   "Excel verification record"):
             self.assertIn(h, vals)
@@ -169,8 +169,7 @@ class Notes(unittest.TestCase):
         self.assertIn("tornado on the Sensitivity sheet", t)
 
     # WR-14: phase-planning phrases that describe pending work rather than
-    # the built state. Section headings such as "(Phase 3)", the phase
-    # history list and "DATA_LOG Phase 3" document references are allowed.
+    # the built state.
     PLANNING = re.compile(
         r"Phase \d+ (?:sensitivity|decision|decides|tests|inflation|X_VAT|D-)"
         r"|(?:candidate|in|for|to test in|belong to|not used in) Phase \d"
@@ -207,6 +206,33 @@ class Notes(unittest.TestCase):
                         self.assertIsNone(
                             self.PLANNING.search(" ".join(c.value.split())),
                             "%s!%s" % (name, c.coordinate))
+
+    def test_no_internal_codes_in_the_workbook(self):
+        """No sheet shows decision, review or plan numbers that only the
+        author can read."""
+        code = re.compile(
+            r"\b(?:D|CR|WR)-\d{2}\b|GATE-|EXPO-\d|MEAS-\d|[Oo]rchestrator"
+            r"|\b[Pp]lan 0\d|RESEARCH|\bresearch [AV]\d|in this run"
+            r"|(?<!NGFS )Phase \d")
+        bad = [(ws.title, c.coordinate, c.value[:80]) for ws in self.wb
+               for row in ws.iter_rows() for c in row
+               if isinstance(c.value, str) and code.search(c.value)]
+        self.assertEqual(bad, [])
+
+    def test_ranking_and_irr_are_explained(self):
+        t = " ".join(self._text().split())
+        for w in ("ranked by levelised abatement cost only",
+                  "so it has no IRR",
+                  "comes only from the residual value"):
+            self.assertIn(w, t)
+        # the statements hold for the built state
+        from checkmodel.measures_reference import compute_measures
+        m = compute_measures(self.ds.inputs, "Market-based", "Central")
+        hp, rc = m.by_key("HP"), m.by_key("RC")
+        self.assertTrue(all(x < 0 for x in hp.cf_fin[:-1]))
+        self.assertGreater(hp.cf_fin[-1], 0)
+        self.assertEqual(rc.capex, 0)
+        self.assertIsInstance(rc.irr, str)
 
     def test_inputs_sensitivity_claims_are_true(self):
         # WR-14: only inputs that the Sensitivity sheet really varies say so

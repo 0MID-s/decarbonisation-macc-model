@@ -1,7 +1,7 @@
-"""Measure catalogue (03-04): display names and barrier notes, stack order.
+"""Measure catalogue: display names and barrier notes, stack order.
 
 Stdlib + typing only; imported by checkmodel and xl, never importing them.
-Names and notes are analyst commentary (D-24), not sourced data.
+Names and notes are analyst commentary, not sourced data.
 """
 from dataclasses import dataclass
 from typing import Tuple
@@ -18,15 +18,15 @@ class MeasureSpec:
 MEASURES = (
     MeasureSpec(
         "LED", "LED lighting retrofit",
-        "Analyst commentary: negative-cost but often not done - attention "
-        "cost, small budgets, split incentives and installation downtime "
-        "keep cheap measures on the shelf (after Kesicki & Ekins).",
+        "Analyst commentary: a negative cost does not mean that it gets done; "
+        "staff time, small budgets and installation downtime are outside "
+        "the model.",
         short="LED"),
     MeasureSpec(
         "VSD", "Variable-speed drives on compressor motors",
-        "Analyst commentary: negative-cost but often not done - attention "
-        "cost, small budgets, split incentives and production downtime "
-        "during installation (after Kesicki & Ekins).",
+        "Analyst commentary: a negative cost does not mean that it gets done; "
+        "staff time, small budgets and production downtime are outside the "
+        "model.",
         short="VSD"),
     MeasureSpec(
         "HP", "High-temperature heat pump (replaces gas heat up to 125 C)",
@@ -58,4 +58,4 @@ MEASURE_KEYS = tuple(m.key for m in MEASURES)  # type: Tuple[str, ...]
 COUNTERFACTUAL_NOTE = (
     "Heat pump and fleet use incremental capex over the purchase the firm "
     "would make anyway (gas boiler, diesel van); LED, VSD and PV are "
-    "retrofits or additions at full capex; the contract has no capex (D-05)")
+    "retrofits or additions at full capex; the contract has no capex")

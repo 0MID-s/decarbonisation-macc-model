@@ -1,4 +1,4 @@
-"""Independent finance layer for QA-02 (plan 03-05).
+"""Independent finance layer for QA-02.
 
 Stdlib only, written from textbook definitions rather than from sheet
 formulas. Conventions:
@@ -151,7 +151,7 @@ def crf(rate, life):
 
 def annuity_cost(rate, horizon, pv_capital, pv_operating_benefit, pv_tonnes):
     # type: (float, int, float, float, float) -> float
-    """Annuity-form abatement cost, used only for the reconciliation (WR-10).
+    """Annuity-form abatement cost, used only for the reconciliation.
 
     Equivalent annual cost / equivalent annual tonnes, every term annualised
     with one capital recovery factor over the levelised-cost horizon

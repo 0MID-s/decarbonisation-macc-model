@@ -1,15 +1,15 @@
-"""Independent pure-Python model of the Sensitivity sheet (plan 04-04).
+"""Independent pure-Python model of the Sensitivity sheet.
 
 Stdlib + config + checkmodel only. Never imports xl or qa.
 
 Two independent paths:
   1. compute_sensitivity: the closed-form helper values the sheet shows
      (a base NPV plus linear helper PVs, so no model re-run per cell).
-  2. full_recompute_npv: re-runs the Phase 3 and Phase 4 reference models
+  2. full_recompute_npv: re-runs the measures and exposure reference models
      with the changed input and returns the full NPV. Tests prove every
      closed form equals this, off-centre as well as at the centre.
 
-Key point (RESEARCH Pitfall 1): the carbon term is NOT linear in the
+Key point: the carbon term is NOT linear in the
 carbon price level as a whole. The electricity pass-through is
 mef x PTR x (EUA price - embedded EUA), and the embedded EUA is a fixed
 2025 figure. Scaling the carbon price scales only the GROSS part, so the

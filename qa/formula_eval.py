@@ -1,4 +1,4 @@
-"""Safe stdlib formula evaluator for QA (plan 02-14, closes WR-03).
+"""Safe stdlib formula evaluator for QA.
 
 Re-computes workbook formula strings from their literal inputs, ignoring the
 cached values, so a wrong reference inside a formula string is caught.

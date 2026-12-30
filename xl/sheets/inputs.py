@@ -1,4 +1,4 @@
-"""Inputs sheet: every input with its full provenance (DATA-01, D-06, D-10, D-11)."""
+"""Inputs sheet: every input with its full provenance (DATA-01)."""
 from dataclasses import dataclass
 from typing import Tuple
 
@@ -28,7 +28,7 @@ class InputsLayout:
     header_row: int
     record_rows: Tuple[Tuple[str, int], ...]
     series_model_rows: Tuple[Tuple[str, int], ...]
-    series_year_rows: Tuple[Tuple[str, int], ...]  # required (IN-08)
+    series_year_rows: Tuple[Tuple[str, int], ...]  # required
 
 
 def _assign_rows(dataset):
@@ -55,7 +55,7 @@ def _notes(r):
 
 def _selector_band(ws, styles, cells, state=("Market-based", "Central"),
                    toggle="Off"):
-    """Model selectors (D-26, OUT-04): Sel_Scenario at G8, Sel_Basis at G9, Sel_DirectETS at G10."""
+    """Model selectors (OUT-04): Sel_Scenario at G8, Sel_Basis at G9, Sel_DirectETS at G10."""
     sec = styles.get("section")
     cells.text(ws, 6, LABEL_COL,
                "Model selectors (choose here; every Measures, MACC, "
@@ -200,7 +200,7 @@ def build_inputs(wb, styles, cells, dataset, cfg):
                    "metadata, not an input; locked). Independent of First "
                    "model year", styles.get("text"))
         for y, v in r.series:
-            # WR-02: a locked constant, not the unlocked input style; the
+            # a locked constant, not the unlocked input style; the
             # Carbon anchor check also compares it with the published year
             cells.number(ws, yrow, col_for_year(y), y,
                          styles.get("calc", "year"))

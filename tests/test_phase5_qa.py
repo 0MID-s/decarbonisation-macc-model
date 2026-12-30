@@ -109,7 +109,7 @@ class Deliverable(unittest.TestCase):
         scan_or_raise(self.data)
 
     def test_release_values(self):
-        self.assertEqual(BUILD.version, "1.0.0")
+        self.assertEqual(BUILD.version, "1.1.0")
 
 
 if __name__ == "__main__":

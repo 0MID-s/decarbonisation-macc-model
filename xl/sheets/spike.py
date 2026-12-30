@@ -1,4 +1,4 @@
-"""Throwaway MACC and dropdown spike (D-17, D-19). Synthetic data only.
+"""Throwaway MACC and dropdown spike. Synthetic data only.
 
 Sheets: Instructions (GATE-A checklist), MACC_A (technique A), MACC_C
 (technique C), Dropdown (direct range and defined-name list sources), Lists.

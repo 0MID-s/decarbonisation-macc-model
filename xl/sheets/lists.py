@@ -1,4 +1,4 @@
-"""Lists sheet: structural dropdown sources, exposed as defined names (D-01)."""
+"""Lists sheet: structural dropdown sources, exposed as defined names."""
 from dataclasses import dataclass
 
 from xl.layout import setup_sheet

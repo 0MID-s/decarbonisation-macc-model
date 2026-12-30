@@ -1,11 +1,11 @@
-"""Checks sheet (plan 05-03, QA-03, D-14 to D-18).
+"""Checks sheet.
 
 Every existing owner check is linked exactly once, wrapped in IFERROR so that a
 broken input shows FALSE (and the master "ERROR"), never an error value. No
 check is recomputed here. Group flags and counts feed Chk_Master and
-Chk_FailCount. Plan 05-04 adds the Dashboard-dependent checks to groups 5 and 6 (CUSTOM).
+Chk_FailCount. The Dashboard-dependent checks belong to groups 5 and 6 (CUSTOM).
 
-Cached values (WR-01): every status cell caches the reference value from
+Cached values: every status cell caches the reference value from
 checkmodel.outputs_reference.check_inventory; group flags, counts, the master
 and the fail count are derived from those, never written as literals.
 """
@@ -107,10 +107,10 @@ SELECTORS = (
 )
 
 
-# Dashboard-dependent checks (plan 05-04): name -> (formula, description,
+# Dashboard-dependent checks: name -> (formula, description,
 # name of the Dashboard cell the row links to). They are calculated here.
 CUSTOM = {
-    # Like for like (CR-01): the MACC leaves out a measure with no abatement
+    # Like for like: the MACC leaves out a measure with no abatement
     # (M_<K>_Eligible = 0), so the MACC width total is reconciled with the
     # eligible measures only, and the tile with the net sum of all six.
     "Chk_TileVsMACC": (

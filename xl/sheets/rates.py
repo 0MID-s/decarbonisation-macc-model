@@ -1,4 +1,4 @@
-"""Rates sheet: HICP ratios and EUR 2025 restatements (plan 02-10, D-01).
+"""Rates sheet: HICP ratios and EUR 2025 restatements.
 
 Every formula is live on named Inputs; cached values come from
 checkmodel.rates_reference.
@@ -36,7 +36,7 @@ def build_rates(wb, styles, cells, dataset, cfg):
         "Price-index restatements to EUR 2025 and the discount-rate "
         "derivation (Damodaran Europe, Fisher to real)",
         "Euro-area HICP (prc_hicp_aind, 2015=100). EUR 2025 = value x HICP "
-        "2025 / HICP price year (D-01)", LAST_COL)
+        "2025 / HICP price year", LAST_COL)
     hdr = styles.get("header")
     for c, t in ((LABEL_COL, "Item"), (UNIT_COL, "Unit"),
                  (ORIG_COL, "Original"), (YEAR_COL, "Price basis"),
@@ -144,10 +144,10 @@ def _discount_block(ws, cells, styles, v, r, rows):
     cells.formula(ws, r, ORIG_COL, "=Fin_HICP_EA_Sep2026",
                   styles.get("link", pct), value=v["Fin_HICP_EA_Sep2026"])
     cells.text(ws, r, ORIG_COL + 1,
-               "context only, not used in any calculation (D-19)", note)
+               "context only, not used in any calculation", note)
     r += 2
     cells.text(ws, r, LABEL_COL,
-               "No size or illiquidity premium (D-20); the MACC rank-stability "
+               "No size or illiquidity premium; the MACC rank-stability "
                "test at 6%/8%/10% real hurdle rates is on the Sensitivity "
                "sheet", note)
     return r

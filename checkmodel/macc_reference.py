@@ -1,4 +1,4 @@
-"""Pure-Python reference for the live-sorted MACC helper tables (D-17).
+"""Pure-Python reference for the live-sorted MACC helper tables.
 
 Measures are tuples (name, annual_abatement_t, cost_eur_per_t). Everything
 here mirrors the spreadsheet formulas in xl/macc.py step for step.

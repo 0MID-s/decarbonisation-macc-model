@@ -1,4 +1,4 @@
-"""Blocking provenance validators (D-12). Collects all problems, then raises."""
+"""Blocking provenance validators. Collects all problems, then raises."""
 import datetime
 import math
 import re
@@ -10,7 +10,7 @@ from config.schema import (
 from config.security import host_allowed
 
 _ID_RE = re.compile(ID_PATTERN)
-# Monetary units (WR-05): euro sign, ISO codes, and NGFS-style "US$2010".
+# Monetary units: euro sign, ISO codes, and NGFS-style "US$2010".
 _MONEY_RE = re.compile(r"€|EUR|USD|US\$|GBP")
 
 
@@ -123,7 +123,7 @@ def validate_provenance(sources, inputs, timeline_years):
     source_ids = set(s.id for s in sources)
 
     seen = set()
-    # Only scalar constants can serve as a conversion factor (WR-04).
+    # Only scalar constants can serve as a conversion factor.
     constants = set(r.id for r in inputs
                     if r.section == "Constants" and r.kind is not Kind.SERIES)
     for r in inputs:

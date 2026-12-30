@@ -49,4 +49,4 @@ BANNED_FUNCTIONS = frozenset([
     "EXEC", "HYPERLINK", "DDE", "INFO", "CELL",
 ])  # type: FrozenSet[str]
 
-ALLOWED_NUMERIC_LITERALS = (0.0, 1.0)  # D-15
+ALLOWED_NUMERIC_LITERALS = (0.0, 1.0)

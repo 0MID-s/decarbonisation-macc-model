@@ -1,6 +1,6 @@
 """Default-deny OOXML security scan run on the final bytes of every build.
 
-SET-03 / D-13 / D-14. Stdlib plus config.security only. A workbook passes only
+Stdlib plus config.security only. A workbook passes only
 if every part, content type, relationship, formula and string is on a known-safe
 list; anything else is a finding. Formulas are checked wherever they can
 appear: worksheet cells, defined names, data validations, conditional formats
@@ -42,7 +42,7 @@ FORBIDDEN_REL = ("vbaproject", "externallink", "oleobject", "macro", "connection
 FORBIDDEN_WB_TAGS = ("externalReferences", "oleSize", "webPublishItems")
 FORBIDDEN_SHEET_TAGS = ("oleObjects", "controls", "legacyDrawing", "webPublishItems")
 # Formula-bearing elements in sheet parts: cell formulas, data-validation
-# formula1/formula2 and conditional-format formula (CR-01).
+# formula1/formula2 and conditional-format formula.
 FORMULA_TAGS = ("f", "formula", "formula1", "formula2")
 _ALLOW_RES = [re.compile("^" + p + "$") for p in PART_ALLOWLIST]
 _FUNC_RE = re.compile(
@@ -216,7 +216,7 @@ def scan_xlsx_bytes(data):
     for origin, s in strings:
         if is_injection_string(s):
             findings.append("injection-style string in %s: %r" % (origin, s[:40]))
-        # Same rule as CellWriter.text (WR-10): only newline among controls.
+        # Same rule as CellWriter.text: only newline among controls.
         if any((ord(c) < 32 and c != "\n") or ord(c) == 127 for c in s):
             findings.append("control character in string in %s: %r" % (origin, s[:40]))
     return findings

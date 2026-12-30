@@ -1,4 +1,4 @@
-"""Constants section: structural and unit-conversion constants (02-02)."""
+"""Constants section: structural and unit-conversion constants."""
 from typing import Tuple
 
 from config._helpers import NA, scalar
@@ -19,7 +19,7 @@ INPUTS = (
         status=Status.ASSUMPTION,
         rationale=("Identity factor used where the published unit already "
                    "equals the model unit, so every Model value keeps one "
-                   "formula pattern (D-11)."),
+                   "formula pattern."),
     ),
     InputRecord(
         id="Time_FirstYear", section="Constants",
@@ -43,7 +43,7 @@ INPUTS = (
     _c("Const_PctToFrac", "Per cent to fraction", 0.01,
        "fraction per per cent", "Definitional: 1 per cent = 0.01"),
     _c("Const_HoursPerYear", "Hours per year", 8760.0, "h/yr",
-       "365-day year, used only for the D-07 average-load sanity row"),
+       "365-day year, used only for the average-load plausibility row"),
     _c("Const_kg_per_t", "Kilograms per tonne", 1000.0, "kg/t",
        "Definitional: 1 t = 1000 kg"),
     _c("Const_g_per_kg", "Grams per kilogram", 1000.0, "g/kg",
@@ -78,19 +78,19 @@ INPUTS = (
        "abs tolerance (currency units)",
        "Tolerance for NPV at the IRR = 0: Excel IRR is accurate to about "
        "1e-7 in the rate, which moves NPV by up to a few euros on these "
-       "capex sizes (research Pitfall 4)"),
+       "capex sizes"),
     _c("Const_AnnuityTolRel", "Annuity reconciliation tolerance, relative",
        1e-9, "fraction",
        "Relative tolerance of the internal annuity vs levelised "
        "reconciliation. The two forms are algebraically identical (one "
        "capital recovery factor annualises cost and tonnes and cancels), so "
        "this only absorbs floating-point rounding; any real gap means a "
-       "broken row or formula (WR-10, WR-12)"),
+       "broken row or formula"),
     _c("Const_AnnuityTolAbs", "Annuity reconciliation tolerance, absolute",
        1e-6, "abs tolerance (currency units per tonne)",
        "Absolute floor for the annuity reconciliation when the cost is near "
        "zero; floating-point level, the same size as Const_CheckTolerance "
-       "(WR-12)"),
+       ""),
     _c("Const_MACCRoundTol", "MACC rounding tolerance per measure", 0.5,
        "tCO2e per measure",
        "Analyst assumption: MACC chart widths are rounded to whole tonnes "

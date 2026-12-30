@@ -1,4 +1,4 @@
-"""Measures section inputs (02-06): DEA, PVGIS, RVO EML, PBL cross-check, fleet."""
+"""Measures section inputs: DEA, PVGIS, RVO EML, PBL cross-check, fleet."""
 import datetime
 from typing import Tuple
 
@@ -106,17 +106,16 @@ def _num(id_, desc, val, unit, mu, addr, src=_HP):
                   "", "DEA, %s" % addr)
 
 
-_IND = ("Memo (research A3, D-06): the headline nominal investment is the "
+_IND = ("Memo: the headline nominal investment is the "
         "total, so the indirect investment line is excluded from capex and "
         "shown as a memo line on the Measures sheet")
 _RVO_RAT = ("RVO EML measures have payback of 5 years or less; the cost "
             "sheet does not state a price year, so 2023 (the list year) is "
-            "assumed (research A2), converted on the Rates sheet")
+            "assumed, converted on the Rates sheet")
 _PV_RAT = ("PVGIS default 14% system losses already applied, so do not add "
            "a performance ratio")
-_FB = "Analyst assumption (D-32 fallback): "
-_FBN = ("Fallback: no numeric ICCT anchor located in the two ICCT pages "
-        "named in the plan (not retrievable in this run); not sourced data")
+_FB = "Analyst assumption: "
+_FBN = "No citable value was found; not sourced data"
 
 INPUTS = (
     _num("Meas_HP_COP_Trad", "Heat pump COP, traditional (1.1)", 5.28, "COP",
@@ -173,7 +172,7 @@ INPUTS = (
            "Rooftop PV investment, commercial and industrial (DEA, per DC)",
            0.6365236818588025, "M EUR/MWp", _MK, "EUR/kWp", _EUR2020, _EL, _S,
            "EUR 2020 (DEA priceyear); converted to EUR 2025 with euro-area "
-           "HICP on the Rates sheet (D-01, D-31). DEA's own Danish index "
+           "HICP on the Rates sheet. DEA's own Danish index "
            "would give a lower value; shown in the note for transparency "
            "only",
            "DEA el and dh alldatalong, sheet 22 Rooftop PV "
@@ -183,7 +182,7 @@ INPUTS = (
     scalar("Meas_PV_FixOMDEA", _SEC,
            "Rooftop PV fixed O&M (DEA, per DC)", 2190, "EUR/MWp/yr", _PK,
            "EUR/kWp/yr", _EUR2020, _EL, _S,
-           "EUR 2020 (DEA priceyear); converted on the Rates sheet (D-01)",
+           "EUR 2020 (DEA priceyear); converted on the Rates sheet",
            "DEA sheet 22!C38; alldata_long!A11092. Note P (A77): includes "
            "regular inverter replacement annualised over 15 years"),
     _num("Meas_PV_Life", "Rooftop PV technical lifetime", 40, "years", "years",
@@ -260,7 +259,7 @@ INPUTS = (
            "PBL SDE++ 2026 cross-check: rooftop PV >=15 kWp <1 MWp, "
            "building-mounted, investment cost", 531, "EUR/kW", "Const_None",
            "EUR/kW", _EUR2026, "Src_PBLSDE2026", _S,
-           "Cross-check only (D-31); the DEA value drives the model. The "
+           "Cross-check only; the DEA value drives the model. The "
            "OT-model does not state a price level (searched, DATA_LOG), so "
            "the 2026 advice year is used as a label, not as a verified "
            "price year",
@@ -271,7 +270,7 @@ INPUTS = (
            "PBL SDE++ 2026 cross-check: industrial heat pump, closed "
            "system (8,000 h), investment cost", 1476, "EUR/kW", "Const_None",
            "EUR/kW", _EUR2026, "Src_PBLSDE2026", _S,
-           "Cross-check only (D-31); output-based. Price level not stated "
+           "Cross-check only; output-based. Price level not stated "
            "in the OT-model (DATA_LOG); 2026 advice year used as a label",
            "OT-model sheet 98!C40. About 29 % above DEA 1.1 (950 plus 190 "
            "indirect EUR/kW)"),
@@ -298,9 +297,9 @@ INPUTS = (
 )
 
 _AS = "chosen by the analyst, not taken from a source"
-_SUB = ("Analyst assumption (D-15): no grant assumed by default; enter a % "
+_SUB = ("Analyst assumption: no grant assumed by default; enter a % "
         "of the initial capex to see NPV after incentives; applies to the "
-        "year-0 capex only, not to replacements (typical grant practice)")
+        "year-0 capex only, not to replacements (an analyst choice)")
 
 
 _NOT_VARIED = "Analyst assumption; not varied on the Sensitivity sheet"
@@ -316,7 +315,7 @@ def _sub(key, extra=""):
     return scalar("Meas_%s_Subsidy" % key, _SEC,
                   "Subsidy on initial capex, %s" % key, 0, "per cent",
                   "Const_PctToFrac", "%", NA, None, _A, _SUB + extra,
-                  "Analyst assumption (D-15, MEAS-10)")
+                  "Analyst assumption")
 
 
 def _ana(id_, desc, val, unit, basis, rat, note=_NOT_VARIED):
@@ -329,7 +328,7 @@ INPUTS = INPUTS + (
            "RVO EML: double TL light line to LED fixture, ZM (independent "
            "moment) total investment per fixture", 252.224, "EUR per unit",
            "Const_None", "EUR per unit", _EUR2023, "Src_RVOEML", _S,
-           "D-05: a retrofit uses the full cost (ZM); the NM rows are "
+           "A retrofit uses the full cost (ZM); the NM rows are "
            "incremental to a replacement that happens anyway. " + _RVO_RAT,
            "Samengevoegde maatregelen, ZM row 15, cell K15"),
     scalar("Meas_LED_ZMSaving", _SEC,
@@ -348,17 +347,17 @@ INPUTS = INPUTS + (
            "Samengevoegde maatregelen, ZM row 3, cell K3"),
     _eur25("Meas_Boiler_IndirectCapex",
            "Gas boiler indirect investment (memo)", 0.23, "M EUR/MW", _MK,
-           "EUR/kW", "sheet 6.1!C28 (DATA_LOG Phase 3: rows 22-24 total, "
+           "EUR/kW", "sheet 6.1!C28 (rows 22-24 total, "
            "indirect at row 28)",
-           "Kept out of capex (D-06, A3 resolved: the headline nominal "
-           "investment is the total); identical to the heat-pump value so "
-           "it cancels in the incremental capex"),
+           "Kept out of capex because the headline nominal investment "
+           "is already the total; identical to the heat-pump value, so it "
+           "cancels in the incremental capex"),
     scalar("Meas_HP_FullLoadHours", _SEC,
            "Industrial heat pump full-load hours", 8000, "h/yr",
            "Const_None", "h/yr", NA, "Src_PBLSDE2026", _S,
-           "Sourced base case (orchestrator resolution 3): DEA states no "
-           "hours; a subsidy reference case, not a DEA value; not varied "
-           "on the Sensitivity sheet",
+           "DEA states no hours, so this is the reference case of the "
+           "Dutch SDE++ subsidy calculation; not varied on the Sensitivity "
+           "sheet",
            "OT-model sheet 98, cell C29 (industrial heat pump, closed "
            "system, 8,000 h)"),
     scalar("Meas_HP_HeatHighPJ", _SEC,
@@ -376,13 +375,13 @@ INPUTS = INPUTS + (
            "Src_JRCHeat", _S,
            "The share below 100 C is computed on the Measures sheet and "
            "used as a conservative proxy for gas heat at or below 125 C "
-           "(D-10; 100-125 C not separable; all fuels, 2009)",
+           "(100-125 C not separable; all fuels, 2009)",
            "Table 3.2.a, Belgium, chemical, useful heat demand 2009 (low, "
            "below 100 C)"),
     scalar("Meas_PV_RoofArea", _SEC,
            "Rooftop PV space requirement (memo for implied roof area)",
            4.479, "1000 m2/MWp", "Const_None", "m2/kWp", NA, _EL, _S,
-           "Used only for the implied-roof-area memo row (D-09)",
+           "Used only for the implied-roof-area memo row",
            "sheet 22 Rooftop PV comm.&industrial!C30; note B2: 110 kWp is "
            "about 490 m2 flat"),
     scalar("Meas_RC_GOPrice", _SEC,
@@ -391,7 +390,7 @@ INPUTS = INPUTS + (
            EUR2025_NOM, "Src_WalloniaMarket", _S,
            "Producer-side regulatory reference value, likely below a retail "
            "green premium, so it flatters the contract; a tornado driver on "
-           "the Sensitivity sheet (plus/minus Sens_Torn_GOPct, D-12)",
+           "the Sensitivity sheet (plus/minus Sens_Torn_GOPct)",
            "Page 1: \"Valeur d'une GO: 2,05 EUR/GO\" (average GO "
            "purchase price from producers, 1 Jan to 31 Dec 2025)"),
     _share("Meas_LED_LightingShare",
@@ -437,26 +436,25 @@ INPUTS = INPUTS + (
     _ana("Meas_PV_Size", "Rooftop PV system size", 1000, "kWp", NA,
          "Typical flat roof of about 5,000-7,000 m2 on a medium plant; the "
          "DEA ratio (Meas_PV_RoofArea) implies about 4,480 m2 "
-         "flush-mounted (D-09); " + _AS),
+         "flush-mounted; " + _AS),
     _ana("Meas_Fleet_ChargerCapex", "Fleet: depot AC charger per van, "
          "installed", 2000, "EUR per vehicle", EUR2025_REAL,
-         "Depot AC charger installed per van; no van TCO source found "
-         "(research V9); " + _AS,
+         "Depot AC charger installed per van; no source found; " + _AS,
          "Analyst assumption; varied with the other capex in the Capex "
          "tornado driver on the Sensitivity sheet (plus/minus "
          "Sens_Torn_CapexPct)"),
     _ana("Meas_Fleet_MaintSaving", "Fleet: maintenance saving of an "
          "electric vs a diesel van", 0.03, "EUR/km", EUR2025_REAL,
-         "Maintenance saving per km; no source found (V9); " + _AS),
+         "Maintenance saving per km; no source found; " + _AS),
     _ana("Meas_Fleet_DieselVanPrice", "Fleet: purchase price of the "
          "counterfactual new diesel light van", 35000, "EUR per vehicle",
          EUR2025_REAL,
-         "Used ONLY for the D-05 full-capex memo NPV of the fleet block "
+         "Used ONLY for the full-capex memo NPV of the fleet block "
          "(the decision NPV uses the incremental premium); round planning "
          "figure " + _AS),
     _ana("Meas_RC_Term", "Renewable contract term", 10, "years", NA,
          "Contract renewed at the same real premium to 2055; disclosure "
-         "only, it does not change the cash flows (D-12); " + _AS),
+         "only, it does not change the cash flows; " + _AS),
     _sub("LED"), _sub("VSD"), _sub("HP"), _sub("Fleet"), _sub("PV"),
     _sub("RC", "; the contract has no capex, so its subsidy has no effect"),
 )

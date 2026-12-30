@@ -1,4 +1,4 @@
-"""Baseline sheet: firm size -> scaling -> energy -> Scope 1 and 2 (plan 02-09).
+"""Baseline sheet: firm size -> scaling -> energy -> Scope 1 and 2.
 
 Every cell is a live formula on named Inputs; cached values come from the
 independent reference model (checkmodel.baseline_reference.compute_baseline).
@@ -32,17 +32,17 @@ GAS_CODES = ("I1", "I2", "I3", "I4", "I5", "I6")
 SCOPE3_TEXT = (
     "Excluded: no official sector-level Scope 3 intensity for Belgian "
     "chemicals was found; Eurostat footprints are by final-demand product, not "
-    "firm Scope 3, and no synthetic figure is used (D-13). A firm inventory "
+    "firm Scope 3, and no synthetic figure is used. A firm inventory "
     "would need purchased goods and transport activity data.")
 LIMIT_D06 = (
-    "Limitation (D-06): the Belgian C20 + C21 average is dominated by large "
+    "Limitation: the Belgian C20 + C21 average is dominated by large "
     "petrochemical and pharmaceutical sites, so a medium household-products "
     "firm's derived energy intensity is probably overstated; no unsourced "
     "size adjustment is applied.")
 LIMIT_NAPHTHA = (
     "Limitation: naphtha is a sector-specific petrochemical fuel and is "
-    "not addressable by the Phase 3 measures; it is kept so the baseline "
-    "follows the energy balance (D-06).")
+    "not addressable by the six measures; it is kept so the baseline "
+    "follows the energy balance.")
 
 
 @dataclass(frozen=True)
@@ -176,29 +176,29 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
     to = L("Turnover in size class", "EUR m", "=Base_SBS_C20M_Turnover",
            v["Base_SBS_C20M_Turnover"], "eur_m", link=True)
     L("Firm value added", "EUR m", "=D%d/D%d" % (va, ent), x.firm_va_meur,
-      "dec2", name="BL_FirmVA", note="class total / enterprises (D-02)")
+      "dec2", name="BL_FirmVA", note="class total / enterprises")
     L("Firm turnover", "EUR m", "=D%d/D%d" % (to, ent), x.firm_turnover_meur,
       "dec2", key="firm_to")
     L("Persons per enterprise", "persons", "=D%d/D%d" % (ppl, ent),
       x.firm_persons, "dec2")
 
     # 2 Scaling
-    s.section("Scaling ratio (value added, D-03)")
+    s.section("Scaling ratio (value added)")
     L("Sector value added (C20 + C21)", "EUR m",
       "=Base_SBS_C20_VA+Base_SBS_C21_VA*Base_NRG_IncludesC21", x.sector_va_meur,
       "eur_m", name="BL_SectorVA",
-      note="energy balance covers C20 + C21 (D-39)")
+      note="energy balance covers C20 + C21")
     L("Scaling ratio, firm / sector (value added)", "factor",
       "=BL_FirmVA/BL_SectorVA", x.ratio_va, "dec5", name="BL_RatioVA")
     L("Memo: C20-only ratio", "factor", "=BL_FirmVA/Base_SBS_C20_VA",
       x.ratio_va_c20_only, "dec5",
-      note="memo only: energy balance covers C20 + C21 (D-39)")
+      note="memo only: energy balance covers C20 + C21")
     sto = L("Memo: sector turnover (C20 + C21)", "EUR m",
             "=Base_SBS_C20_Turnover+Base_SBS_C21_Turnover*Base_NRG_IncludesC21",
             x.sector_turnover_meur, "eur_m")
     L("Memo: turnover-based ratio", "factor",
       "=D%d/D%d" % (s.ex["firm_to"], sto), x.ratio_turnover, "dec5",
-      name="BL_RatioTurnover", note="memo cross-check only (D-03)")
+      name="BL_RatioTurnover", note="memo cross-check only")
 
     # 3 Energy by carrier
     s.section("Energy by carrier (nrg_bal_c, final energy use, MWh NCV)",
@@ -209,8 +209,8 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
         ("Derived heat", "Base_NRG_Heat", x.heat_mwh, "BL_Heat_MWh", None),
         ("LPG", "Base_NRG_LPG", x.lpg_mwh, "BL_LPG_MWh", None),
         ("Naphtha", "Base_NRG_Naphtha", x.naphtha_mwh, "BL_Naphtha_MWh",
-         "sector-specific petrochemical fuel, not addressable by the Phase 3 "
-         "measures; kept per D-06"),
+         "sector-specific petrochemical fuel, not addressable by the six "
+         "measures; kept"),
     )
     for label, nm, firm, bl, note in carriers:
         r = s.next()
@@ -226,7 +226,7 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
         "BL_Other_MWh")
     L("Gas oil as share of remainder", "factor",
       "=Base_NRG_GasOil/D%d" % (rem + 1), x.gasoil_share_of_remainder, "dec3",
-      note="remainder is treated as gas oil for emissions (D-11)")
+      note="remainder is treated as gas oil for emissions")
     tot = s.next("tot")
     s.label(tot, "Total final energy use", "MWh")
     s.f(tot, LB_COL, "=Base_NRG_Total", v["Base_NRG_Total"], "mwh", True)
@@ -234,10 +234,10 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
         "BL_Total_MWh")
     L("Memo: total using turnover ratio", "MWh",
       "=Base_NRG_Total*BL_RatioTurnover", x.total_mwh_turnover_basis, "mwh",
-      note="memo cross-check, not an alternative input (D-39)")
+      note="memo cross-check, not an alternative input")
 
     # 4 Sanity
-    s.section("Sanity: average thermal load (D-07)")
+    s.section("Sanity: average thermal load")
     fuel = L("Firm fuel use (gas, LPG, naphtha, other)", "MWh",
              "=BL_Gas_MWh+BL_LPG_MWh+BL_Naphtha_MWh+BL_Other_MWh", x.fuel_mwh,
              "mwh", key="fuel")
@@ -253,7 +253,7 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
       note="average load is a lower bound on rated thermal input, not proof")
 
     # 5 Prices
-    s.section("Energy prices (Eurostat X_VAT, 2025 average, D-21)")
+    s.section("Energy prices (Eurostat X_VAT, 2025 average)")
     eb = L("Electricity band index", "index",
            "=MATCH(BL_Elec_MWh,Rng_ElecLower,1)", x.elec_band, "int",
            name="BL_ElecBand", note="largest band lower bound not above "
@@ -273,7 +273,7 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
       note="context only, not used")
     L("Gas GCV per NCV", "factor", "=EF_Gas_NCV/EF_Gas_GCV", x.gas_gcv_per_ncv,
       "dec5", name="BL_GasGCVperNCV",
-      note="DESNZ factor ratio converts GCV to NCV (D-08)")
+      note="DESNZ factor ratio converts GCV to NCV")
     L("Gas consumption on a GCV basis", "GJ",
       "=BL_Gas_MWh*Const_GJ_per_MWh*BL_GasGCVperNCV", x.gas_gj_gcv, "count",
       name="BL_GasGJ_GCV")
@@ -300,7 +300,7 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
       "=BL_Gas_MWh*BL_GasPriceNCV", x.gas_cost_eur, "eur")
 
     # 6 Fleet
-    s.section("Fleet block (Analyst assumption for vehicle count and distance, D-10)")
+    s.section("Fleet block (Analyst assumption for vehicle count and distance)")
     nv = L("Vehicles (analyst assumption)", "vehicles", "=Base_Fleet_Vehicles",
            v["Base_Fleet_Vehicles"], "count", link=True)
     kv = L("Distance per vehicle (analyst assumption)", "km/yr",
@@ -325,12 +325,12 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
     del nv, kv, gk
 
     # 7 Scope 1
-    s.section("Scope 1 (combustion only, DESNZ net CV factors, D-11)")
+    s.section("Scope 1 (combustion only, DESNZ net CV factors)")
     a = L("Natural gas", "tCO2e", "=BL_Gas_MWh*EF_Gas_NCV", x.s1_gas_t,
           "tco2e")
     b = L("LPG", "tCO2e", "=BL_LPG_MWh*EF_LPG_NCV", x.s1_lpg_t, "tco2e")
     c = L("Naphtha", "tCO2e", "=BL_Naphtha_MWh*EF_Naphtha_NCV", x.s1_naphtha_t,
-          "tco2e", note="flagged: petrochemical fuel, not addressable (D-06)")
+          "tco2e", note="flagged: petrochemical fuel, not addressable")
     d = L("Other fuels (gas oil proxy)", "tCO2e", "=BL_Other_MWh*EF_GasOil_NCV",
           x.s1_other_t, "tco2e")
     L("Stationary combustion", "tCO2e", "=SUM(D%d:D%d)" % (a, d),
@@ -361,7 +361,7 @@ def build_baseline(wb, styles, cells, dataset, cfg, inputs_layout):
         "forced to reconcile; 2024 value imputed by Eurostat (flag i).")
 
     # 9 Scope 2
-    s.section("Scope 2 (purchased electricity and heat, D-12)",
+    s.section("Scope 2 (purchased electricity and heat)",
               "Location-based (LB)", "Market-based (MB)")
     fr = s.r + 1
     cells.tag("Baseline", fr, LB_COL, fr + 3, LB_COL, "LB")

@@ -53,8 +53,13 @@ class FinanceTests(unittest.TestCase):
             self.assertNotIn("bls.gov", s.url)
 
     def test_transcribed_notes(self):
-        n = sum(1 for r in FIN if "Transcribed" in r.note)
-        self.assertGreaterEqual(n, 2)
+        self.assertTrue(BY_ID["Fin_HICP_EA_Sep2026"].note.startswith(
+            "Transcribed"))
+        # machine-read values carry their address in the source table
+        for r in FIN:
+            if r.source_id in ("Src_EurostatHICP", "Src_EurostatFX"):
+                self.assertIn("Address A|", r.note)
+                self.assertIn("docs/DATA_LOG.md", r.note)
 
 
 class CarbonTests(unittest.TestCase):

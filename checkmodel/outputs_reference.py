@@ -1,4 +1,4 @@
-"""Reference values for the Dashboard and Checks sheets (plan 05-02).
+"""Reference values for the Dashboard and Checks sheets.
 
 Stdlib + config + checkmodel only. Never imports xl or qa. Delegates every
 number to the existing independent reference modules (measures, exposure,
@@ -133,7 +133,7 @@ def compute_outputs(inputs, basis, scenario, direct_ets, overrides=None):
         "npv_incl": "Including carbon cash savings, %s scenario, %s basis"
                     % (scenario, basis),
         "cost": "Cost of not acting, %s scenario" % scenario,
-        # the cumulative tiles sum the exposure window only (CR-02)
+        # the cumulative tiles sum the exposure window only
         "cost_window": "Cash carbon cost %d to %d (exposure window), "
                        "undiscounted, real EUR 2025" % (
                            expo.years[0], int(mv["Expo_LastYear"])),
@@ -168,7 +168,7 @@ _STACK = (("M_Check_StackNonNeg", "cap_nonneg"),
 def check_inventory(inputs, mv, meas, expo, sens, base, basis, scenario,
                     direct_ets, abated, t_lb, t_mb, s12, macc_total,
                     round_tol):
-    """Reference value of every status row on the Checks sheet (WR-01).
+    """Reference value of every status row on the Checks sheet.
 
     Keyed by the workbook name each row links to (or defines, for Chk_*).
     Each value restates the owner-sheet formula on the reference model's own
@@ -205,7 +205,7 @@ def check_inventory(inputs, mv, meas, expo, sens, base, basis, scenario,
             if isinstance(m.irr, float) else True)
         c["M_Check_%s_Annuity" % k] = bool(m.annuity_ok) if m.eligible \
             else True
-        # WR-08: NPV incl. carbon value at a constant price equal to the
+        # NPV incl. carbon value at a constant price equal to the
         # break-even price, recomputed from the yearly rows, is zero
         c["M_Check_%s_BreakEven" % k] = (
             abs(ap.npv0(meas.rate, cf) + m.break_even
@@ -243,7 +243,7 @@ def check_inventory(inputs, mv, meas, expo, sens, base, basis, scenario,
             lev_ok = lev_ok and abs(rs.lev_base - m.lev) <= tol_m
     c["Sens_Check_LevBase"] = bool(lev_ok)
     # group 5 and 6: Dashboard-dependent checks (defined on Checks).
-    # Like for like (CR-01): the MACC leaves out measures with no abatement,
+    # Like for like: the MACC leaves out measures with no abatement,
     # so its width total is compared with the eligible measures only, and the
     # tile (net sum of all six, negatives included) with the per-measure sum.
     elig_t = sum(m.avg_t_sel for m in meas.measures if m.eligible)

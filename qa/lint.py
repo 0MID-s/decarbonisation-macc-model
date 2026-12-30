@@ -1,4 +1,4 @@
-"""Tokenizer-based formula lint (D-15) with an LB/MB range tag index."""
+"""Tokenizer-based formula lint with an LB/MB range tag index."""
 import math
 import re
 from typing import Dict, FrozenSet, List, Optional, Tuple
@@ -124,7 +124,7 @@ def _func_name(value):
 
 
 def _text_number(value):
-    """The number Excel would coerce a text literal to, else None (WR-06)."""
+    """The number Excel would coerce a text literal to, else None."""
     v = value[1:-1].replace('""', '"') if value.startswith('"') else value
     v = v.strip().replace(",", "")
     scale = 1.0
@@ -227,7 +227,7 @@ class _LbMbWalker(object):
     that end up combined in that outcome. Arithmetic, comparison and every
     non-selector function combine their operands (cartesian union); a
     selector only unions the alternatives of its branches. A violation is any
-    alternative that holds both LB and MB, however deeply nested (CR-02).
+    alternative that holds both LB and MB, however deeply nested.
     """
 
     def __init__(self, items, sheet, tags):

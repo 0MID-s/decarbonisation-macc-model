@@ -1,4 +1,4 @@
-"""Sources sheet: one row per source ID, URLs as plain text (DATA-02, D-13)."""
+"""Sources sheet: one row per source ID, URLs as plain text (DATA-02)."""
 from xl.layout import setup_sheet
 from xl.sheets.common import get_or_add, write_synthetic_banner, write_title_band
 from xl.styles import SheetKind
@@ -25,8 +25,7 @@ def build_sources(wb, styles, cells, dataset, cfg):
         cells.text(ws, HEADER_ROW, 1 + i, name, styles.get("header"))
     row = HEADER_ROW + 1
     if not dataset.sources:
-        cells.text(ws, row, 1, "No sources registered yet; real sources are "
-                   "added with the Phase 2 data.", styles.get("text"))
+        cells.text(ws, row, 1, "No sources registered yet.", styles.get("text"))
         return None
     for s in dataset.sources:
         cells.text(ws, row, 1, s.id, styles.get("label"))

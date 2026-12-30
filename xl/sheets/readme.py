@@ -1,4 +1,4 @@
-"""ReadMe / model map sheet (plan 05-05, D-12, OQ-2).
+"""ReadMe / model map sheet.
 
 Sheet-flow table, selector steps, worked trace paths and conventions in brief.
 Prose refers to input ids and defined names, never to input values. Every link
@@ -16,7 +16,7 @@ PURPOSE = "Read-me and model map"
 NOTE = ("Start here: how the workbook flows, how to use the selectors and a "
         "few worked paths from a headline number back to its source.")
 
-# Sheets in the D-12 flow order; only those present in the build are listed.
+# Sheets in reading order; only those present in the build are listed.
 FLOW_ORDER = ("Inputs", "Sources", "Rates", "Carbon", "Baseline", "Measures",
               "MACC", "Exposure", "Sensitivity", "Dashboard", "Disclosure",
               "Checks", "Notes", "Lists")

@@ -1,4 +1,4 @@
-"""Independent pure-Python reference for the Maison Veritas baseline (plan 02-08).
+"""Independent pure-Python reference for the Maison Veritas baseline.
 
 Reads inputs from config only (model values = published value x conversion
 constant) and mirrors the Baseline sheet formulas step by step. Imports only
@@ -114,13 +114,13 @@ class BaselineResult:
 def compute_baseline(v):
     # type: (Dict[str, float]) -> BaselineResult
     """Baseline chain; each step's Excel formula is the expression shown."""
-    # Firm size: class total / enterprises (D-02)
+    # Firm size: class total / enterprises
     firm_va = v["Base_SBS_C20M_VA"] / v["Base_SBS_C20M_Ent"]
     firm_to = v["Base_SBS_C20M_Turnover"] / v["Base_SBS_C20M_Ent"]
     firm_pers = v["Base_SBS_C20M_Persons"] / v["Base_SBS_C20M_Ent"]
     inc21 = v["Base_NRG_IncludesC21"]
-    sector_va = v["Base_SBS_C20_VA"] + v["Base_SBS_C21_VA"] * inc21  # D-39
-    ratio = firm_va / sector_va  # D-03
+    sector_va = v["Base_SBS_C20_VA"] + v["Base_SBS_C21_VA"] * inc21
+    ratio = firm_va / sector_va
     ratio_c20 = firm_va / v["Base_SBS_C20_VA"]
     sector_to = (v["Base_SBS_C20_Turnover"]
                  + v["Base_SBS_C21_Turnover"] * inc21)
@@ -154,7 +154,7 @@ def compute_baseline(v):
     e_price = (e_s1 + e_s2) / 2  # AVERAGE
     e_26 = v["Price_Elec26S1_" + e_code]
 
-    # Gas band on GJ GCV; price converted GCV -> NCV (D-08)
+    # Gas band on GJ GCV; price converted GCV -> NCV
     g_per = v["EF_Gas_NCV"] / v["EF_Gas_GCV"]
     gas_gj = gas * v["Const_GJ_per_MWh"] * g_per
     g_bounds = [v["Price_GasLower_" + c] for c in GAS_CODES]
@@ -168,7 +168,7 @@ def compute_baseline(v):
     elec_cost = elec * e_price
     gas_cost = gas * g_ncv
 
-    # Fleet (D-10)
+    # Fleet
     km = v["Base_Fleet_Vehicles"] * v["Base_Fleet_KmPerVehicle"]
     litres = (km * v["Base_Fleet_gCO2PerKm"] / v["Const_g_per_kg"]
               / v["EF_Diesel_l"])
@@ -177,7 +177,7 @@ def compute_baseline(v):
                  / v["Const_kWh_per_MWh"])
     fleet_t = litres * v["EF_Diesel_l"] / v["Const_kg_per_t"]
 
-    # Scope 1 (D-11)
+    # Scope 1
     s1_gas = gas * v["EF_Gas_NCV"]
     s1_lpg = lpg * v["EF_LPG_NCV"]
     s1_nap = naphtha * v["EF_Naphtha_NCV"]
@@ -190,7 +190,7 @@ def compute_baseline(v):
     air_gap = air_scaled - s1_stat
     comb_share = s1_stat / air_scaled
 
-    # Scope 2 (D-12): separate bases, never mixed
+    # Scope 2: separate bases, never mixed
     s2_el_lb = elec * v["EF_GridLB"]
     s2_el_mb = elec * v["EF_ResidualMB"]
     s2_heat = heat * v["EF_HeatProxy"]

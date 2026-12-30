@@ -1,4 +1,4 @@
-"""Shared sheet helpers: title band, legend row, synthetic banner (D-02, D-12)."""
+"""Shared sheet helpers: title band, legend row, synthetic banner."""
 import re
 
 from xl.styles import Styles
@@ -137,7 +137,7 @@ def write_synthetic_banner(cells, styles, ws, row, last_col):
 
 
 def disclaimer_text(sources):
-    """D-33 disclaimer assembled from the Sources register (BASE-06).
+    """Disclaimer assembled from the Sources register.
 
     Falls back to FICTITIOUS_NOTE when the baseline Eurostat sources are not
     all present (synthetic fixtures).
@@ -159,7 +159,7 @@ def disclaimer_text(sources):
             % (", ".join(codes), max(dates).isoformat()))
 
 
-# Sheet name -> (kind word, one-phrase purpose) in the final D-23 order.
+# Sheet name -> (kind word, one-phrase purpose) in tab order.
 # Phrases carry no input values.
 SHEET_INFO = {
     "Cover": ("cover", "Title, disclaimer, contents, colour key, master check"),

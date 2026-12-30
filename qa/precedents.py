@@ -1,4 +1,4 @@
-"""Transitive formula-dependency walk over a built workbook (plan 04-06).
+"""Transitive formula-dependency walk over a built workbook.
 
 dependents(data, seeds) returns every formula cell that references a seed
 cell directly or through other formulas, resolving defined names (single

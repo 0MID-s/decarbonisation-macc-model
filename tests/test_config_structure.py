@@ -69,8 +69,11 @@ class AggregatorTests(unittest.TestCase):
 class VersionLogTests(unittest.TestCase):
     def test_version_log(self):
         import datetime
-        from config.build_config import VERSION_LOG
-        self.assertEqual(len(VERSION_LOG), 5)
+        from config.build_config import BUILD, VERSION_LOG
+        self.assertEqual(len(VERSION_LOG), 7)
+        self.assertEqual(VERSION_LOG[-1][0], BUILD.version)
+        self.assertEqual(VERSION_LOG[-1][1],
+                         BUILD.created.date().isoformat())
         dates = [datetime.date.fromisoformat(d) for _v, d, _c in VERSION_LOG]
         self.assertEqual(dates, sorted(dates))
         for v, _d, c in VERSION_LOG:

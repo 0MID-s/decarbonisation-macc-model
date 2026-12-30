@@ -1,6 +1,6 @@
-"""Shared layout grid and sheet-level setup (D-05, D-06, D-08).
+"""Shared layout grid and sheet-level setup.
 
-Timeline decision (orchestrator resolution 7): Inputs needs the 11 D-10
+Timeline: Inputs needs the 11
 provenance columns B..L, so the shared timeline starts at column N on EVERY
 sheet. Column N (index 13) = first year (2026), column AQ (index 42) = 2055.
 Column M is a narrow spacer. Calc sheets use B label, C unit, D..L for
@@ -93,7 +93,7 @@ def setup_sheet(ws, kind, *, freeze_row, freeze_col, header_last_row=2):
 
 
 def dashboard_print(ws, last_row, last_col):
-    """One-page A4 landscape print setup for the Dashboard (D-10).
+    """One-page A4 landscape print setup for the Dashboard.
     The only place a print area is set."""
     ws.print_area(0, 0, last_row, last_col)
     ws.set_landscape()

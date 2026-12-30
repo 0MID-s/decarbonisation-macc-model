@@ -1,4 +1,4 @@
-"""Read-back verification of the final workbook bytes (QA-01, D-14).
+"""Read-back verification of the final workbook bytes (QA-01).
 
 Uses openpyxl for reading only. It never calls save: re-saving through
 openpyxl would drop charts and move data validations (threat T-01-29).
@@ -31,7 +31,7 @@ def _check_inputs(wb, layout, problems):
     got = tuple(ws.cell(hdr, LABEL_COL + 1 + i).value
                 for i in range(len(INPUT_COLUMNS)))
     if got != INPUT_COLUMNS:
-        problems.append("Inputs header differs from the 11 D-10 columns: %r" % (got,))
+        problems.append("Inputs header differs from the 11 provenance columns: %r" % (got,))
     for rid, row in layout.record_rows:
         R = row + 1
         for col in "BCEHIJKL":
@@ -88,7 +88,7 @@ def verify_workbook(data, registry, layouts):
         _check_inputs(wb, layouts["inputs"], problems)
 
     names = layouts.get("names") or {}
-    # Two-way check (CR-01): every user name in the file must have been
+    # Two-way check: every user name in the file must have been
     # written through CellWriter.define_name. Built-in _xlnm names (print
     # titles, print area, filters) are sheet settings, not user names.
     file_names = set(n for n in wb.defined_names if not n.startswith("_xlnm."))

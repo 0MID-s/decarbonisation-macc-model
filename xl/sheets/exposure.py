@@ -1,10 +1,10 @@
-"""Exposure sheet, part 1 (plan 04-05): per-year cash carbon cost channels.
+"""Exposure sheet, part 1: per-year cash carbon cost channels.
 
 For each of Low / Central / High side by side, BAU and with the six measures:
 ETS2 fuel cost, direct EU ETS1 cost (zero unless Sel_DirectETS = On) and the
 electricity pass-through. Every cost row is built from visible tonnes, MWh
 and price rows. Cached values come from checkmodel.exposure_reference.
-Totals, ICP, CBAM and checks follow in plan 04-06, the bridge in 04-07; they
+Totals, ICP, CBAM, checks and the bridge follow; they
 append below ExposureLayout.end_row.
 """
 from dataclasses import dataclass
@@ -35,7 +35,7 @@ TITLE_NOTE = (
     "and the electricity pass-through. The internal carbon price lens is "
     "separate and is never added to these")
 TBL_NOTE_COL = 8  # column I, right of the four table columns D to G
-CHECK_NAMES = []  # type: list  # module-level so plan 04-07 can add checks
+CHECK_NAMES = []  # type: list  # module-level: the bridge adds checks
 MEASURE_KEYS = ("LED", "VSD", "HP", "Fleet", "PV", "RC")
 NOTE_NOT_ADDED = ("Never added to the internal carbon price below; cash "
                   "channels only")
@@ -170,7 +170,7 @@ def build_exposure(wb, styles, cells, dataset, cfg, layouts):
            note="The renewable contract does not reduce purchased MWh: the "
                 "firm still buys grid power at a carbon-inclusive price; a "
                 "GO certificate changes reported emissions, not the power "
-                "price (D-11)")
+                "price")
     nxt()
 
     # ---- prices -------------------------------------------------------
@@ -267,7 +267,7 @@ def build_exposure(wb, styles, cells, dataset, cfg, layouts):
 
 def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
                    layouts, wb):
-    """Plan 04-06: totals, toggle rationale, CBAM, ICP lens, checks."""
+    """Totals, toggle rationale, CBAM, ICP lens, checks."""
     ny = len(ref.years)
     c0 = TIMELINE_FIRST_COL
     hdr = styles.get("header")
@@ -401,7 +401,7 @@ def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
     nxt()
     icp_first = nxt()
     w.band(icp_first, "Management lens: not a cash cost (internal carbon "
-           "price, D-12, D-13)")
+           "price)")
     r = nxt()
     w.line(r, "Internal carbon price", "EUR/tCO2e")
     cells.formula(ws, r, 3, "=Carbon_ICP_Level", styles.get("link", "eur2"),
@@ -467,7 +467,7 @@ def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
         icp_last + 1))
     nxt()
 
-    # ---- (F) per-measure attribution and bridge (plan 04-07) -----------
+    # ---- (F) per-measure attribution and bridge -----------
     extra_checks = _bridge_layer(w, ws, wb, cells, styles, ref, dataset, rows,
                                  cur, nxt, a, h, layouts)
 
@@ -536,7 +536,7 @@ def dataset_value(dataset, name):
 SHORT = {m.key: m.short for m in MEASURES}
 NOTE_CONTRACT = ("Contract: zero cash saving. It changes reported "
                  "(market-based) emissions, not the power price or purchased "
-                 "MWh (D-11).")
+                 "MWh.")
 NOTE_NET = ("Heat pump and fleet: ETS2 on gas or diesel falls, but extra "
             "electricity raises the pass-through term; the bar is the net.")
 # bridge helper table columns (zero-based)
@@ -567,7 +567,7 @@ def _split(a_, b_):
 
 def _bridge_layer(w, ws, wb, cells, styles, ref, dataset, rows, cur, nxt, a,
                   h, layouts):
-    """Plan 04-07: avoided cash carbon cost per measure and the bridge."""
+    """Avoided cash carbon cost per measure and the bridge."""
     ny = len(ref.years)
     ms_blocks = layouts["measures"].blocks
     v = model_values(dataset.inputs)
@@ -580,8 +580,7 @@ def _bridge_layer(w, ws, wb, cells, styles, ref, dataset, rows, cur, nxt, a,
 
     # ---- per-measure avoided rows -------------------------------------
     w.band(nxt(), "Carbon cost avoided per measure, selected scenario "
-           "(stack order: LED, VSD, heat pump, fleet, solar PV, contract; "
-           "D-17)")
+           "(stack order: LED, VSD, heat pump, fleet, solar PV, contract)")
     r = nxt()
     w.line(r, "Avoided cash carbon cost, selected scenario (total)", "EUR")
     w.series(r, lambda k, c: "=CHOOSE(M_ScenIdx,%s,%s,%s)" % tuple(

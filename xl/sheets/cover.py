@@ -1,4 +1,4 @@
-"""Cover shell: title, legend, contents, version (D-02)."""
+"""Cover shell: title, legend, contents, version."""
 from xl.layout import setup_sheet
 from xl.sheets.common import (
     SHEET_INFO, get_or_add,
@@ -48,7 +48,7 @@ def build_cover(wb, styles, cells, dataset, cfg, sheet_names):
 
 
 def _master_flag(ws, styles, cells, dataset):
-    """Master check flag right of the legend (D-11, D-17)."""
+    """Master check flag right of the legend."""
     from checkmodel.outputs_reference import compute_outputs
     basis, scenario = selector_state(dataset)
     ref = compute_outputs(dataset.inputs, basis, scenario,

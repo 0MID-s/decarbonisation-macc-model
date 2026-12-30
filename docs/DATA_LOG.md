@@ -1,13 +1,27 @@
-# DATA_LOG: fetched files, hashes and parsed values (Phase 2)
+# Data log: source files, hashes and values read
 
-`data_raw/` is gitignored (only its README is tracked), so this file is the committed provenance trail for every machine-readable Phase 2 source. The build stays offline: values are copied into `config/inputs_*.py` by hand from this reviewed log (plans 02-05 to 02-07).
+`data_raw/` is gitignored (only its README is tracked), so this file is the committed record of where every value comes from. The build stays offline: values are copied into `config/inputs_*.py` by hand from this log.
 
-- All files were fetched on 2026-10-19 through `python3 -I tools/fetch_all.py` (allowlisted hosts, sha256 manifest in `data_raw/<Src_ID>/MANIFEST.jsonl`).
+- Unless a section says otherwise, the files were fetched on 2026-10-19 through `python3 -I tools/fetch_all.py` (allowlisted hosts, sha256 manifest in `data_raw/<Src_ID>/MANIFEST.jsonl`).
 - Downloaded files are untrusted data. They were only read by the read-only parsers under `python -I`, with the data path passed as an argument and never from inside `data_raw/`. Nothing was opened in Excel or any other application.
-- "Status" compares the live value with the 02-RESEARCH.md value: `match` = identical; `revised` = live value differs and wins; `new` = not in research, logged now.
+- Tables with the columns "Live value" and "First reading" compare the value parsed from the file with the value noted when the source was chosen: `match` = identical; `new` = not noted before.
 - Parser commands (from the repo root): `PE` = `.venv/bin/python -W ignore -I tools/parse_eurostat.py`, `PX` = `.venv/bin/python -W ignore -I tools/parse_xlsx.py`, `PM` = `.venv/bin/python -W ignore -I tools/parse_misc.py`.
 - Eurostat addresses use the printed key `freq|indicator-or-nrg_bal|NACE-or-siec|size-or-unit|geo|time`. Eurostat flag `-` means no status flag on the cell; `i` means imputed.
-- Summary: no research value was revised by the live data. New values: C20 and C21 net turnover, the full Eurostat price-band lists, DESNZ row IDs, RVO and PBL cell addresses, the LED/VSD lifetime search result.
+- The sources were read again on 29 and 30 December 2026 (next section).
+
+## Second reading, 29 and 30 December 2026
+
+Every source behind a result was read again for version 1.1.0. Values that were wrong or taken from the wrong year, region or edition were replaced; each section below says so under "Correction in version 1.1.0". Later revisions of a data set that was read correctly are listed here and not taken over, so that all Eurostat values stay from one reading.
+
+| Source | Result |
+|---|---|
+| Eurostat sbs_sc_ovw, nrg_pc_205, nrg_pc_203, prc_hicp_aind, ert_bil_eur_a | identical values |
+| Eurostat nrg_bal_c, 2024 (edition of 17 December 2026) | revised: total 163,365.707 TJ (model 162,119.849), electricity 49,505.4 (48,458.52), natural gas 62,440.214 (62,515.885); heat, LPG and naphtha unchanged. Effect in the Central case: cost of not acting +0.9%, share of emissions cut +0.2 percentage points |
+| Eurostat env_ac_ainah_r2, 2024 (edition of 30 November 2026) | the imputed values were replaced by reported ones: C20 9,568,394.4 t (model 9,173,823.08), C21 332,987.17 t (238,898.76). Cross-check only, no result depends on them |
+| DESNZ 2026 factors, DEA process heat and electricity catalogues, RVO, PBL | values checked in the stored files; the DESNZ file was fetched again and is identical |
+| EEA grid factor, AIB residual mix, EEX auctions, Damodaran, NGFS, legal texts | fetched again; corrections in the sections below |
+| JRC PVGIS (yield) and JRC heat study (temperature split) | checked against the stored originals of 19 and 21 October 2026, whose SHA-256 still match. The JRC servers are closed until 3 January 2027, so they could not be asked again |
+| Walloon GO value | checked in the stored PDF of 21 October 2026; the site did not answer |
 
 ## Src_EurostatSBS
 
@@ -17,23 +31,23 @@
 - Command: `PE data_raw/Src_EurostatSBS/sbs_sc_ovw_BE_C20_C21.json`
 - All cells below carry no status flag.
 
-| Item | Live value | Research value | Status | Address |
+| Item | Live value | First reading | Status | Address |
 |---|---|---|---|---|
 | C20 50-249 enterprises, 2024 | 110 | 110 | match | A\|ENT_NR\|C20\|50-249\|BE\|2024 |
 | C20 50-249 persons employed, 2024 | 13,960 | 13,960 | match | A\|EMP_NR\|C20\|50-249\|BE\|2024 |
 | C20 50-249 value added AV_MEUR, 2024 | 2,536.48 | 2,536.48 | match | A\|AV_MEUR\|C20\|50-249\|BE\|2024 |
 | C20 50-249 net turnover NETTUR_MEUR, 2024 | 12,396.76 | 12,396.76 | match | A\|NETTUR_MEUR\|C20\|50-249\|BE\|2024 |
 | C20 TOTAL AV_MEUR, 2024 | 8,911.42 | 8,911.42 | match | A\|AV_MEUR\|C20\|TOTAL\|BE\|2024 |
-| C20 TOTAL NETTUR_MEUR, 2024 (D-03 sector turnover) | **42,576.38** | not in research | new | A\|NETTUR_MEUR\|C20\|TOTAL\|BE\|2024 |
+| C20 TOTAL NETTUR_MEUR, 2024 (sector turnover) | **42,576.38** | - | new | A\|NETTUR_MEUR\|C20\|TOTAL\|BE\|2024 |
 | C21 TOTAL AV_MEUR, 2024 | 16,919.86 | 16,919.86 | match | A\|AV_MEUR\|C21\|TOTAL\|BE\|2024 |
-| C21 TOTAL NETTUR_MEUR, 2024 (D-03 sector turnover) | **48,554.13** | not in research | new | A\|NETTUR_MEUR\|C21\|TOTAL\|BE\|2024 |
+| C21 TOTAL NETTUR_MEUR, 2024 (sector turnover) | **48,554.13** | - | new | A\|NETTUR_MEUR\|C21\|TOTAL\|BE\|2024 |
 | C20 50-249 AV_MEUR 2021 / 2022 / 2023 | 2,063.44 / 2,388.30 / 2,397.82 | same | match | A\|AV_MEUR\|C20\|50-249\|BE\|2021..2023 |
 | C20 50-249 ENT_NR 2021 / 2022 / 2023 | 98 / 105 / 112 | same | match | A\|ENT_NR\|C20\|50-249\|BE\|2021..2023 |
 | C20 50-249 NETTUR_MEUR 2021 / 2022 / 2023 | 8,874.36 / 13,107.24 / 10,769.24 | same | match | A\|NETTUR_MEUR\|C20\|50-249\|BE\|2021..2023 |
 | Value added per enterprise EUR m, 2021 / 2022 / 2023 / 2024 (stability note) | 21.06 / 22.75 / 21.41 / 23.06 | 21.1 / 22.7 / 21.4 / 23.1 | match | computed AV_MEUR / ENT_NR |
 | Turnover per enterprise EUR m, C20 50-249, 2024 | 112.70 (12,396.76 / 110) | 112.7 | match | computed |
 
-Notes for the D-03 cross-check: C20 TOTAL 634 enterprises (A\|ENT_NR\|C20\|TOTAL\|BE\|2024), C21 TOTAL 165 enterprises (same key with C21). The "NETTUR_MEUR" sector values above are Belgium totals, not per firm.
+Notes for the turnover cross-check: C20 TOTAL 634 enterprises (A\|ENT_NR\|C20\|TOTAL\|BE\|2024), C21 TOTAL 165 enterprises (same key with C21). The "NETTUR_MEUR" sector values above are Belgium totals, not per firm.
 
 ## Src_EurostatEnergyBalance
 
@@ -41,9 +55,9 @@ Notes for the D-03 cross-check: C20 TOTAL 634 enterprises (A\|ENT_NR\|C20\|TOTAL
 - sha256: `fc77c63d6ea455a5633c53f1262f40f6bd1fd9fa1f2effe046e8e3a860730fc4`
 - retrieved_utc: 2026-10-19T19:52:05Z (40,183 bytes)
 - Command: `PE data_raw/Src_EurostatEnergyBalance/nrg_bal_c_BE_FC_IND_CPC_E_TJ.json`
-- Unit printed: TJ (net calorific value basis per research 3.2). All cells flag `-`.
+- Unit printed: TJ (net calorific value basis). All cells flag `-`.
 
-| Item (BE, 2024, TJ) | Live value | Research value | Status | Address |
+| Item (BE, 2024, TJ) | Live value | First reading | Status | Address |
 |---|---|---|---|---|
 | TOTAL | 162,119.849 | 162,119.849 | match | A\|FC_IND_CPC_E\|TOTAL\|TJ\|BE\|2024 |
 | G3000 natural gas | 62,515.885 | 62,515.885 | match | A\|FC_IND_CPC_E\|G3000\|TJ\|BE\|2024 |
@@ -53,9 +67,9 @@ Notes for the D-03 cross-check: C20 TOTAL 634 enterprises (A\|ENT_NR\|C20\|TOTAL
 | O4640 naphtha | 29,361.1 | 29,361.1 | match | A\|FC_IND_CPC_E\|O4640\|TJ\|BE\|2024 |
 | O4671XR5220B gas oil / diesel | 1,143.8 | 1,143.8 | match | A\|FC_IND_CPC_E\|O4671XR5220B\|TJ\|BE\|2024 |
 | Sum of the five main carriers (G3000+E7000+H8000+O4630+O4640) | 160,866.835 | 160,866.835 | match | computed |
-| Remainder = TOTAL minus the five carriers | 2,396.814 (1.48% of total) | 2,396.8 | match | computed; equals 1,143.8 + 513.08 + 379.834 + 260.1 + 100 per research |
+| Remainder = TOTAL minus the five carriers | 2,396.814 (1.48% of total) | 2,396.8 | match | computed; equals 1,143.8 + 513.08 + 379.834 + 260.1 + 100 |
 
-Sum check: five carriers + remainder = 162,119.849 exactly (remainder derived as the difference; the research itemised remainder (gas oil 1,143.8 + fuel oil 513.08 + coke 379.834 + renewables 260.1 + waste 100) adds to the same 2,396.814).
+Sum check: five carriers + remainder = 162,119.849 exactly (remainder derived as the difference; the itemised remainder (gas oil 1,143.8 + fuel oil 513.08 + coke 379.834 + renewables 260.1 + waste 100) adds to the same 2,396.814).
 
 ## Src_EurostatAirAccounts
 
@@ -65,7 +79,7 @@ Sum check: five carriers + remainder = 162,119.849 exactly (remainder derived as
 - Command: `PE data_raw/Src_EurostatAirAccounts/env_ac_ainah_r2_BE_C20_C21_GHG.json`
 - Unit code printed: `T` (tonne). The dataset also exposes G_HAB, KG_HAB, THS_T and I15; use `T`.
 
-| Item (BE, 2024) | Live value | Research value | Status | Address |
+| Item (BE, 2024) | Live value | First reading | Status | Address |
 |---|---|---|---|---|
 | C20 GHG tonnes | 9,173,823.08, flag `i` (imputed) | 9,173,823.08, flag i | match | A\|GHG\|C20\|T\|BE\|2024 |
 | C21 GHG tonnes | 238,898.76, flag `i` (imputed) | 238,898.76, flag i | match | A\|GHG\|C21\|T\|BE\|2024 |
@@ -79,7 +93,7 @@ Sum check: five carriers + remainder = 162,119.849 exactly (remainder derived as
 - Unit KWH, tax X_VAT, currency EUR, product E7000, geo BE. All cells flag `-`. Address key: `S|E7000|<band code>|KWH|X_VAT|EUR|BE|<semester>`.
 - Band codes and labels (annual consumption; lower bound in MWh): IA `MWH_LT20` (<20, lower bound 0); IB `MWH20-499` (20); IC `MWH500-1999` (500); ID `MWH2000-19999` (2,000); IE `MWH20000-69999` (20,000); IF `MWH70000-149999` (70,000); IG `MWH_GE150000` (150,000).
 
-| Band (EUR/kWh) | 2025-S1 live | 2025-S2 live | 2026-S1 live | Research (S1 / S2 / 2026-S1) | Status |
+| Band (EUR/kWh) | 2025-S1 live | 2025-S2 live | 2026-S1 live | First reading (S1 / S2 / 2026-S1) | Status |
 |---|---|---|---|---|---|
 | IA MWH_LT20 | 0.3138 | 0.2808 | 0.3172 | 0.3138 / 0.2808 / 0.3172 | match |
 | IB MWH20-499 | 0.2314 | 0.2158 | 0.2318 | same | match |
@@ -90,7 +104,7 @@ Sum check: five carriers + remainder = 162,119.849 exactly (remainder derived as
 | IG MWH_GE150000 | 0.0982 | 0.0920 | 0.1014 | same | match |
 | TOT_KWH (all bands) | 0.1666 | 0.1587 | 0.1678 | same | match |
 
-D-21 check: mean of ID 2025-S1 and 2025-S2 = (0.1659 + 0.1571) / 2 = 0.1615 EUR/kWh, as in research.
+Check: mean of ID 2025-S1 and 2025-S2 = (0.1659 + 0.1571) / 2 = 0.1615 EUR/kWh.
 
 ## Src_EurostatGasPrice
 
@@ -101,7 +115,7 @@ D-21 check: mean of ID 2025-S1 and 2025-S2 = (0.1659 + 0.1571) / 2 = 0.1615 EUR/
 - Product G3000, tax X_VAT, currency EUR, geo BE. Both unit codes are present: `KWH` (kilowatt-hour; used here) and `GJ_GCV` (gigajoule, gross calorific value). Eurostat prices per kWh are therefore on a GCV basis (research 3.6). All cells flag `-`. Address key: `S|G3000|<band>|KWH|X_VAT|EUR|BE|<semester>`.
 - Band codes (annual consumption in GJ GCV; lower bound in GJ): I1 `GJ_LT1000` (<1,000; 0); I2 `GJ1000-9999` (1,000); I3 `GJ10000-99999` (10,000); I4 `GJ100000-999999` (100,000); I5 `GJ1000000-3999999` (1,000,000); I6 `GJ_GE4000000` (4,000,000).
 
-| Band (EUR/kWh GCV) | 2025-S1 live | 2025-S2 live | 2026-S1 live | Research | Status |
+| Band (EUR/kWh GCV) | 2025-S1 live | 2025-S2 live | 2026-S1 live | First reading | Status |
 |---|---|---|---|---|---|
 | I1 | 0.0749 | 0.0700 | 0.0677 | 0.0749 / 0.0700 / 0.0677 | match |
 | I2 | 0.0689 | 0.0603 | 0.0548 | same | match |
@@ -110,7 +124,7 @@ D-21 check: mean of ID 2025-S1 and 2025-S2 = (0.1659 + 0.1571) / 2 = 0.1615 EUR/
 | I5 | 0.0415 | 0.0376 | 0.0389 | same | match |
 | I6 | 0.0424 | 0.0345 | 0.0392 | same | match |
 
-D-21 check: mean of I3 2025-S1 and 2025-S2 = (0.0505 + 0.0481) / 2 = 0.0493 EUR/kWh GCV, as in research.
+Check: mean of I3 2025-S1 and 2025-S2 = (0.0505 + 0.0481) / 2 = 0.0493 EUR/kWh GCV.
 
 ## Src_EurostatHICP
 
@@ -120,9 +134,9 @@ D-21 check: mean of I3 2025-S1 and 2025-S2 = (0.0505 + 0.0481) / 2 = 0.0493 EUR/
 - Command: `PE data_raw/Src_EurostatHICP/prc_hicp_aind_EA_CP00.json`
 - Euro-area HICP annual average index (2015=100), coicop CP00, unit INX_A_AVG. Flags `-`. Address key: `A|INX_A_AVG|CP00|EA|<year>`.
 
-| Year | Live value | Research value | Status |
+| Year | Live value | First reading | Status |
 |---|---|---|---|
-| 2010 (D-41 NGFS conversion base) | 93.14 | 93.14 | match |
+| 2010 (NGFS conversion base) | 93.14 | 93.14 | match |
 | 2019 | 104.8 | 104.80 | match |
 | 2020 | 105.06 | 105.06 | match |
 | 2021 | 107.78 | 107.78 | match |
@@ -131,7 +145,7 @@ D-21 check: mean of I3 2025-S1 and 2025-S2 = (0.0505 + 0.0481) / 2 = 0.0493 EUR/
 | 2024 | 126.07 | 126.07 | match |
 | 2025 | 128.75 | 128.75 | match |
 
-Derived (not stored): 2025/2020 = 128.75 / 105.06 = 1.2255 (as in research); 2025/2010 = 128.75 / 93.14 = 1.3823.
+Derived (not stored): 2025/2020 = 128.75 / 105.06 = 1.2255; 2025/2010 = 128.75 / 93.14 = 1.3823.
 
 ## Src_EurostatFX
 
@@ -139,15 +153,15 @@ Derived (not stored): 2025/2020 = 128.75 / 105.06 = 1.2255 (as in research); 202
 - sha256: `3c96ca57c15266d07e1976d90ba806a5bb90ab46a503b6311df3aaa9f5ba66c7`
 - retrieved_utc: 2026-10-19T19:52:08Z (4,488 bytes)
 - Command: `PE data_raw/Src_EurostatFX/ert_bil_eur_a_USD_AVG.json`
-- Annual average USD per EUR (ert_bil_eur_a, statinfo AVG, currency USD). Address key: `A|AVG|NAC|USD|<year>`. The D-41 route (NGFS US$2010 to EUR via Eurostat 2010 FX and euro HICP) uses only Eurostat series; no other exchange-rate or price-index host is fetched or logged.
+- Annual average USD per EUR (ert_bil_eur_a, statinfo AVG, currency USD). Address key: `A|AVG|NAC|USD|<year>`. The conversion route (NGFS US$2010 to EUR via Eurostat 2010 FX and euro HICP) uses only Eurostat series; no other exchange-rate or price-index host is fetched or logged.
 
-| Year | Live value (USD per EUR) | Research value | Status | Flag |
+| Year | Live value (USD per EUR) | First reading | Status | Flag |
 |---|---|---|---|---|
-| 2010 (D-41) | 1.3257 | 1.3257 | match | none (`-`) |
+| 2010 | 1.3257 | 1.3257 | match | none (`-`) |
 | 2024 | 1.0824 | 1.0824 | match | none |
 | 2025 | 1.13 | 1.1300 | match | none |
 
-The live 2010 value has no more decimals than the research value (1.3257).
+The live 2010 value has no more decimals than the first reading (1.3257).
 
 ## Src_EEAGridIntensity
 
@@ -188,9 +202,9 @@ Licence: the AIB site states no reuse terms; one figure is cited with source and
 - sha256: `a9a455ab396dae226d510c7be6233748416d490c41a5d20f3dc7a0c45feecd5e`
 - retrieved_utc: 2026-10-19T19:52:09Z (515,426 bytes)
 - Command: `PX data_raw/Src_DESNZ2026/ghg-conversion-factors-2026-flat-format-revised.xlsx --sheet "Factors by Category" --match <row ID>`
-- Front page: Version 1.2, Year 2026, status Final, updated 2026-07-10, next publication 2027-06-01. Open Government Licence v3.0 per the publication page (research). Unit kg CO2e per stated unit. Value is in the last column (`GHG Conversion Factor 2026`); the address below is the sheet row.
+- Front page: Version 1.2, Year 2026, status Final, updated 2026-07-10, next publication 2027-06-01. Open Government Licence v3.0 per the publication page. Unit kg CO2e per stated unit. Value is in the last column (`GHG Conversion Factor 2026`); the address below is the sheet row.
 
-| Item | Row ID | Live value | Research value | Status | Address |
+| Item | Row ID | Live value | First reading | Status | Address |
 |---|---|---|---|---|---|
 | Natural gas, kWh (Net CV) | 1_100_1004_7_1 | 0.20199 | 0.20199 | match | Factors by Category!A79 |
 | Natural gas, kWh (Gross CV) | 1_100_1004_6_1 | 0.18231 | 0.18231 | match | Factors by Category!A83 |
@@ -201,7 +215,7 @@ Licence: the AIB site states no reuse terms; one figure is cited with source and
 | Diesel (average biofuel blend), kWh (Net CV) | 1_101_1011_7_1 | 0.26071 | 0.26071 | match | Factors by Category!A191 |
 | District heat and steam, kWh (Scope 2, UK average) | 10_401_4003_5_1 | 0.17529 | 0.17529 | match | Factors by Category!A3454 |
 
-Derived: GCV/NCV for natural gas = 0.18231 / 0.20199 = 0.90257; NCV/GCV = 1.10795 (research 1.1079). Not re-parsed here (not needed by this plan's list): fuel oil, coal, petrol; research values stand unchecked for those.
+Derived: GCV/NCV for natural gas = 0.18231 / 0.20199 = 0.90257; NCV/GCV = 1.10795.
 
 ## Src_DEAProcessHeat
 
@@ -213,7 +227,7 @@ Derived: GCV/NCV for natural gas = 0.18231 / 0.20199 = 0.90257; NCV/GCV = 1.1079
 - Licence: the Index, Notes and Ref sheets contain no licence line (0 hits for licen/attribution/creative). Licence of this file stays **UNVERIFIED** (same publisher as the electricity file, which states CC BY 4.0). Do not claim a licence in the Source register for this file beyond "published by the Danish Energy Agency".
 - Values are the 2025 `ctrl` (central) column (column C); lower/upper range 2025 in columns H, I. Note: sheet `1.2 heat_cool hp 80 C 75 K ` has a trailing space in its name.
 
-| Sheet / parameter | Live value (2025 ctrl) | Research value | Status | Address |
+| Sheet / parameter | Live value (2025 ctrl) | First reading | Status | Address |
 |---|---|---|---|---|
 | 1.1: annual average COP ("Total efficiency, net [%], annual average", values are COP) | 5.28 (range 5.28 to 5.5465) | 5.28 | match | 1.1 Traditional heat pump!C8 |
 | 1.1: nominal investment M EUR/MW | 0.95 (range 0.91-0.95) | 0.95 | match | !C19 |
@@ -238,7 +252,7 @@ Derived: GCV/NCV for natural gas = 0.18231 / 0.20199 = 0.90257; NCV/GCV = 1.1079
 | 6.1 boiler: technical lifetime, years | 25 | 25 | match | !C12 |
 | 6.1 boiler: indirect investment cost M EUR/MW (memo) | 0.23 | 0.23 | match | !C28 |
 
-Open point carried from research: whether "Nominal investment" already includes the "indirect investment cost" memo line is not stated in the sheets; treat the headline as total and keep the memo as a flagged item. **Open point A3 is RESOLVED in the Phase 3 section below (plan 03-01, D-06).**
+"Nominal investment (*total)" already includes equipment and installation; the "indirect investment cost" is a separate memo line (see "Sources of the measures").
 
 ## Src_DEAElectricity
 
@@ -249,7 +263,7 @@ Open point carried from research: whether "Nominal investment" already includes 
 - Intro sheet: Version 0019 (Intro!A3); "License: This work is licensed under Attribution 4.0 International" (Intro!A15-A16).
 - Price year of the per-DC investment and fixed O&M rows: 2020 (column `priceyear` on alldata_long rows A10993 and A11092). Values below are the 2025 column (column C).
 
-| Item | Live value | Research value | Status | Address |
+| Item | Live value | First reading | Status | Address |
 |---|---|---|---|---|
 | Nominal investment (*total, per DC) M EUR/MWp | 0.6365236818588025 | 0.6365 | match | 22 Rooftop PV comm.&industrial!C18; alldata_long!A10993 |
 | Fixed O&M (*total, per DC) EUR/MWp/yr | 2,190 | 2,190 | match | !C38; alldata_long!A11092 |
@@ -269,14 +283,14 @@ Note P (!A77): O&M includes regular inverter replacement, annualised over the 15
 - Commands: `PM pvgis data_raw/Src_PVGIS/pvgis_antwerp_tilt10.json` and `... tilt35.json`.
 - Query: lat 51.2, lon 4.4, 1 kWp, crystalline Si, losses 14 %, azimuth 0 (south), PVGIS-SARAH3, 2005-2023. No HTTP 529 occurred; both fetches succeeded first time.
 
-| Item | Live value | Research value | Status | Address |
+| Item | Live value | First reading | Status | Address |
 |---|---|---|---|---|
 | Tilt 10, E_y kWh/kWp/yr | 942.09 | 942.09 | match | outputs.totals.fixed.E_y |
 | Tilt 10, H(i)_y kWh/m2; SD_y | 1,188.05; 42.57 | 1,188.05; 42.57 | match | outputs.totals.fixed.H(i)_y, SD_y |
 | Tilt 35, E_y kWh/kWp/yr | 1,038.15 | 1,038.15 | match | outputs.totals.fixed.E_y |
 | Tilt 35, H(i)_y kWh/m2; SD_y | 1,295.35; 49.78 | 1,295.35; 49.78 | match | outputs.totals.fixed.H(i)_y, SD_y |
 
-Terms of use not read (UNVERIFIED); cite as European Commission, Joint Research Centre, PVGIS 5.3.
+Terms of use not read (the server is closed until 3 January 2027); cite as European Commission, Joint Research Centre, PVGIS 5.3.
 
 ## Src_RVOEML
 
@@ -287,14 +301,14 @@ Terms of use not read (UNVERIFIED); cite as European Commission, Joint Research 
 - Commands: `PX <workbook> --list-sheets` (sheets: Maatregelenlijst, Zonnepanelen orientatie O-W, Samengevoegde maatregelen); `PX <workbook> --sheet "Samengevoegde maatregelen"`.
 - Sheet `Samengevoegde maatregelen` columns: A measure number, B name, C calculation unit, D moment (NM natural moment / ZM independent moment), E labour EUR, F material EUR, G equipment EUR, H net benefits EUR, I gas saving m3/yr, J electricity saving kWh/yr, K total investment EUR, L financing cost EUR, M total saving EUR/yr. Each measure has an NM row and a ZM row (ZM directly below, name cell blank). The price year is not stated in the sheet (record "not stated; assumed 2023 list year" as an assumption). RVO licence/terms not read (UNVERIFIED).
 
-| Measure (NM row) | Unit | Labour / material / equipment EUR | Net benefits EUR | kWh/yr saved | Total investment EUR | Total saving EUR/yr | Research | Status | Address |
+| Measure (NM row) | Unit | Labour / material / equipment EUR | Net benefits EUR | kWh/yr saved | Total investment EUR | Total saving EUR/yr | First reading | Status | Address |
 |---|---|---|---|---|---|---|---|---|---|
 | Vervang halogeenlampen door ledlampen | per lamp (53 W) | 0 / 5.856 / 0 | 2.351 | 118.625 | 6.79296 | 27.26225 | material 5.86, 118.62 kWh, saving 27.26 | match | rows 10 (NM) and 11 (ZM); cells E10:M10 |
 | Vervang lichtlijnen met dubbele TL-buizen door led-armaturen | per fixture | 0 / 0.001 / 0 | 1.033 | 215.75 | 0.00116 | 46.3405 | 215.75 kWh | match | row 14 (NM), 15 (ZM); the near-zero material cost and total investment (EUR 0.00116) are as published; treat this row as unreliable for CAPEX and prefer the halogen-to-LED row |
 | Frequentieregelaar op de compressoren van de koelinstallatie | per piece (40 kW) | 560 / 3,000 / 200 | 0 | 15,360 | 4,361.60 | 3,225.60 | labour 560, material 3,000, equipment 200, 15,360 kWh | match | row 2 (NM), 3 (ZM, material 4,000, total 5,521.60) |
-| Frequentieregelaar op centrifugaalpomp | per pump (3 kW) | 1,040 / 1,765 / 0 | 0 | 7,740 | 3,253.80 | 1,625.40 | not in research | new | row 28 (NM) |
-| Frequentieregelaar kneed-/mengmachine | per motor (5.3 kW) | 325 / 1,300 / 0 | 0 | 2,049.6 | 1,885.00 | 430.42 | not in research | new | row 20 (NM) |
-| Frequentieregelaar elektromotor | per motor (4 kW) | 280 / 1,100 / 0 | -70 | 5,400 | 1,600.80 | 1,064.00 | not in research | new | row 26 (NM) |
+| Frequentieregelaar op centrifugaalpomp | per pump (3 kW) | 1,040 / 1,765 / 0 | 0 | 7,740 | 3,253.80 | 1,625.40 | - | new | row 28 (NM) |
+| Frequentieregelaar kneed-/mengmachine | per motor (5.3 kW) | 325 / 1,300 / 0 | 0 | 2,049.6 | 1,885.00 | 430.42 | - | new | row 20 (NM) |
+| Frequentieregelaar elektromotor | per motor (4 kW) | 280 / 1,100 / 0 | -70 | 5,400 | 1,600.80 | 1,064.00 | - | new | row 26 (NM) |
 
 Other frequency-controller rows exist on rows 4, 6, 18, 22, 24, 32, 34 and 36. Compressed air ("perslucht"): on `Samengevoegde maatregelen` rows 42 and 44 (air duct so the compressor draws cold outside air; 60 kW: labour 3,330 / material 3,770 / equipment 394, 7,679.181 kWh saved; 30 kW: 560 / 700 / 0, 2,532.87 kWh saved). On `Maatregelenlijst` there are 16 rows with Activiteit "Perslucht" (rows 2-17, measures FA1 onward, for example FA1 "Vergroot de persluchtbuffer", FA2 shut-off valve with timer, FA3 flow pressure regulator); these are qualitative conditions with no cost columns.
 
@@ -311,9 +325,9 @@ The RVO workbook and web pages state no lifetime for LED fittings or frequency c
 - Colofon: "SDE++ 2026", date 2026-06-29, version "Eindadvies SDE++ 2026 - 1" (Colofon!A13-A16). Values are in column C of each category sheet.
 - Price-level year: **not found in OT-model** (keywords prijspeil, prijsniveau, prijsjaar, constante, reeel, prijzen searched in Colofon, Overzicht, sheet 16 and Wordtabellen; no hit). Record "price level not stated in the workbook" and do not infer a year.
 
-| Item | Live value | Research value | Status | Address |
+| Item | Live value | First reading | Status | Address |
 |---|---|---|---|---|
-| Category 16 "Zon-pv >=15 kWp en <1 MWp, gebouwgebonden": investment cost (input based) | 531 EUR/kW (power unit kW as labelled in the sheet) | not read in research | new | 16!C39 |
+| Category 16 "Zon-pv >=15 kWp en <1 MWp, gebouwgebonden": investment cost (input based) | 531 EUR/kW (power unit kW as labelled in the sheet) | - | new | 16!C39 |
 | Category 16: total investment, EUR million (reference project) | 0.133612875 | n/a | new | 16!C41 |
 | Category 16: fixed operating cost | 15.2 EUR/kW/yr | n/a | new | 16!C42 |
 | Category 16: full-load hours | 840 | n/a | new | 16!C30 |
@@ -325,16 +339,11 @@ The RVO workbook and web pages state no lifetime for LED fittings or frequency c
 | Category 98: full-load hours / electricity use / economic lifetime | 8,000 h / 3,200 MWh/yr / 12 years | n/a | new | 98!C29, !C56, !C73 |
 | WACC used by PBL for category 16 (nominal / real) | 5.2 % / 3.1 % | n/a | new | 16!A154 (text "5,2% / 3,1%") |
 
-Cross-check observations (D-31, informational; the live DEA values remain the config source): PBL rooftop PV investment 531 EUR/kW is well below the DEA 2025 figure of about EUR 780/kWp (after HICP uplift), a gap of about 32 %, plausibly because of different unit scope, size class and price level; PBL industrial heat pump 1,476 EUR/kW (output) is above DEA 1.1 at 950 EUR/kW plus 190 indirect (1,140), a gap of about 29 %. Sub-par agreement is a limitation to mention, not a reason to change the DEA-based inputs.
+Cross-check observations (informational; the live DEA values remain the config source): PBL rooftop PV investment 531 EUR/kW is well below the DEA 2025 figure of about EUR 780/kWp (after HICP uplift), a gap of about 32 %, plausibly because of different unit scope, size class and price level; PBL industrial heat pump 1,476 EUR/kW (output) is above DEA 1.1 at 950 EUR/kW plus 190 indirect (1,140), a gap of about 29 %. Sub-par agreement is a limitation to mention, not a reason to change the DEA-based inputs.
 
-## Not fetched here (by design)
+## Files not covered by tools/fetch_all.py
 
-- NGFS Phase V carbon prices: author-supplied (`data_raw/Src_NGFSPhaseV/`, D-43), handled in plan 02-11 and the NGFS parser.
-- Damodaran waccEurope: author-supplied (D-42); legal texts: see the section "Legal texts" below; EEX auction data: see Src_EEXAuctions.
-
-## User-supplied data (filled in plan 02-11)
-
-### NGFS Phase V
+### NGFS Phase V (`Src_NGFSPhaseV`)
 
 - Publisher and data set: Network for Greening the Financial System, long-term scenarios Phase V (November 2024), hosted by IIASA. The NGFS scenarios portal (https://www.ngfs.net/ngfs-scenarios-portal/), opened on 2026-12-30, still presents version 5.0 of November 2024 as its long-term scenarios.
 - Retrieved 2026-12-29 from the IIASA scenario database with its public guest access: guest token from `https://api.manager.ece.iiasa.ac.at/legacy/anonym/`, then `POST https://db1.ene.iiasa.ac.at/ngfs-phase-5-api/rest/v2.1/runs/bulk/ts` with the filter `variables = ["Price|Carbon"]`. The same series are shown at https://data.ene.iiasa.ac.at/ngfs/.
@@ -350,7 +359,7 @@ Cross-check observations (D-31, informational; the live DEA values remain the co
 
 Correction in version 1.1.0: versions up to 1.0.1 used the region "OECD & EU (R5)". That is a comparison aggregate which also contains the United States, Japan and the other OECD countries (2030 values: 23.28, 216.91 and 282.21). The model publishes its own EU region, so that region is now used.
 
-The other two models of the same phase give far lower prices for the NDCs scenario. They are used only for the comparison on the Sensitivity sheet:
+The other two models of the same phase give far lower prices for the NDCs scenario. They are used only for the price cross-check on Notes:
 
 | Model, region (NDCs) | 2025 | 2030 | 2035 | 2040 | 2045 | 2050 | 2055 |
 |---|---|---|---|---|---|---|---|
@@ -431,54 +440,49 @@ The Publications Office lists no act that amends Directive 2003/87/EC after Regu
 - Annex I also lists chemical activities of their own, whatever the size of the burners: for example ammonia, nitric acid, soda ash, bulk organic chemicals above 100 tonnes per day and hydrogen above 5 tonnes per day. A maker of household products does none of these.
 - Guarantees of origin: Directive (EU) 2018/2001, Article 19(2): "A guarantee of origin shall be of the standard size of 1 MWh." (CELEX 32018L2001, read 2026-12-30).
 
-## Context figures and dates (WR-01, plan 02-18)
-
-Executor session 2026-10-20. No web reader (WebFetch) was available in this session, so web figures could not be re-read today; they are downgraded to Analyst assumption ("Unverified transcription") and listed for author follow-up. Dataset dates were read from local files with a stdlib script (python3 -I, path as argument, prints only the top-level `updated` field).
+## Context figures and dates
 
 | Item | URL | Read date | Outcome | Value |
 |---|---|---|---|---|
 | Src_EurostatSBS dataset date | https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sbs_sc_ovw?geo=BE&nace_r2=C20&nace_r2=C21&format=JSON&lang=EN | 2026-10-20 (file fetched 2026-10-19) | VERIFIED | sbs_sc_ovw_BE_C20_C21.json, sha256 e8f38afb04113a358437f3efbf7bebe64611489d163a41698fee4bdc0467cd0a, `updated` = 2026-09-30T11:00:00+0200 |
 | Src_EurostatElecPrice dataset date | https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?geo=BE&tax=X_VAT&currency=EUR&format=JSON&lang=EN | 2026-10-20 (file fetched 2026-10-19) | VERIFIED | nrg_pc_205_BE_X_VAT.json, sha256 319b25f3d84cdc740b13c647913a7dce2e50053d21601a6e2e075a33c966a8f2, `updated` = 2026-10-19T11:00:00+0200. The earlier edition text "2026-10-16" was wrong and is corrected to 2026-10-19. |
-| Base_Fleet_gCO2PerKm 184.9 gCO2/km (2024; 2025 provisional 172.1) | https://www.eea.europa.eu/en/newsroom/news/average-co2-emissions-from-new-cars-and-vans-significantly-decreased-in-2025 (published 25 June 2026) | 2026-10-20 | VERIFIED | Orchestrator web fetch of the official HTML page (text extracted by the fetch tool; nothing saved to disk). Quote: "Average CO2 emissions: 172.1 g CO2/km (184.9 g CO2/km in 2024)" and "The average emissions were 172.1 grams CO2/km, down by 12.8 g CO2/km compared to 2024." Status Sourced. |
-| Fin_HICP_EA_Sep2026 3.8% (Belgium 4.5%) | https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-16102026-ap | 2026-10-20 | VERIFIED | Orchestrator web fetch of the official HTML page (text extracted by the fetch tool; nothing saved to disk). Release "Annual inflation up to 3.8% in the euro area", 16 October 2026. Quote: "The euro area annual inflation rate was 3.8% in September 2026, up from 3.2% in August." Belgium September 2026: 4.5% (table). Status Sourced. Context only, not used in the base case. |
+| Base_Fleet_gCO2PerKm 184.9 gCO2/km (2024; 2025 provisional 172.1) | https://www.eea.europa.eu/en/newsroom/news/average-co2-emissions-from-new-cars-and-vans-significantly-decreased-in-2025 (published 25 June 2026) | 2026-10-20 | VERIFIED | Read on the official page; no file saved. Quote: "Average CO2 emissions: 172.1 g CO2/km (184.9 g CO2/km in 2024)" and "The average emissions were 172.1 grams CO2/km, down by 12.8 g CO2/km compared to 2024." Status Sourced. |
+| Fin_HICP_EA_Sep2026 3.8% (Belgium 4.5%) | https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-16102026-ap | 2026-10-20 | VERIFIED | Read on the official page; no file saved. Release "Annual inflation up to 3.8% in the euro area", 16 October 2026. Quote: "The euro area annual inflation rate was 3.8% in September 2026, up from 3.2% in August." Belgium September 2026: 4.5% (table). Status Sourced. Context only, not used in the base case. |
 | ECB inflation target 2% (no longer an input since version 1.1.0) | https://www.ecb.europa.eu/mopo/strategy/pricestab/html/index.en.html | 2026-12-30 | VERIFIED | "price stability is best maintained by aiming for 2% inflation over the medium term" |
 
-These three rows were NOT READ in the 02-18 executor session (WebFetch unavailable) and were temporarily downgraded to Analyst assumption; the orchestrator re-read them on 2026-10-20 and each matched, so they are promoted back to Sourced. No numeric value was changed.
+### US consumer-price route (`Carbon_NGFS_AltRouteFactor`)
 
-### US-CPI comparison factor (indicative, D-41)
+The model turns US$2010 into EUR 2025 with the exchange rate of 2010 and euro-area inflation. The alternative first follows US consumer prices and then uses a recent exchange rate:
 
-The workbook says a US-CPI route "would give about 1.31, so prices about 25% higher". This is an indicative analyst estimate, not a sourced input.
+- US index in the Eurostat HICP data set (`prc_hicp_aind`, geo US, CP00, INX_A_AVG; flag d, the definition differs from the HICP): 2010 = 92.66, 2024 = 128.5. There is no value for 2025. File read 2026-12-30, sha256 `1fd11c328043574e647bc5ebb8e15c93192e0aab3df3af4d0df6eb71db6c11e4`.
+- Exchange rate, 2024 average: 1.0824 USD per EUR. Euro-area HICP: 2024 = 126.07, 2025 = 128.75.
+- (128.5 / 92.66) / 1.0824 x (128.75 / 126.07) = 1.3085, rounded to 1.31. The route in the model gives 1.0427, so the alternative is about 25% higher.
 
-- Research record: 02-RESEARCH 3.9, read 2026-10-18, from the US statistics agency API (api.bls.gov, text only). US CPI-U series CUUR0000SA0, annual average: 2010 = 218.056, 2025 = 321.943.
-- Ratio 321.943 / 218.056 = 1.47638.
-- Divided by the 2025 average USD per EUR: research used 1.12998, giving 1.47638 / 1.12998 = 1.3066; with the Eurostat 2025 average of 1.13 in this log, 1.47638 / 1.13 = 1.3065. Rounded: about 1.31.
-- That host is not allowlisted (D-41) and the values were not re-fetched, which is why the figure is labelled indicative. There is no US CPI input and no source row for it in the workbook.
+## Sources of the measures
 
-## Phase 3 (measures engine), plan 03-01
-
-Executor session 2026-10-21. New raw files were fetched only through `tools/fetch_all.py` (hosts allowlisted; `energie.wallonie.be` added as an exact host in its own reviewed commit 024ae19 after the author approved the diff). Files are untrusted data in gitignored `data_raw/<Src_ID>/`; the xlsx was read with `tools/parse_xlsx.py` / openpyxl read-only under `-I`; the PDFs by macOS PDFKit text extraction only. All research values (V3-V10) were recomputed from the primary files; none differed.
+New files were fetched on 2026-10-21 with `tools/fetch_all.py`. The xlsx files were read with `tools/parse_xlsx.py` or openpyxl in read-only mode under `-I`, the PDFs by text extraction only.
 
 ### Src_EUOilBulletin (EU Weekly Oil Bulletin, price history)
 
 - File: `Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx`, 4,487,743 bytes, sha256 `03a95c7a42ab4dfc4dd2841b3995e7f7517de5b96f7ef31c1519e3a07ec12753`, retrieved_utc 2026-10-21T09:37:18Z.
 - URL: https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx (linked from https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en). The hash equals the researcher's, so the file had not been re-issued between the two reads; the file is re-issued weekly, so later fetches will differ.
 - Sheets read: `Prices with taxes` column Y (`BE_price_with_tax_diesel`), `Prices wo taxes` column Y (`BE_price_wo_tax_diesel`), units EUR per 1000 l; `VAT` row 6 (`BE_`, since 1996-01-01), diesel column = 21 (%).
-- 2025 means over 52 weekly rows dated in 2025: with taxes **1,658.59** EUR/1000 l (1658.5935), without taxes **770.58** EUR/1000 l (770.5780). Recomputed: identical to research V8.
-- Model use: with-tax / (1 + VAT) = 1,658.59 / 1.21 = 1,370.74 EUR/1000 l = 1.3707 EUR/l (ex-VAT, including excise). A VAT-registered firm recovers VAT but pays excise (same X_VAT logic as Phase 2 D-21). The "without taxes" mean is memo only.
+- 2025 means over 52 weekly rows dated in 2025: with taxes **1,658.59** EUR/1000 l (1658.5935), without taxes **770.58** EUR/1000 l (770.5780). Recomputed: identical to the first reading.
+- Model use: with-tax / (1 + VAT) = 1,658.59 / 1.21 = 1,370.74 EUR/1000 l = 1.3707 EUR/l (ex-VAT, including excise). A VAT-registered firm recovers VAT but pays excise (the same treatment as the X_VAT prices). The "without taxes" mean is memo only.
 
 ### Src_JRCHeat (JRC, Heat and Cooling Demand and Market Perspective)
 
 - File: `ldna25381enn.pdf`, 2,157,059 bytes, sha256 `93129f6375e7a9103b4d73ba437f9442e0296f57c589798c45a140039b26afb9`, retrieved_utc 2026-10-21T09:37:19Z. Repository record https://publications.jrc.ec.europa.eu/repository/handle/JRC70962 (EUR 25381 EN, Pardo et al. 2012); URL https://publications.jrc.ec.europa.eu/repository/bitstream/JRC70962/ldna25381enn.pdf. (JRC70956 is a different report, EUR 25406, and is not used.)
 - Table 3.2.a, "Breakdown of useful heat demand for the industry in EU-27 in PJ for 2009", PDF page 13. Belgium row, Chemical group: high temperature **25.3** PJ, medium temperature (100-400 C) **12.5** PJ, low temperature (<100 C) **21.0** PJ. Row text read: "Belgium 38,4 1,9 1,0 3,4 0,2 0,1 25,3 12,5 21,0 22,5 ..." (Iron and steel, Non-ferrous, then Chemical). The column grouping comes from text extraction and matches the header order.
-- Derived: total 58.8 PJ; share below 100 C = 21.0 / 58.8 = 35.7%. Used as a conservative proxy for the share of gas heat at or below 125 C (D-10); the 100-125 C slice is not separable. It is useful heat from all fuels, not gas only, and is 2009 data.
+- Derived: total 58.8 PJ; share below 100 C = 21.0 / 58.8 = 35.7%. Used as a conservative proxy for the share of gas heat at or below 125 C; the 100-125 C slice is not separable. It is useful heat from all fuels, not gas only, and is 2009 data.
 
 ### Src_WalloniaMarket (SPW Energie, Valeurs de marche applicables en 2026)
 
-- File: `valeurs-de-marche-2026.pdf`, 303,540 bytes, sha256 `32a7acd8b6f43331a2c0dd4a988507958835dd40d3f5c4e9bc6aff3ee44fd25e` (equals the researcher's), retrieved_utc 2026-10-21T09:37:20Z. URL https://energie.wallonie.be/files/Soutiens%20financiers/%c3%a9lectricit%c3%a9%20verte/M%c3%a9canismes%20de%20soutiens/R%c3%a9gime%20CPMA/valeurs-de-marche-2026.pdf.
-- Page 1, quoted line: "Valeur d'une GO [EUR/GO] 2,05 EUR"; comment: "Prix moyen d'achat des GO aux producteurs sur la periode du 1er janvier 2025 au 31 decembre 2025" (average purchase price of GOs from producers, calendar 2025). Value **2.05 EUR per GO** (research: previous year 1.99).
+- File: `valeurs-de-marche-2026.pdf`, 303,540 bytes, sha256 `32a7acd8b6f43331a2c0dd4a988507958835dd40d3f5c4e9bc6aff3ee44fd25e` , retrieved_utc 2026-10-21T09:37:20Z. URL https://energie.wallonie.be/files/Soutiens%20financiers/%c3%a9lectricit%c3%a9%20verte/M%c3%a9canismes%20de%20soutiens/R%c3%a9gime%20CPMA/valeurs-de-marche-2026.pdf.
+- Page 1, quoted line: "Valeur d'une GO [EUR/GO] 2,05 EUR"; comment: "Prix moyen d'achat des GO aux producteurs sur la periode du 1er janvier 2025 au 31 decembre 2025" (average purchase price of GOs from producers, calendar 2025). Value **2.05 EUR per GO** (previous year 1.99).
 - Caveat: a producer-side regulatory value, probably below a retail green premium. One guarantee covers 1 MWh (see Legal texts).
 
-### Local files re-read (plan 03-01)
+### Values read in the stored files
 
 | Item | Value | Location | Status |
 |---|---|---|---|
@@ -490,11 +494,11 @@ Executor session 2026-10-21. New raw files were fetched only through `tools/fetc
 | DEA rooftop PV commercial/industrial: space requirement | 4.479 (1000 m2/MWp, equals m2/kWp) | Src_DEAElectricity `22 Rooftop PV comm.&industrial` C30 | match |
 | PBL industrial heat pump, closed system: full-load hours | 8,000 h | Src_PBLSDE2026 sheet `98` C29 | match |
 
-**NM vs ZM correction.** NM = natural moment: the measure is done when an asset is replaced anyway, so the cost is only the extra over the like-for-like replacement. ZM = independent moment: the measure is done on its own, so the full cost applies. Per D-05 the LED and frequency-controller measures use full capex, so the ZM rows (K15 and K3) replace the NM rows (K14 = 0.00116 EUR and K2 = 4,361.60 EUR). The NM rows become reference-only, and the earlier flag that the TL-to-LED capex looked unreliable (near-zero NM cost) is CLOSED: the ZM figure of 252.224 EUR is used instead.
+**NM and ZM rows.** NM = natural moment: the measure is done when an asset is replaced anyway, so the cost is only the extra over the like-for-like replacement. ZM = independent moment: the measure is done on its own, so the full cost applies. The LED and frequency-controller measures use full capex, so the ZM rows (K15 and K3) replace the NM rows (K14 = 0.00116 EUR and K2 = 4,361.60 EUR). The NM rows are for reference only.
 
-**Open point A3: RESOLVED (D-06).** The headline "Nominal investment (*total)" is total: for the 2.a heat pump it splits 40% equipment + 60% installation, for the 6.1 boiler 66% + 34%. The separate "Indirect investment cost" of 0.23 MEUR/MW is identical for heat pump and boiler and applies only with new piping, so it is kept out of capex and cancels in the incremental capex (heat pump minus boiler).
+**Nominal and indirect investment.** The headline "Nominal investment (*total)" is total: for the 2.a heat pump it splits 40% equipment + 60% installation, for the 6.1 boiler 66% + 34%. The separate "Indirect investment cost" of 0.23 MEUR/MW is identical for heat pump and boiler and applies only with new piping, so it is kept out of capex and cancels in the incremental capex (heat pump minus boiler).
 
-**PBL 8,000 h (orchestrator resolution 3).** 8,000 full-load hours is the sourced base case; 6,000 h is a Phase 4 sensitivity.
+**PBL 8,000 h.** 8,000 full-load hours is the reference case of the Dutch subsidy calculation.
 
 ### Efficiency measures: official shares and lifetimes (added in version 1.1.0)
 
@@ -518,9 +522,9 @@ Executor session 2026-10-21. New raw files were fetched only through `tools/fetc
 - A Belgian or EU lighting share for the chemical industry. The JRC database that may hold one (JRC-IDEES) was closed for maintenance on 29 and 30 December 2026.
 - EV charger cost and van maintenance saving: no source found; analyst assumptions.
 
-## Phase 4 (carbon exposure and sensitivity)
+## Sources of the carbon exposure and sensitivity inputs
 
-Evidence for the Phase 4 inputs in `config/inputs_exposure.py`. Retrieved or checked 2026-10-25.
+Evidence for the inputs in `config/inputs_exposure.py`.
 
 ### Src_ETSStateAid (European Commission, C/2026/196), Pass_MEF
 
@@ -532,7 +536,7 @@ Evidence for the Phase 4 inputs in `config/inputs_exposure.py`. Retrieved or che
 
 ### Pass_CCGT_Eff (DEA Technology Data for Generation of Electricity and District Heating, version 0019)
 
-- File: `data_raw/Src_DEAElectricity/technology_data_for_el_and_dh_alldatalong.xlsx`, sha256 `edfdb4c773f779c8b9d4e47b42004f09f0dd13e23fa3ef3de9f61fb24fdeb992` (unchanged from the Phase 3 entry; Intro!A3 reads "Version 0019"). Parsed with `.venv/bin/python -W ignore -I tools/parse_xlsx.py` (data only, never opened in Excel). The alldata_long sheet of this file already carries the CCGT rows, so the separate version 0019 datasheet (research hash afb78ded...) was not fetched.
+- File: `data_raw/Src_DEAElectricity/technology_data_for_el_and_dh_alldatalong.xlsx`, sha256 `edfdb4c773f779c8b9d4e47b42004f09f0dd13e23fa3ef3de9f61fb24fdeb992` (same file as above; Intro!A3 reads "Version 0019"). Parsed with `.venv/bin/python -W ignore -I tools/parse_xlsx.py` (data only, never opened in Excel). The alldata_long sheet of this file already carries the CCGT rows, so the separate version 0019 datasheet (research hash afb78ded...) was not fetched.
 - Address: sheet `alldata_long`, technology sheet label "05 Gas turb. CC, steam extract." (gas turbine, combined cycle - extraction - natural gas - large), row "Electrical efficiency (net, annual average)", rows 1202-1209. Central (ctrl) values: 2015 **0.55** (row 1202), 2020 **0.56** (row 1203), 2030 **0.58** (row 1204), 2050 0.60 (row 1205). Uncertainty 2020: lower 0.52, upper 0.58 (rows 1206, 1208). Live value equals the research value 0.56; no difference.
 - Basis note: the efficiency basis is assumed LHV (not stated in the row). The value is used only for the cross-check of Pass_MEF.
 
@@ -572,7 +576,3 @@ The Central scenario rests on one model. These published prices show how much th
 - Read 2026-12-30 (CELEX 32023R0956). Annex I lists goods under the headings cement, electricity, fertilisers, iron and steel, aluminium and chemicals. "Fertilisers" includes nitric acid (2808 00 00) and ammonia (2814); "Chemicals" is hydrogen only (2804 10 00).
 - The only later amendment that the Publications Office lists is Regulation (EU) 2025/2083 of 8 October 2025. In Annex I it changes only one entry (it leaves out non-calcined clays). It also sets a threshold of 50 tonnes a year per importer.
 - Household products are not on the list, so Carbon_CBAM_InScope = 0. Indirect exposure is possible through imported hydrogen, ammonia or nitric acid.
-
-### Allowlist
-
-- Allowlist unchanged in Phase 4: literature is cited as text in assumption rationales (no aeaweb.org, worldbank.org, cdp.net). `config/security.py` is not modified.

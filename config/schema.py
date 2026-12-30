@@ -1,4 +1,4 @@
-"""Provenance contracts: frozen records for sources and inputs (D-10, D-11, D-12)."""
+"""Provenance contracts: frozen records for sources and inputs."""
 import datetime
 from dataclasses import dataclass
 from enum import Enum
@@ -6,7 +6,7 @@ from typing import Optional, Tuple
 
 SECTIONS = ("Baseline", "Energy prices", "Emission factors", "Carbon prices",
             "Finance", "Measures", "Constants",
-            "Carbon exposure (Phase 4)", "Sensitivity (Phase 4)")
+            "Carbon exposure", "Sensitivity")
 
 # Underscore required so ids are valid Excel defined names and never look like
 # cell references such as ETS2 or LB1.

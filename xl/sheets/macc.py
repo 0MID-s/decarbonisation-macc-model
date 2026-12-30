@@ -1,8 +1,8 @@
-"""MACC sheet (plan 03-09): live-sorted ranked table, tiers, reference carbon
+"""MACC sheet: live-sorted ranked table, tiers, reference carbon
 price and the two MACC charts (technique A primary, technique C fallback).
 
 Everything is driven by the Measures result names and the two selectors
-(Sel_Basis, Sel_Scenario). Barrier notes are analyst commentary (D-24).
+(Sel_Basis, Sel_Scenario). Barrier notes are analyst commentary.
 """
 from dataclasses import dataclass
 from typing import Tuple
@@ -203,7 +203,7 @@ def build_macc(wb, styles, cells, dataset, cfg, layouts):
     total = max(sum(res.chart_widths) for res in all_states(dataset.inputs).values())
     title_ref = "=%s!$B$%d" % (SHEET, TITLE_ROW + 1)
     step = nice_step(total)
-    # WR-02: no x-axis maximum on the full-curve chart (nor its Dashboard
+    # no x-axis maximum on the full-curve chart (nor its Dashboard
     # copy). Excel autoscales the date axis, so bars are never clipped or
     # squeezed when inputs change; only the tick spacing is set at build.
     chart_a = macc_area_chart(wb, a_layout, title=title_ref,

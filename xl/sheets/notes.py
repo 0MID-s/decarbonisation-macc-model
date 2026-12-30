@@ -1,7 +1,7 @@
-"""Notes shell: scope, conventions, limitations, exclusions (plan 02-10).
+"""Notes shell: scope, conventions, limitations, exclusions.
 
 Prose carries no figures that are also input values; it refers to input ids.
-Lists are generated from the dataset (transcribed inputs, ETS2 projection).
+The list of transcribed inputs is generated from the dataset.
 """
 from config.build_config import EXCEL_RECORD, VERSION_LOG
 from config.schema import Status
@@ -19,7 +19,7 @@ ABOUT = (
     "dataset or labelled as an analyst assumption with its rationale.",
 )
 CONVENTIONS = (
-    "Money basis: real terms, EUR 2025 (D-01). Inputs priced in another year "
+    "Money basis: real terms, EUR 2025. Inputs priced in another year "
     "are restated on the Rates sheet by a visible euro-area HICP ratio; "
     "Eurostat SBS values used only in ratios, the 2026-S1 context prices and "
     "exchange rates are exempt, and the PBL values stated in EUR 2026 are used "
@@ -27,9 +27,9 @@ CONVENTIONS = (
     "not verified).",
     "Energy basis: MWh on a net calorific value (NCV) basis to match Eurostat "
     "balances; gas prices and DESNZ factors are converted from gross "
-    "calorific value (D-08).",
+    "calorific value.",
     "Reference year: the common year Base_RefYear for SBS, the energy balance "
-    "and air accounts (D-04).",
+    "and air accounts.",
     "Scope of prices: energy prices exclude VAT and other recoverable taxes "
     "(Eurostat X_VAT); the model is pre-tax.",
 )
@@ -37,12 +37,14 @@ LIMITATIONS = (
     "The Belgian C20 + C21 average is dominated by large petrochemical and "
     "pharmaceutical sites, so a medium household-products firm's derived "
     "energy intensity is probably overstated; no unsourced size adjustment is "
-    "applied (D-06).",
+    "applied.",
     "Naphtha is kept as a flagged line: it is sector-specific and not "
-    "addressable by the six decarbonisation measures (D-06).",
+    "addressable by the six decarbonisation measures.",
     "The energy balance sector covers NACE divisions C20 and C21, so the value-added "
-    "scaling base is C20 + C21 (D-39).",
-    "The 2024 air emissions accounts are imputed by Eurostat.",
+    "scaling base is C20 + C21.",
+    "The 2024 air emissions accounts were imputed by Eurostat in the October "
+    "2026 edition used here. Eurostat has since published revised values "
+    "(docs/DATA_LOG.md). They feed a cross-check only.",
     "The UK DESNZ heat factor is used as a Belgian proxy.",
     "Both Scope 2 factors are those of 2024, the year of the energy data, "
     "and are held flat after that. No official Belgian projection of the "
@@ -51,11 +53,11 @@ LIMITATIONS = (
     "EF_ResidualMB), and the market-based results move with it.",
     "The RVO cost price year is assumed to be the list year.",
     "The DEA indirect-investment difference (heat pump minus boiler) is "
-    "excluded from capex and shown as a memo line on the Measures sheet "
-    "(D-06).",
+    "excluded from capex and shown as a memo line on the Measures "
+    "sheet.",
     "No size or illiquidity premium is added to the discount rate; the "
     "MACC rank-stability block on the Sensitivity sheet re-ranks the "
-    "measures at several real hurdle rates instead (D-20).",
+    "measures at several real hurdle rates instead.",
     "Discount rate: the euro cost of capital of specialty chemical firms in "
     "Europe (Damodaran, January 2026), deflated with the expected inflation "
     "that the source itself uses (Fin_InflationLongRun). It is an after-tax "
@@ -63,10 +65,10 @@ LIMITATIONS = (
     "favours measures with a positive net present value.",
     "The NGFS carbon prices are those of the model's own EU 28 region, "
     "which still includes the United Kingdom.",
-    "Alternative conversion route (D-41): a US-CPI route would give a factor "
+    "Alternative conversion route: a US-CPI route would give a factor "
     "(input Carbon_NGFS_AltRouteFactor) instead of the Eurostat route factor, so carbon prices "
-    "about a quarter higher (an indicative analyst estimate, not a sourced "
-    "input; see docs/DATA_LOG.md); tested as the NGFS currency conversion "
+    "about a quarter higher (computed from Eurostat data, see "
+    "docs/DATA_LOG.md); tested as the NGFS currency conversion "
     "route driver of the tornado on the Sensitivity sheet.",
 )
 LEGAL_SOURCES = ("Src_ETSDirective", "Src_Reg2026_667", "Src_Dec2026_2402",
@@ -75,7 +77,7 @@ LEGAL_SOURCES = ("Src_ETSDirective", "Src_Reg2026_667", "Src_Dec2026_2402",
 
 def legal_status_note(inputs):
     """Notes paragraph on legal parameters, generated from the config
-    statuses (IN-05) so it cannot drift from the Inputs Status column."""
+    statuses so it cannot drift from the Inputs Status column."""
     legal = [r for r in inputs if r.source_id in LEGAL_SOURCES]
     if not legal:
         return "No legal parameters in this dataset."
@@ -92,21 +94,20 @@ def legal_status_note(inputs):
     return " ".join(parts)
 
 
-MEASURES_TITLE = "Measures and MACC method (Phase 3)"
+MEASURES_TITLE = "Measures and MACC method"
 MEASURES_METHOD = (
     "Cash flows are pre-tax, ex-VAT and in real EUR 2025. Year 0 is 2026 "
     "(undiscounted), operating flows run 2027-2055 and are discounted at "
-    "year end (D-01, D-04).",
+    "year end.",
     "The heat pump and the fleet measure use incremental capex over the "
-    "boiler or diesel van the firm would buy anyway (the McKinsey MACC "
-    "convention). LED, VSD and PV use full cost. The full-capex NPV memo "
-    "line is for transparency only (D-05).",
+    "boiler or diesel van the firm would buy anyway. LED, VSD and PV use full cost. The full-capex NPV memo "
+    "line is for transparency only.",
     "Assets are replaced like-for-like at the same real capex, with no "
     "learning-curve decline. Life left in 2055 is credited as a "
-    "straight-line residual value (D-02).",
+    "straight-line residual value.",
     "The financial NPV includes any subsidy (Meas_*_Subsidy, default 0) and "
     "drives IRR, payback and abatement cost. NPV before subsidy is shown "
-    "alongside it (D-15).",
+    "alongside it.",
     "Electricity valuation (an analyst assumption): every electricity change "
     "is valued at the full Eurostat X_VAT band price (BL_ElecPrice), which "
     "includes network charges and levies. PV output is treated as fully "
@@ -123,19 +124,31 @@ MEASURES_METHOD = (
     "and the MACC rankings under them are not on an identical gas basis; "
     "the gap is not quantified in the model.",
     "Carbon value at the selected NGFS scenario is a shadow-price lens, not "
-    "cash. Cash carbon costs by channel are on the Exposure sheet (D-16).",
+    "cash. Cash carbon costs by channel are on the Exposure sheet.",
     "The electricity stack applies efficiency, electrification and solar "
     "first, then the renewable contract on the residual. Measures interact "
     "and the stack fixes one order, so per-measure results are not fully "
     "independent (an independence limitation). The market-based electricity "
     "tonnes of the six measures sum exactly to the baseline market-based "
     "electricity emissions; only the split between measures depends on the "
-    "stack order (D-13). Under the location-based basis the contract "
+    "stack order. Under the location-based basis the contract "
     "abates nothing.",
     "The MACC is a cost-ranked screening, not an optimiser. It ignores "
-    "interactions beyond the stack, barriers and non-financial costs "
-    "(Kesicki and Ekins). Negative-cost measures are often not done because "
-    "of hidden and attention costs.",
+    "interactions beyond the stack and non-financial costs (see Kesicki and "
+    "Ekins below). A negative cost does not mean that a measure is easy: "
+    "staff time, downtime and tight budgets are outside the model.",
+    "Ranking: the measures are ranked by levelised abatement cost only. Net "
+    "present value and IRR stand beside the rank and do not set it. The "
+    "renewable electricity contract is a purchase without upfront outlay, "
+    "so it has no IRR.",
+    "Heat pump IRR: the heat pump costs more to run than the boiler in every "
+    "year, so its IRR comes only from the residual value credited at the "
+    "end. It shows a loss, not a return.",
+    "NPV incl. carbon value of a single measure uses the full NGFS price for "
+    "electricity too, although the power price of the base year already "
+    "contains a carbon cost. The two overlap, so that line is an upper "
+    "value. The cash costs on the Exposure sheet subtract the part already "
+    "in the price.",
     "Chart technique: the MACC is an area chart on a date axis whose "
     "positions are cumulative tCO2e, so bar widths equal annual abatement. "
     "The axis is set to Date axis (time scale) in the file; a build step "
@@ -162,7 +175,7 @@ MEASURES_METHOD = (
     "small error in one yearly cash-flow cell already fails the check.",
 )
 
-EXPOSURE_TITLE = "Carbon exposure and sensitivity method (Phase 4)"
+EXPOSURE_TITLE = "Carbon exposure and sensitivity method"
 EXPOSURE_METHOD = (
     "Cash carbon price paths are market-anchored: the observed 2025 EUA "
     "average (Carbon_EUA_Avg2025) is the starting point, converges linearly "
@@ -361,9 +374,9 @@ def price_cross_check_paras(inputs):
 
 EXCLUSIONS = (
     "Scope 3 is excluded: no official sector-level Scope 3 intensity for "
-    "Belgian chemicals was found and no synthetic figure is used (D-13).",
-    "Process emissions are excluded from Scope 1 (D-11).",
-    "Non-energy (feedstock) use is excluded from energy (D-05).",
+    "Belgian chemicals was found and no synthetic figure is used.",
+    "Process emissions are excluded from Scope 1.",
+    "Non-energy (feedstock) use is excluded from energy.",
 )
 
 
@@ -398,17 +411,17 @@ def carbon_notes(sources):
     return (
         "NGFS carbon prices are model shadow prices (marginal abatement "
         "costs), not market prices.",
-        "Scenario mapping (D-26): Low = Current Policies, Central = Nationally "
+        "Scenario mapping: Low = Current Policies, Central = Nationally "
         "Determined Contributions (NDCs), High = Net Zero 2050.",
-        "Pinned model and region (D-27): " + ngfs_model_text(sources) + ".",
-        "Conversion route (D-41): US$2010 divided by the 2010 average US "
+        "Pinned model and region: " + ngfs_model_text(sources) + ".",
+        "Conversion route: US$2010 divided by the 2010 average US "
         "dollars per euro (Eurostat), then multiplied by euro-area HICP 2025 "
         "over 2010. Limitation: it assumes the US dollar kept its 2010 real "
         "value against the euro; a US-CPI route would give the factor in input Carbon_NGFS_AltRouteFactor, so "
-        "prices about 25% higher (an indicative analyst estimate, not a sourced "
-        "input; see docs/DATA_LOG.md), tested as the NGFS currency "
+        "prices about 25% higher (computed from Eurostat data, see "
+        "docs/DATA_LOG.md), tested as the NGFS currency "
         "conversion route driver of the tornado on the Sensitivity sheet.",
-        "EUA anchor (D-29): " + EUA_NOTE + ".",
+        "EUA anchor: " + EUA_NOTE + ".",
         NGFS_ATTRIBUTION, NGFS_MODIFIED, NGFS_LICENCE,
     )
 
@@ -441,7 +454,8 @@ def build_notes(wb, styles, cells, dataset, cfg):
     if not dataset.synthetic:
         for t in carbon_notes(dataset.sources):
             n.para(t)
-    n.section("Transcribed inputs (D-14 route 3)")
+    n.section("Transcribed inputs")
+    n.para("Typed in from a web page and checked against it:")
     for r in dataset.inputs:
         if (r.note.startswith("Transcribed")
                 or r.rationale.startswith(("Transcribed",
@@ -454,7 +468,7 @@ def build_notes(wb, styles, cells, dataset, cfg):
         n.section(EXPOSURE_TITLE)
         for t in EXPOSURE_METHOD:
             n.para(t)
-        n.section("Limitations (Phase 4)")
+        n.section("Limitations: carbon exposure")
         for t in EXPOSURE_LIMITATIONS:
             n.para(t)
         n.para(python_verified_note(dataset.inputs))
@@ -464,7 +478,7 @@ def build_notes(wb, styles, cells, dataset, cfg):
         n.section("Method choices")
         for t in METHOD_CHOICES:
             n.para(t)
-        n.section("Limitations (Phase 5)")
+        n.section("Limitations: method and scope")
         for t in LIMITATIONS_P5:
             n.para(t)
         n.section(WORDING_TITLE)

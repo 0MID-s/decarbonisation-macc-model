@@ -1,4 +1,4 @@
-"""Independent pure-Python model of the carbon cost exposure (plan 04-03).
+"""Independent pure-Python model of the carbon cost exposure.
 
 Stdlib + config + checkmodel only. Never imports xl or qa. Source of every
 cached value on the Exposure sheets and of the QA comparison.

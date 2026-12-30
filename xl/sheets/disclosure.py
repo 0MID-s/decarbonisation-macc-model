@@ -1,8 +1,8 @@
-"""Disclosure sheet (plan 05-06, DISC-01..03, D-01 to D-06).
+"""Disclosure sheet.
 
 Maps model outputs to IFRS S2 and revised ESRS E1. No calculations: only static
 text, =Name links to existing outputs and internal links. Requirements are
-paraphrased (D-04); every row carries a strength and a verification status.
+paraphrased; every row carries a strength and a verification status.
 """
 from checkmodel.outputs_reference import linked_value
 from config.disclosure import (DISCLOSURE_ROWS, NONE, NUMBERING, OUTPUT_UNITS,
@@ -78,7 +78,7 @@ def build_disclosure(wb, styles, cells, dataset, cfg):
     nav = styles.get("nav_link")
     link = styles.get("link")
 
-    # --- key (D-05)
+    # --- key
     r = 4
     cells.text(ws, r, 1, "How to read the strength column", sec)
     for c in range(2, LAST_COL + 1):

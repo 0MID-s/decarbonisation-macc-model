@@ -1,9 +1,9 @@
 """Allowlisted, size-capped, manifest-recording downloader for data_raw/.
 
-SET-04 / T-01-21. Only https URLs on official hosts (config.security) are
+Only https URLs on official hosts (config.security) are
 fetched, into their own data_raw/<source_id>/ directory. Downloaded bytes are
 only ever written to disk (mode 0644) and hashed: never executed, extracted or
-parsed here. Real downloads are Phase 2 work.
+parsed here.
 
 CLI: python3 -I tools/fetch_raw.py --source-id Src_X --url https://... [--name f.csv]
 """
@@ -30,9 +30,9 @@ from config.security import host_allowed  # noqa: E402
 
 MAX_BYTES = 50 * 1024 * 1024
 TIMEOUT_S = 60  # per blocking socket operation
-TOTAL_TIMEOUT_S = 300  # whole download (WR-11)
+TOTAL_TIMEOUT_S = 300  # whole download
 CHUNK = 64 * 1024
-# Allowlist, not denylist (CR-03): data formats only. Macro-capable Office
+# Allowlist, not denylist: data formats only. Macro-capable Office
 # files (.xlsm, .xltm, .xlam, .docm, legacy .xls), executables, scripts and
 # archives are never stored. Legacy .xls (e.g. Damodaran) is deliberately not
 # on the list; adding it would be a reviewed, documented exception.
@@ -83,7 +83,7 @@ def fetch(url, source_id, root, name=None, proxy=None):
     target = plan_target(url, source_id, root, name)
     target.parent.mkdir(parents=True, exist_ok=True)
     # Environment proxies (HTTPS_PROXY, also honoured under -I) are ignored;
-    # a proxy is used only when passed explicitly (WR-11).
+    # a proxy is used only when passed explicitly.
     proxies = {"https": proxy} if proxy else {}
     opener = urllib.request.build_opener(urllib.request.ProxyHandler(proxies),
                                          AllowlistRedirectHandler())

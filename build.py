@@ -98,9 +98,8 @@ MAIN_SHEETS_BASE = ("Cover", "Inputs", "Sources", "Lists")
 REAL_DATA_SHEETS = ("Baseline", "Rates", "Carbon", "Measures", "MACC",
                    "Exposure", "Sensitivity")
 NOTES_SHEETS = ("Notes",)
-# Tab order of the real workbook (D-23, restricted to sheets that exist now).
-# Plans 05-03 to 05-06 insert Checks, Dashboard, ReadMe and Disclosure here at
-# their D-23 positions. Worksheets are pre-created in this order.
+# Tab order of the real workbook (restricted to sheets that exist now).
+# Worksheets are pre-created in this order.
 REAL_ORDER = ("Cover", "ReadMe", "Dashboard", "Inputs", "Sources", "Baseline", "Rates", "Carbon",
               "Measures", "MACC", "Exposure", "Sensitivity", "Disclosure",
               "Checks", "Notes", "Lists")
@@ -160,7 +159,7 @@ def build_bytes(target, dataset, extra_builders=()):
     # type: (str, Dataset, Sequence[Callable]) -> Tuple[bytes, Tuple[FormulaRecord, ...]]
     # The layout grid (xl/layout.py) is fixed to BUILD at import time, so the
     # build config is not a parameter: another timeline would disagree with
-    # col_for_year (WR-09).
+    # col_for_year.
     cfg = BUILD
     validate_provenance(dataset.sources, dataset.inputs, cfg.timeline_years)
     builder = TARGETS[target][1]
@@ -198,7 +197,7 @@ def build_bytes(target, dataset, extra_builders=()):
         value = got["Chk_Master"]
         if value != "OK":
             raise BuildGateError("Chk_Master is %r in the built state" % (value,))
-        # The cached values come from the reference model (WR-01), so they
+        # The cached values come from the reference model, so they
         # must agree with the formula evaluation.
         for name in ("Chk_Master", "Chk_FailCount"):
             cached = _cached_value(registry, cells.target_of(name))
@@ -238,7 +237,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     out = args.out or TARGETS[args.target][0]
     if args.dataset == "fixtures":
-        # Synthetic data must never land on the client deliverable path (WR-08).
+        # Synthetic data must never land on the client deliverable path.
         if args.out is None and out == DELIVERABLE:
             out = SYNTHETIC_MAIN_OUT
         if os.path.abspath(out) == os.path.abspath(DELIVERABLE):

@@ -1,11 +1,11 @@
-"""Measures sheet, engine half (plan 03-07): timeline band, electricity stack
+"""Measures sheet, engine half: timeline band, electricity stack
 with cap checks and six identically structured measure blocks up to the eight
-D-03 cash-flow rows.
+cash-flow rows.
 
 Every cell is a live formula on named Inputs or Baseline/Carbon cells. Cached
-values come from checkmodel.measures_reference (D-27); this module never
+values come from checkmodel.measures_reference; this module never
 computes a result itself. Results rows (NPV, IRR, payback, abatement cost) are
-added in plan 03-08 on top of the rows allocated here.
+added on top of the rows allocated here.
 """
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
@@ -32,15 +32,15 @@ SUMMARY_HEIGHT = 14  # title, header, six measures, blank, 3 portfolio rows,
 NYEARS = TIMELINE_LAST_COL - TIMELINE_FIRST_COL + 1
 
 TITLE_NOTE = (
-    "Pre-tax, ex-VAT, real EUR 2025 (D-04). + = benefit to the firm. Heat "
+    "Pre-tax, ex-VAT, real EUR 2025. + = benefit to the firm. Heat "
     "pump and fleet use incremental capex over the boiler / diesel van the "
     "firm would buy anyway; LED, VSD and PV are full-cost retrofits; the "
-    "contract has no capex (D-05)")
+    "contract has no capex")
 SIGN_NOTE = (
     "Year 0 (the first model year) carries the investment, undiscounted; "
     "operating flows start in year 1. Physical rows: + = more purchased "
     "energy than the baseline, - = less. Location-based and market-based "
-    "tonnes are both shown and are never added together (D-14)")
+    "tonnes are both shown and are never added together")
 
 SIZING = {
     "LED": ("kwh", "units"),
@@ -220,7 +220,7 @@ def build_measures(wb, styles, cells, dataset, cfg, layouts):
             cells.tag(SHEET, m[k], TIMELINE_FIRST_COL, m[k],
                       TIMELINE_LAST_COL, tag)
 
-    # --- timeline band (D-01, D-14, D-16)
+    # --- timeline band
     R = rows
     w.band(R["tl_band"], "Shared timeline, discounting, prices and emission "
            "factors")
@@ -279,9 +279,9 @@ def build_measures(wb, styles, cells, dataset, cfg, layouts):
     w.line(R["dieselex"], "Diesel price ex-VAT incl. excise", "EUR/l")
     w.scalar(R["dieselex"], "=Price_DieselBE_WithTax/(1+Price_DieselBE_VAT)",
              ref.diesel_exvat, "price4", link=True, name="M_DieselExVAT")
-    w.note(R["dieselex"], "VAT recoverable, excise is a cost (D-11)")
+    w.note(R["dieselex"], "VAT recoverable, excise is a cost")
 
-    # --- electricity stack (D-13)
+    # --- electricity stack
     ms_by = dict((m.key, m) for m in ref.measures)
     st = ref.stack
     B = blocks
@@ -412,7 +412,7 @@ def _write_block(w, ms, m, b, R, B, ref, hdr_ref, check_names, mv):
         w.scalar(b["kw"], "=%s/Meas_HP_FullLoadHours*Const_kW_per_MW"
                  % D(b["heat"]), sz["kw"], "eur", link=True, name=nm("kW"))
         w.line(b["indirect"], "Indirect investment difference HP minus "
-               "boiler (excluded from capex, D-06)", "EUR")
+               "boiler (excluded from capex)", "EUR")
         w.scalar(b["indirect"], "=%s*(Meas_HP_IndirectCapex_HT-"
                  "Meas_Boiler_IndirectCapex)" % D(b["kw"]), m.indirect_diff,
                  "eur", link=True, name=nm("IndirectDiff"))
@@ -437,7 +437,7 @@ def _write_block(w, ms, m, b, R, B, ref, hdr_ref, check_names, mv):
         check_names.append("M_Check_PVPeakBelowLoad")
     else:  # RC
         w.line(b["rcnote"], "Covers residual purchased electricity after "
-               "the stack (D-12)", "")
+               "the stack", "")
 
     # (c) identical scalar rows
     cap_f = {
@@ -453,8 +453,8 @@ def _write_block(w, ms, m, b, R, B, ref, hdr_ref, check_names, mv):
            "exists)", "EUR")
     w.scalar(b["capex"], cap_f, m.capex, "eur", link=True, name=nm("Capex"))
     if key == "RC":
-        w.note(b["capex"], "no capex (D-12)")
-    w.line(b["fullcapex"], "Full capex (memo, D-05)", "EUR")
+        w.note(b["capex"], "no capex")
+    w.line(b["fullcapex"], "Full capex (memo)", "EUR")
     if key == "HP":
         w.scalar(b["fullcapex"], "=%s*Meas_HP_Capex_HT" % D(b["kw"]),
                  m.full_capex, "eur", link=True, name=nm("FullCapex"))
@@ -568,7 +568,7 @@ def _write_block(w, ms, m, b, R, B, ref, hdr_ref, check_names, mv):
         _a(c, b["tLB"]), _a(c, b["tMB"])), m.t_sel, "tco2e",
         name=nm("tSel"))
 
-    # (f) the eight D-03 money rows
+    # (f) the eight money rows
     pidx = lambda c: _a(c, R["pidx"])  # noqa: E731
     w.line(b["m_capex"], "Capex (initial and replacements)", "EUR")
     w.series(b["m_capex"], lambda k, c: "=-%s*(%s+%s)" % (
@@ -627,7 +627,7 @@ def _first_reach(cum):
 
 
 def _write_results(w, m, b, R, ref, check_names, mv, nm):
-    """Decision metrics, internal checks (plan 03-08) for one block."""
+    """Decision metrics, internal checks for one block."""
     key = m.key
     ny = len(ref.years)
     D = _d
@@ -645,7 +645,7 @@ def _write_results(w, m, b, R, ref, check_names, mv, nm):
                  for n in range(1, ny)]
     cfr, dcfr = _rng(b["m_cf"]), _rng(b["dcf"])
     # year 0 cell and the year 1..n range of the net cash flow row, derived
-    # from the timeline layout (WR-05), never hard-coded letters
+    # from the timeline layout, never hard-coded letters
     cf0 = "$%s$%d" % (col_letter(TIMELINE_FIRST_COL), b["m_cf"] + 1)
     cf_rest = "$%s$%d:$%s$%d" % (col_letter(TIMELINE_FIRST_COL + 1),
                                  b["m_cf"] + 1, col_letter(TIMELINE_LAST_COL),
@@ -714,7 +714,7 @@ def _write_results(w, m, b, R, ref, check_names, mv, nm):
              "INDEX(M_DF,M_LastIdx+1)-%s" % (
                  _rng(b["init"]), _rng(b["repl"]), D(b["resfrac"]),
                  D(b["sub"])), capfac, "factor", name=nm("CapexPVFactor"))
-    w.line(b["npvfull"], "Full-capex NPV (memo, D-05)", "EUR")
+    w.line(b["npvfull"], "Full-capex NPV (memo)", "EUR")
     if m.npv_full_capex is None:
         w.cells.text(w.ws, b["npvfull"], SCALAR_COL,
                      "n/a (no counterfactual purchase)", w.styles.get("note"))
@@ -818,7 +818,7 @@ def _write_results(w, m, b, R, ref, check_names, mv, nm):
           "Check: SUMPRODUCT NPV equals CF0 + NPV() memo",
           "=ABS(%s-%s)<=Const_CheckTolMoney" % (D(b["npv"]), D(b["npvmemo"])),
           abs(m.npv - m.npv_memo) <= tol_m)
-    # WR-08: a real test of the definition, recomputed from the yearly
+    # a real test of the definition, recomputed from the yearly
     # cash-flow and tonnes rows (not from the NPV / PV(tonnes) cells the
     # break-even formula reads): NPV incl. carbon value at a constant carbon
     # price equal to the break-even price must be zero.
@@ -839,7 +839,7 @@ def _write_results(w, m, b, R, ref, check_names, mv, nm):
     w.scalar(b["levpre"], '=IF(%s=0,"%s",-%s/%s)' % (
         elig, ap.NA_NO_ABATEMENT, D(b["npvpre"]), D(b["pvsel"])),
         m.lev_pre_sub, "eur_per_t")
-    # WR-10: the annuity form annualises every term with one capital
+    # the annuity form annualises every term with one capital
     # recovery factor over the levelised-cost horizon (the operating years,
     # SUM(M_Op)), so it equals the levelised cost before subsidy for any
     # tonne or benefit profile. It is built from separate sums (capex x the
@@ -848,7 +848,7 @@ def _write_results(w, m, b, R, ref, check_names, mv, nm):
     # the levelised cost reads, so a broken row or formula still fails it.
     w.line(b["crf"], "Capital recovery factor over the levelised-cost "
            "horizon (operating years, SUM(M_Op))", "factor")
-    # WR-13: at a real rate of exactly 0 (nominal rate = inflation) the
+    # at a real rate of exactly 0 (nominal rate = inflation) the
     # closed form is 0/0; the limit is 1/n, as in checkmodel.appraisal.crf.
     w.scalar(b["crf"], "=IF(Rate_DiscountReal=0,1/SUM(M_Op),"
              "Rate_DiscountReal/(1-1/(1+Rate_DiscountReal)^SUM(M_Op)))",
@@ -930,7 +930,7 @@ def _write_summary(w, ref, R, B, check_names):
             ("IRR", "pct", lambda x: x.irr),
             ("PaySimple", "dec1", lambda x: x.pay_simple),
             ("PayDisc", "dec1", lambda x: x.pay_disc))
-    # summary column index and letter from the position in cols (WR-05)
+    # summary column index and letter from the position in cols
     ci = dict((suffix, LABEL_COL + 1 + j)
               for j, (suffix, _n, _a) in enumerate(cols))
     sc = dict((k, col_letter(c)) for k, c in ci.items())

@@ -52,18 +52,18 @@ def _hicp(year, val, rationale=""):
                   "(2015=100)" % year,
                   val, "index", "Const_None", "index", NA,
                   "Src_EurostatHICP", _S, rationale,
-                  "Transcribed from docs/DATA_LOG.md (Src_EurostatHICP, "
-                  "address A|INX_A_AVG|CP00|EA|%d, flag none)" % year)
+                  "Address A|INX_A_AVG|CP00|EA|%d, flag none "
+                  "(docs/DATA_LOG.md, Src_EurostatHICP)" % year)
 
 
-_R2025 = ("D-01: the model runs in real EUR 2025 prices; euro inputs priced "
+_R2025 = ("The model runs in real EUR 2025 prices; euro inputs priced "
           "in another year are restated with the ratio HICP 2025 / HICP "
           "year on the Rates sheet. Euro-area (not Belgian) HICP is used "
           "because DEA, RVO and EU legal amounts are euro-area or EU "
           "figures")
 
 INPUTS = (
-    _hicp(2010, 93.14, "D-41: base year of the NGFS US$2010 conversion; EUR "
+    _hicp(2010, 93.14, "Base year of the NGFS US$2010 conversion; EUR "
           "2010 values are restated to EUR 2025 by HICP 2025 / HICP 2010"),
     _hicp(2019, 104.80), _hicp(2020, 105.06), _hicp(2021, 107.78),
     _hicp(2022, 116.82), _hicp(2023, 123.15), _hicp(2024, 126.07),
@@ -84,29 +84,28 @@ INPUTS = (
            "Euro-area annual HICP inflation, September 2026 (context)",
            3.8, "per cent", "Const_PctToFrac", "%", NA, "Src_EurostatFlash",
            _S,
-           "Re-read 2026-10-20 (see docs/DATA_LOG.md). Context only (D-19): "
+           "Re-read 2026-10-20 (see docs/DATA_LOG.md). Context only: "
            "the 2026 energy-driven spike; shown on Rates as context, not used "
-           "in any calculation (the model uses the long-run assumption "
+           "in any calculation (the model uses "
            "Fin_InflationLongRun) and not varied on the Sensitivity sheet",
            "Transcribed: Eurostat euro indicator release 2-16102026-AP "
            "(16 October 2026), euro area 3.8% in September 2026 (Belgium "
-           "4.5%). First read in 02-RESEARCH 3.9; re-read 2026-10-20, "
-           "VERIFIED (DATA_LOG, Context figures and dates)"),
+           "4.5%); docs/DATA_LOG.md, Context figures and dates"),
     scalar("Fin_FX_USDperEUR_2010", _SEC,
            "US dollar per euro, 2010 annual average (NGFS conversion)",
            1.3257, "USD per EUR", "Const_None", "USD per EUR",
            PriceBasis("EUR", 2010, "nominal"), "Src_EurostatFX", _S,
-           "D-41 (supersedes D-28): NGFS US$2010 prices are divided by this "
+           "NGFS US$2010 prices are divided by this "
            "2010 average rate to give EUR 2010, then restated to EUR 2025 "
            "with euro-area HICP (combined factor about 1.0427 EUR 2025 per "
            "US$2010). Limitation: the route assumes the dollar kept its "
-           "2010 real value against the euro; the US-CPI route would give a "
-           "factor of about 1.31, i.e. prices about 25% higher (an "
-           "indicative analyst estimate, not a sourced input; see "
-           "docs/DATA_LOG.md; tested as the NGFS currency conversion route "
-           "driver in the Sensitivity tornado)",
-           "Transcribed from docs/DATA_LOG.md (Src_EurostatFX, address "
-           "A|AVG|NAC|USD|2010, flag none)"),
+           "2010 real value against the euro; the route through US consumer "
+           "prices gives a factor of about 1.31, so prices about 25% higher "
+           "(computed from Eurostat data, see docs/DATA_LOG.md; tested as "
+           "the NGFS currency conversion route driver in the Sensitivity "
+           "tornado)",
+           "Address A|AVG|NAC|USD|2010, flag none (docs/DATA_LOG.md, "
+           "Src_EurostatFX)"),
 )
 
 _NOTE = ("waccEurope.xls, sheet Industry Averages, column Cost of Capital "

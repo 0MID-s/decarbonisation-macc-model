@@ -1,16 +1,14 @@
-"""Fetch every machine-readable Phase 2 source into data_raw/<Src_ID>/.
+"""Fetch every source file that a script can download into data_raw/<Src_ID>/.
 
 CLI: python3 -I tools/fetch_all.py [--only Src_X]
 
 All downloads go through tools.fetch_raw.fetch (host allowlist, suffix
 allowlist, 50 MB cap, sha256 manifest). Idempotent: existing targets are
-skipped. Deliberately NOT fetched (see decisions D-14, D-15, D-37, D-41-D-43):
-  - EUR-Lex: WAF challenge; values are transcribed by hand (plan 02-07).
-  - EEX auction archive: .zip, hand entry (D-37).
-  - Damodaran waccEurope: legacy .xls; values supplied by the user (D-42).
-  - NGFS: login required; user-supplied TSV (D-43).
-  - US labour-statistics CPI and ECB FX APIs: D-41 supersedes D-28/D-36
-    (Eurostat route; those hosts are not allowlisted).
+skipped. Not fetched here (docs/DATA_LOG.md says how each one was read):
+  - legal texts and staff working documents (Publications Office, EUR-Lex);
+  - the EEX auction file (inside a .zip archive);
+  - the Damodaran file (old .xls format);
+  - the NGFS scenario data (needs a login).
 """
 import argparse
 import sys
@@ -31,7 +29,7 @@ _PV = ("https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=51.2&lon=4.4&peakpower=1
 FETCHES = (
     ("Src_EurostatSBS", "sbs_sc_ovw_BE_C20_C21.json",
      _ES + "sbs_sc_ovw?geo=BE&nace_r2=C20&nace_r2=C21&format=JSON&lang=EN"),
-    # D-05: final consumption, energy use only (never non-energy use).
+    # Final consumption, energy use only (never non-energy use).
     ("Src_EurostatEnergyBalance", "nrg_bal_c_BE_FC_IND_CPC_E_TJ.json",
      _ES + "nrg_bal_c?geo=BE&nrg_bal=FC_IND_CPC_E&unit=TJ&format=JSON&lang=EN"),
     ("Src_EurostatAirAccounts", "env_ac_ainah_r2_BE_C20_C21_GHG.json",
@@ -40,10 +38,13 @@ FETCHES = (
      _ES + "nrg_pc_205?geo=BE&tax=X_VAT&currency=EUR&format=JSON&lang=EN"),
     ("Src_EurostatGasPrice", "nrg_pc_203_BE_X_VAT.json",
      _ES + "nrg_pc_203?geo=BE&tax=X_VAT&currency=EUR&format=JSON&lang=EN"),
-    # Full series (no time filter): 2010 is needed for the D-41 NGFS conversion.
+    # Full series (no time filter): 2010 is needed for the NGFS conversion.
     ("Src_EurostatHICP", "prc_hicp_aind_EA_CP00.json",
      _ES + "prc_hicp_aind?geo=EA&coicop=CP00&unit=INX_A_AVG&format=JSON&lang=EN"),
-    # D-41: 2010 USD per EUR annual average, expected 1.3257. If the API rejects
+    # US index in the same dataset, for the alternative conversion route only.
+    ("Src_EurostatHICP", "prc_hicp_aind_US_CP00.json",
+     _ES + "prc_hicp_aind?geo=US&coicop=CP00&unit=INX_A_AVG&format=JSON&lang=EN"),
+    # 2010 USD per EUR annual average, expected 1.3257. If the API rejects
     # statinfo, drop it and filter at parse time.
     ("Src_EurostatFX", "ert_bil_eur_a_USD_AVG.json",
      _ES + "ert_bil_eur_a?currency=USD&statinfo=AVG&format=JSON&lang=EN"),
@@ -65,10 +66,10 @@ FETCHES = (
     ("Src_PVGIS", "pvgis_antwerp_tilt35.json", _PV % 35),
     ("Src_RVOEML", "rvo_eml_2023_berekeningen_v1-4.xlsx",
      "https://www.rvo.nl/sites/default/files/2025-03/Erkende%20maatregelenlijst%20%28EML%29%202023%20-%20berekeningen_v1-4.xlsx"),
-    # D-31 cross-check.
+    # Cross-check of the Danish investment costs.
     ("Src_PBLSDE2026", "pbl_ot_model_eindadvies_sde_2026.xlsx",
      "https://www.pbl.nl/downloads/pbl-2026-onrendabele-top-model-eindadvies-sde-2026-5699xlsx"),
-    # Phase 3 (03-01): fuel price, heat-demand temperature split, GO market value.
+    # Fuel price, heat-demand temperature split, GO market value.
     # The Oil Bulletin history file is re-issued weekly, so its hash changes.
     ("Src_EUOilBulletin", "Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx",
      "https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en"
@@ -82,7 +83,7 @@ FETCHES = (
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Fetch all Phase 2 raw sources (idempotent).")
+    ap = argparse.ArgumentParser(description="Fetch all raw source files (idempotent).")
     ap.add_argument("--only", help="fetch only this source id")
     a = ap.parse_args(argv)
     failed = 0

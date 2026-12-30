@@ -1,4 +1,4 @@
-"""Emission factors section inputs (02-06): EEA grid, AIB residual mix, DESNZ fuels."""
+"""Emission factors section inputs: EEA grid, AIB residual mix, DESNZ fuels."""
 import datetime
 from typing import Tuple
 
@@ -83,22 +83,22 @@ INPUTS = (
     _desnz("EF_Gas_NCV", "Natural gas combustion factor, net calorific value",
            0.20199, "1_100_1004_7_1", "A79",
            "DESNZ net CV factor; the model energy unit is MWh NCV to match "
-           "Eurostat balances (D-08). All fuel factors are constant over "
-           "time (D-25)"),
+           "Eurostat balances. All fuel factors are constant over "
+           "time"),
     _desnz("EF_Gas_GCV", "Natural gas combustion factor, gross calorific value",
            0.18231, "1_100_1004_6_1", "A83",
            "Stored so Baseline computes the GCV/NCV ratio (EF_Gas_NCV / "
            "EF_Gas_GCV) as a visible formula to convert the Eurostat gas "
            "price from per kWh GCV to per kWh NCV and the consumption to GJ "
-           "GCV for the band (D-08)"),
+           "GCV for the band"),
     _desnz("EF_LPG_NCV", "LPG combustion factor, net calorific value",
-           0.23032, "1_100_1003_7_1", "A63", "DESNZ net CV factor (D-08)"),
+           0.23032, "1_100_1003_7_1", "A63", "DESNZ net CV factor"),
     _desnz("EF_Naphtha_NCV", "Naphtha combustion factor, net calorific value",
-           0.24891, "1_101_1016_7_1", "A271", "DESNZ net CV factor (D-08)"),
+           0.24891, "1_101_1016_7_1", "A271", "DESNZ net CV factor"),
     _desnz("EF_GasOil_NCV", "Gas oil combustion factor, net calorific value",
            0.27288, "1_101_1014_7_1", "A239",
            "Also used for the remainder carrier, whose dominant fuel is gas "
-           "oil (D-09)"),
+           "oil"),
     _desnz("EF_Diesel_NCV",
            "Diesel (average biofuel blend) factor, net calorific value",
            0.26071, "1_101_1011_7_1", "A191",
@@ -115,9 +115,9 @@ INPUTS = (
            "Purchased heat and steam factor (UK proxy for Belgium)",
            0.17529, "kgCO2e/kWh", "Const_None", "tCO2e/MWh", NA,
            "Src_DESNZ2026", _A,
-           "Analyst assumption (research A4): no Belgian derived-heat "
-           "factor found on an allowlisted host; UK DESNZ heat and steam "
-           "factor used as a proxy; same factor under both LB and MB",
+           "Analyst assumption: no official Belgian factor for purchased "
+           "heat was found, so the UK DESNZ heat and steam factor is a "
+           "proxy; same factor under both LB and MB",
            "DESNZ 2026 flat file, row ID 10_401_4003_5_1, cell A3454 (UK "
            "average, Scope 2); " + _KWH_ID),
 )

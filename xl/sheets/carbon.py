@@ -1,8 +1,7 @@
-"""Carbon sheet: NGFS paths converted to EUR 2025, EUA anchor, ETS2 (plan 02-13).
+"""Carbon sheet: NGFS paths converted to EUR 2025, EUA anchor, ETS2.
 
 Every cell is a live formula on named Inputs; cached values come from
-checkmodel.carbon_reference and checkmodel.rates_reference (D-26, D-27, D-29,
-D-30, D-41, D-44).
+checkmodel.carbon_reference and checkmodel.rates_reference.
 """
 from dataclasses import dataclass
 from typing import Dict, Tuple
@@ -37,9 +36,9 @@ NGFS_LICENCE = (
     "Licence: adapted CC BY 4.0, https://data.ene.iiasa.ac.at/ngfs/#/license")
 LIMIT_NOTE = (
     "Assumes the US dollar kept its 2010 real value against the euro. A "
-    "US-CPI route would give about 1.31, so prices about 25% higher (an indicative analyst estimate, not a sourced input; see docs/DATA_LOG.md); "
+    "route through US consumer prices gives about 1.31, so prices about 25% higher (computed from Eurostat data, see docs/DATA_LOG.md); "
     "tested as the NGFS currency conversion route driver in the "
-    "Sensitivity tornado (D-41)")
+    "Sensitivity tornado")
 ANCHOR_NOTE = (
     "NGFS point years are fixed, locked cells on Inputs; changing First "
     "model year shifts the timeline and the paths re-interpolate to the new "
@@ -48,7 +47,7 @@ ANCHOR_NOTE = (
 NGFS_YEAR_STEP = 5  # NGFS publishes Price|Carbon every five years
 EUA_NOTE = (
     "EUA 2025 average in nominal 2025 euros = EUR 2025 prices; the NGFS "
-    "scenario paths on this sheet are not floored or blended to it (D-29); "
+    "scenario paths on this sheet are not floored or blended to it; "
     "the cash carbon price paths on the Exposure sheet start from it and "
     "converge to the selected scenario")
 SCOPE_IDS = ("Carbon_ETS2_Scope_Gas", "Carbon_ETS2_Scope_LPG",
@@ -92,8 +91,8 @@ def build_carbon(wb, styles, cells, dataset, cfg, inputs_layout):
         cells, styles, ws, "Carbon",
         "NGFS Phase V carbon price paths converted to EUR 2025, the observed "
         "EUA anchor and ETS2 parameters",
-        "Low = Current Policies, Central = NDCs, High = Net Zero 2050 (D-26). "
-        "Conversion (Eurostat route, D-41): US$2010 / USD-per-EUR 2010 x HICP "
+        "Low = Current Policies, Central = NDCs, High = Net Zero 2050. "
+        "Conversion (Eurostat route): US$2010 / USD-per-EUR 2010 x HICP "
         "2025 / HICP 2010. Linear interpolation between NGFS points; flat "
         "after the last point", LAST_COL)
     hdr = styles.get("header")
@@ -122,14 +121,14 @@ def build_carbon(wb, styles, cells, dataset, cfg, inputs_layout):
         cells.text(ws, r, LABEL_COL, text, label)
         cells.text(ws, r, UNIT_COL, unit, unit_s)
 
-    # --- attribution (D-44)
+    # --- attribution
     r = 5
     for t in (NGFS_ATTRIBUTION, NGFS_MODIFIED, NGFS_LICENCE):
         cells.text(ws, r, LABEL_COL, t, note)
         r += 1
     r += 1
-    # --- conversion block (D-41)
-    band(r, "Conversion from US$2010 to EUR 2025 (Eurostat route, D-41)")
+    # --- conversion block
+    band(r, "Conversion from US$2010 to EUR 2025 (Eurostat route)")
     r += 1
     line(r, "US dollars per euro, 2010 average", "USD per EUR")
     cells.formula(ws, r, GRID_FIRST, "=Fin_FX_USDperEUR_2010",
@@ -252,7 +251,7 @@ def build_carbon(wb, styles, cells, dataset, cfg, inputs_layout):
         conds = ["%s%d<%s%d" % (col_letter(GRID_FIRST + i), r_yr + 1,
                                 col_letter(GRID_FIRST + i + 1), r_yr + 1)
                  for i in range(n - 1)]
-        # WR-02: each anchor year must equal the NGFS publication year from
+        # each anchor year must equal the NGFS publication year from
         # the config, written as a labelled, locked reference row under the
         # check (formula lint forbids year literals), so an edited point year
         # (e.g. 2030 -> 2026) reads ERROR even though the years still ascend
@@ -277,8 +276,8 @@ def build_carbon(wb, styles, cells, dataset, cfg, inputs_layout):
                          styles.get("calc", "year"))
         r = r_chk + 2
 
-    # --- EUA anchor (D-29)
-    band(r, "Observed EUA anchor (D-29)")
+    # --- EUA anchor
+    band(r, "Observed EUA anchor")
     r += 1
     line(r, "EUA auction average 2025", "EUR/tCO2")
     cells.formula(ws, r, GRID_FIRST, "=Carbon_EUA_Avg2025",
@@ -297,7 +296,7 @@ def build_carbon(wb, styles, cells, dataset, cfg, inputs_layout):
     cells.text(ws, r, LABEL_COL, EUA_NOTE, note)
     r += 2
 
-    # --- ETS2 block (D-30)
+    # --- ETS2 block
     band(r, "ETS2 parameters")
     r += 1
     items = [("Carbon_ETS2_StartYear", None),
@@ -345,7 +344,7 @@ CAVEAT_METHOD = (
 
 
 def _market_paths(ws, cells, styles, dataset, cfg, rows, r, hdr_ref):
-    """Market-anchored ETS1 and ETS2 cash price paths (D-01 to D-03)."""
+    """Market-anchored ETS1 and ETS2 cash price paths."""
     ref = compute_exposure(dataset.inputs, *(selector_state(dataset)
                                              + (direct_ets_state(dataset),)))
     mv = model_values(dataset.inputs)
@@ -355,7 +354,7 @@ def _market_paths(ws, cells, styles, dataset, cfg, rows, r, hdr_ref):
     w = RowWriter(ws, cells, styles, "Carbon", LAST_COL)
     named = dict(rows)
     h = hdr_ref
-    w.band(r, "Market-anchored cash price paths (D-01 to D-03)")
+    w.band(r, "Market-anchored cash price paths")
     r += 1
     w.line(r, "ETS1 blend weight (0 = observed EUA, 1 = scenario)", "fraction")
     w.series(r, lambda k, c: (

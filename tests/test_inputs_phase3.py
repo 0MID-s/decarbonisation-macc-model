@@ -88,7 +88,7 @@ class Phase3InputTests(unittest.TestCase):
         for r in subs:
             self.assertEqual(r.published_value, 0)
             self.assertEqual(r.status, A)
-            self.assertIn("D-15", r.rationale)
+            self.assertIn("no grant assumed by default", r.rationale)
 
     def test_catalogue(self):
         self.assertEqual(measures_catalog.MEASURE_KEYS,

@@ -1,4 +1,4 @@
-"""Semantic style factory (D-01..D-07). The only module that calls add_format.
+"""Semantic style factory. The only module that calls add_format.
 
 Cell roles map to one style each. Callers ask ``Styles.get(role, num)`` and
 never build formats themselves (write discipline, threat T-01-22).
@@ -24,7 +24,7 @@ PALETTE = {
     "index_font": "#7F7F7F",
 }  # type: Dict[str, str]
 
-# Okabe-Ito colour-blind-safe palette; yellow moved late (research A9).
+# Okabe-Ito colour-blind-safe palette; yellow comes late.
 OKABE_ITO = (
     "#E69F00", "#56B4E9", "#009E73", "#0072B2",
     "#D55E00", "#CC79A7", "#F0E442", "#000000",
@@ -165,7 +165,7 @@ class Styles(object):
 
 
 def apply_check_format(ws, styles, first_row, first_col, last_row, last_col):
-    """Green for "OK", red for "ERROR" via conditional formatting (D-01)."""
+    """Green for "OK", red for "ERROR" via conditional formatting."""
     for value, role in (('"OK"', "check_ok"), ('"ERROR"', "check_err")):
         ws.conditional_format(first_row, first_col, last_row, last_col, {
             "type": "cell", "criteria": "==", "value": value,

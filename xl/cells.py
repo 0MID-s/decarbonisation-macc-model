@@ -1,4 +1,4 @@
-"""The single write path for worksheet cells (D-14, D-15, D-18)."""
+"""The single write path for worksheet cells."""
 import datetime
 import math
 import re
@@ -167,7 +167,7 @@ class CellWriter(object):
 
     def validation(self, ws, first_row, first_col, last_row, last_col, options):
         # XlsxWriter writes any string in these keys into <formula1>/<formula2>,
-        # so every string is treated as a formula and linted (CR-01).
+        # so every string is treated as a formula and linted.
         for key in ("value", "source", "minimum", "maximum"):
             v = options.get(key)
             if isinstance(v, str):

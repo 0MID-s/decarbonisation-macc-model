@@ -1,4 +1,4 @@
-"""Literal-free MACC helper tables for techniques A and C (D-17).
+"""Literal-free MACC helper tables for techniques A and C.
 
 Row and column numbers are zero-based in the layout dataclasses; the formula
 strings use Excel A1 notation. Cached values come from

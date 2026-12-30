@@ -1,9 +1,9 @@
-"""Sensitivity sheet, part 1 (plan 04-08): carbon-inclusive portfolio NPV,
+"""Sensitivity sheet, part 1: carbon-inclusive portfolio NPV,
 gross helper PVs, 5x5 energy x carbon grid and discount-rate strip.
 
 Everything is a plain formula (no Data Tables). Cached values come from
-checkmodel.sensitivity_reference. The tornado and rank stability follow in
-plan 04-09; they append below SensitivityLayout.end_row and add checks to
+checkmodel.sensitivity_reference. The tornado and rank stability
+follow; they append below SensitivityLayout.end_row and add checks to
 CHECK_NAMES before Sens_Check_All is written (see _finish_checks).
 """
 from dataclasses import dataclass
@@ -28,7 +28,7 @@ LAST_COL = TIMELINE_LAST_COL
 HDR_ROW = 4  # zero-based; Excel row 5
 SCALAR_COL = 3  # column D
 NOTE_COL = 4  # column E
-CHECK_NAMES = []  # type: list  # module-level so plan 04-09 can add checks
+CHECK_NAMES = []  # type: list  # module-level: the tornado part adds checks
 MEASURE_KEYS = ("LED", "VSD", "HP", "Fleet", "PV", "RC")
 SHORT = {m.key: m.short for m in MEASURES}
 
@@ -130,7 +130,7 @@ def build_sensitivity(wb, styles, cells, dataset, cfg, layouts):
     tol = "Const_CheckTolMoney"
 
     # ---- (A) portfolio NPV incl. carbon --------------------------------
-    w.band(nxt(), "Portfolio NPV incl. carbon cash savings (D-19)")
+    w.band(nxt(), "Portfolio NPV incl. carbon cash savings")
     r = nxt()
     w.line(r, "Measure")
     for col, txt in ((3, "Financial NPV"), (4, "PV carbon cash saving"),
@@ -380,10 +380,10 @@ RATIONALE = {
            "(2006); one-sided: 1.0 is the top of that range",
     "mef": "Symmetric percentage band; the factor of a modern gas plant lies "
            "inside it (see the Low and High inputs)",
-    "ets2_delay": "One further year of ETS2 delay (open political risk, "
-                  "EPRS); one-sided",
+    "ets2_delay": "One further year of delay after the postponement "
+                  "already adopted; one-sided",
     "ngfs_route": "Eurostat conversion route vs the alternative US-CPI route factor "
-                  "(Carbon_NGFS_AltRouteFactor, indicative analyst estimate); "
+                  "(Carbon_NGFS_AltRouteFactor, computed from Eurostat data); "
                   "one-sided",
 }
 
@@ -396,7 +396,7 @@ def _tornado(ws, wb, cells, styles, w, ref, nxt, reg, check, rows, ny, idx_r,
     sx = lambda c: "Measures!%s$%d+1" % (c, idx_r)  # noqa: E731
 
     w.band(nxt(), "Tornado: what moves the portfolio NPV incl. carbon most? "
-           "(D-21)")
+           "")
     w.note(nxt(), "Each input is moved to a low and a high case, one at a "
            "time; the NPV is recomputed by a closed-form or direct formula "
            "(no Data Tables). Swing = high NPV less low NPV, in absolute "
@@ -640,7 +640,7 @@ def _rank_stability(ws, cells, styles, w, ref, nxt, reg, check, ny, idx_r):
     hdr = styles.get("header")
     calc = lambda n: styles.get("calc", n)  # noqa: E731
     link = lambda n: styles.get("link", n)  # noqa: E731
-    w.band(nxt(), "MACC rank stability at real hurdle rates (D-22; follows "
+    w.band(nxt(), "MACC rank stability at real hurdle rates (follows "
            "Sel_Basis)")
     rs = ref.rank_stab
     # DF rows for the three hurdles

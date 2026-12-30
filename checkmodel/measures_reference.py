@@ -1,5 +1,5 @@
 """Independent pure-Python model of the six measures, the electricity stack
-and the MACC table (plan 03-06).
+and the MACC table.
 
 Stdlib + config + checkmodel only. Never imports xl or qa. Source of every
 cached value on the Measures and MACC sheets and the QA-02 comparison.
@@ -332,11 +332,11 @@ def compute_measures(inputs, basis, scenario, overrides=None):
         n_op = float(sum(op))
         avg_lb, avg_mb = sum(t_lb) / n_op, sum(t_mb) / n_op
         avg_sel = avg_lb if basis == BASES[0] else avg_mb
-        # One rule for the MACC (WR-03): a measure is shown only if both the
+        # One rule for the MACC: a measure is shown only if both the
         # PV of tonnes (the cost denominator) and the average annual tonnes
         # (the bar width) are positive, so a bar can never be negative.
         eligible = pv_sel > 0 and avg_sel > 0
-        # The cost cells follow the same flag as the sheet (WR-11): an
+        # The cost cells follow the same flag as the sheet: an
         # ineligible measure shows "n/a" even when its PV of tonnes is > 0.
         if eligible:
             lev = ap.levelised(npv, pv_sel)
@@ -344,7 +344,7 @@ def compute_measures(inputs, basis, scenario, overrides=None):
             be = ap.break_even(npv, pv_sel)
         else:
             lev = lev_pre = be = ap.NA_NO_ABATEMENT
-        # Annuity form (WR-10): equivalent annual cost / equivalent annual
+        # Annuity form: equivalent annual cost / equivalent annual
         # tonnes, all annualised with one CRF over the levelised-cost horizon
         # (the operating years), so it equals the levelised cost before
         # subsidy for any tonne or benefit profile. Built from separate sums:

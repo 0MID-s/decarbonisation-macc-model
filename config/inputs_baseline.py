@@ -1,4 +1,4 @@
-"""Baseline section inputs (02-05): Eurostat BE NACE C20 statistics and fleet."""
+"""Baseline section inputs: Eurostat BE NACE C20 statistics and fleet."""
 import datetime
 from typing import Tuple
 
@@ -12,7 +12,7 @@ _NOM24 = PriceBasis("EUR", 2024, "nominal")
 _S = Status.SOURCED
 _SEC = "Baseline"
 _VA_RAT = ("Used only inside ratios (firm / sector), so the price year "
-           "cancels and no deflation is needed (D-01 note)")
+           "cancels and no deflation is needed")
 
 SOURCES = (
     Source("Src_EurostatSBS", "Eurostat",
@@ -67,7 +67,7 @@ INPUTS = (
     scalar("Base_RefYear", _SEC, "Common reference year for the three Eurostat datasets",
            2024, "year", "Const_None", "year", NA, "Src_EurostatSBS", _S, "",
            "Common reference year for sbs_sc_ovw, nrg_bal_c and "
-           "env_ac_ainah_r2 (D-04): 2024 is the latest year all three "
+           "env_ac_ainah_r2: 2024 is the latest year all three "
            "publish for BE"),
     scalar("Base_SBS_C20M_Ent", _SEC, "BE NACE C20, size class 50-249: enterprises",
            110, "enterprises", "Const_None", "enterprises", NA,
@@ -116,8 +116,8 @@ INPUTS = (
          162119.849, "TOTAL",
          "Final energy consumption, energy use only (FC_IND_CPC_E); "
          "non-energy (feedstock) use is excluded because it is not combusted "
-         "(D-05). Eurostat balances are on a net calorific value basis for "
-         "all carriers (D-08). Materiality cut-off (D-09, analyst "
+         ". Eurostat balances are on a net calorific value basis for "
+         "all carriers. Materiality cut-off (analyst "
          "judgement): carriers above 1% of sector final energy are separate "
          "lines (gas, electricity, naphtha, LPG, derived heat); the rest is "
          "one remainder line computed on Baseline as total minus those five"),
@@ -132,12 +132,12 @@ INPUTS = (
     _nrg("Base_NRG_Naphtha", "BE chemical and petrochemical: naphtha",
          29361.1, "O4640",
          "Sector-specific petrochemical fuel kept as a separate flagged "
-         "line; no unsourced size adjustment (D-06, analyst judgement)"),
+         "line; no unsourced size adjustment (analyst judgement)"),
     _nrg("Base_NRG_GasOil", "BE chemical and petrochemical: gas oil / diesel (memo)",
          1143.8, "O4671XR5220B",
          "Memo: dominant fuel of the remainder (gas oil, fuel oil, coke, "
          "renewables, non-renewable waste), so the remainder uses the DESNZ "
-         "gas oil factor (D-09)"),
+         "gas oil factor"),
     _air("Base_Air_C20_GHG", "BE NACE C20 greenhouse gas emissions",
          9173823.08, "C20"),
     _air("Base_Air_C21_GHG", "BE NACE C21 greenhouse gas emissions",
@@ -145,13 +145,13 @@ INPUTS = (
     scalar("Base_Fleet_Vehicles", _SEC, "Company light commercial vehicles",
            10, "vehicles", "Const_None", "vehicles", NA, None,
            Status.ASSUMPTION,
-           "Analyst assumption (D-10): illustrative light commercial fleet "
+           "Analyst assumption: illustrative light commercial fleet "
            "for a medium manufacturer; fleet fuel is booked under transport "
            "in the energy balance, so it is not in the Eurostat lines"),
     scalar("Base_Fleet_KmPerVehicle", _SEC, "Annual distance per vehicle",
            25000, "km/yr", "Const_None", "km/yr", NA, None,
            Status.ASSUMPTION,
-           "Analyst assumption (D-10): typical annual distance for a "
+           "Analyst assumption: typical annual distance for a "
            "delivery van; fleet is kept apart from the Eurostat lines"),
     scalar("Base_Fleet_gCO2PerKm", _SEC, "Tailpipe emissions of a new van (diesel-heavy anchor)",
            184.9, "gCO2/km", "Const_None", "gCO2/km", NA, "Src_EEAVans",

@@ -6,7 +6,7 @@ Records how the build environment was verified and installed, the accepted resid
 
 ## Environment
 
-System Python 3.9.6, end of life since October 2025. Kept as an accepted limitation (D-09); an upgrade is deferred to the author. Used only inside the project venv `.venv/` (include-system-site-packages = false). The build runs offline; the network is needed only for the install step (pypi.org, files.pythonhosted.org).
+System Python 3.9.6, end of life since October 2025. Kept as an accepted limitation; an upgrade is deferred to the author. Used only inside the project venv `.venv/` (include-system-site-packages = false). The build runs offline; the network is needed only for the install step (pypi.org, files.pythonhosted.org).
 
 ## Package verification
 
@@ -63,7 +63,7 @@ The allowlist (`ALLOWED_DOMAINS` in `config/security.py`) is strict on purpose: 
 | eex.com | European Energy Exchange: EU ETS auction results |
 | eia.gov | US Energy Information Administration: official energy statistics (electricity end uses in the chemical industry, MECS 2022) |
 | ember-energy.org | Ember: recognised research body, EUA price data |
-| energie.wallonie.be | Walloon Region government energy portal (SPW Energie): official 'Valeurs de marche' publication used for the Guarantee-of-Origin price (D-12); exact host only |
+| energie.wallonie.be | Walloon Region government energy portal (SPW Energie): official 'Valeurs de marche' publication used for the Guarantee-of-Origin price; exact host only |
 | ens.dk | Danish Energy Agency: technology data catalogues |
 | europa.eu | EU institutions: Eurostat, EEA, JRC PVGIS, Commission, Parliament, EPRS, ECB |
 | ghgprotocol.org | Greenhouse Gas Protocol (World Resources Institute and World Business Council for Sustainable Development): Scope 2 Guidance, the rule that both Scope 2 figures are reported |
@@ -105,6 +105,6 @@ Import check: xlsxwriter 3.2.9, openpyxl 3.1.5.
 ## Accepted residual risks
 
 - pip 26.0.1 advisories that cannot be fixed on Python 3.9: CVE-2026-3219, CVE-2026-6357, CVE-2026-8643, CVE-2026-13346. All need a malicious index or archive or crafted console-script names; neutralised by hash pinning, PyPI-only installs and no further installs.
-- Python 3.9.6 is end of life (D-09). The generator runs offline in a venv; upgrade deferred to the author.
+- Python 3.9.6 is end of life. The generator runs offline in a venv; upgrade deferred to the author.
 - setuptools 58.0.4 (bundled by venv) is not used by the build; wheels-only installs never invoke it.
 

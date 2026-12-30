@@ -1,4 +1,4 @@
-"""Price-index restatement reference (plan 02-10, D-01).
+"""Price-index restatement reference.
 
 Stdlib + config only. EUR 2025 value = value x HICP 2025 / HICP price year.
 """
@@ -12,7 +12,7 @@ from config.schema import Kind
 #  Price_Elec26S1_ / Price_Gas26S1_  2026-S1 prices are context rows shown
 #                  beside the 2025 averages; they are not model inputs.
 #  Fin_FX_*        exchange rates are not euro amounts; the 2010 USD per EUR
-#                  rate is used only inside the NGFS conversion (D-41), which
+#                  rate is used only inside the NGFS conversion, which
 #                  applies HICP 2025 / HICP 2010 itself.
 EXEMPT_PREFIXES = ("Base_SBS_", "Price_Elec26S1_", "Price_Gas26S1_",
                    "Fin_FX_")
@@ -55,12 +55,12 @@ def restate_eur2025(v, input_id, year):
 
 def fisher_real(nominal, inflation):
     # type: (float, float) -> float
-    """Fisher: (1 + nominal) / (1 + inflation) - 1 (D-19, D-42)."""
+    """Fisher: (1 + nominal) / (1 + inflation) - 1."""
     return (1.0 + nominal) / (1.0 + inflation) - 1.0
 
 
 def discount_rate_real(v):
     # type: (Dict[str, float]) -> float
     """Real discount rate from the Damodaran Euros column (no currency
-    adjustment, D-42) and the ECB 2% target."""
+    adjustment) and the ECB 2% target."""
     return fisher_real(v["Fin_CoC_ChemSpecialty"], v["Fin_InflationLongRun"])

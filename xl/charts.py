@@ -1,4 +1,4 @@
-"""MACC chart factories (D-04, D-17): technique A (area) and C (columns).
+"""MACC chart factories: technique A (area) and C (columns).
 
 Charts reference the helper tables written by xl/macc.py. Arial fonts, the
 Okabe-Ito palette in slot order, no 3D, gradients or shadows.

@@ -66,7 +66,7 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     link = styles.get("link")
     note = styles.get("note")
 
-    # --- selector strip (D-09): display only, change on Inputs
+    # --- selector strip: display only, change on Inputs
     sel = lab["selectors"]
     cells.text(ws, R_SEL, 1, "Active selection", sec)
     for c in range(2, LAST_COL + 1):
@@ -112,7 +112,7 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     tile_cell(t + 1, c, "Dash_AbatedSel",
               "=CHOOSE(M_BasisIdx,M_Total_tLB,M_Total_tMB)", ref.abated_sel,
               "tco2e")
-    # CR-01: the tile is the net sum; the MACC omits non-abating measures
+    # the tile is the net sum; the MACC omits non-abating measures
     label(t + 2, c, None,
           "tCO2e per year, net of all six measures; the MACC omits any "
           "negative one")
@@ -147,7 +147,7 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
           lab["cost"])
     tile_cell(t + 1, c, "Dash_CostNotActing", "=Expo_CumBAU_Sel",
               ref.cum_bau_sel, "eur")
-    # CR-02: the cumulative sums only the exposure window, which ends at
+    # the cumulative sums only the exposure window, which ends at
     # Expo_LastYear (NPVs still run to the last model year); say so live.
     label(t + 2, c, '="Cash carbon cost "&Time_FirstYear&" to "&Expo_LastYear'
           '&" (exposure window), undiscounted, real EUR 2025"',
@@ -228,7 +228,7 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
                           value=val)
         cells.define_name("Dash_Share" + x, "=%s!$E$%d" % (SHEET, row + 1))
 
-    # --- charts (D-08): three new objects, formula-linked titles
+    # --- charts: three new objects, formula-linked titles
     m = out["macc"]
     msheet, mcell = cells.target_of("MACC_Title")
     macc_title = "=%s!$%s$%s" % (msheet, mcell[0], mcell[1:])

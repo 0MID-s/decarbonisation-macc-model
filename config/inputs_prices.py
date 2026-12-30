@@ -1,4 +1,4 @@
-"""Energy prices section inputs (02-05): BE non-household bands, X_VAT."""
+"""Energy prices section inputs: BE non-household bands, X_VAT."""
 import datetime
 from typing import Tuple
 
@@ -90,29 +90,29 @@ def _prices(prefix, fuel, bands, table, src, first_rat, extra_note):
 
 _ELEC_RAT = ("X_VAT is the right tax level for a VAT-registered firm; the "
              "base case uses the 2025 annual average = mean of 2025-S1 and "
-             "2025-S2 (D-21), computed by a visible AVERAGE on Baseline")
+             "2025-S2, computed by a visible AVERAGE on Baseline")
 _GAS_RAT = _ELEC_RAT + ("; per kWh GCV; Baseline converts to NCV with the "
-                        "DESNZ GCV/NCV factor pair (D-08)")
+                        "DESNZ GCV/NCV factor pair")
 
 INPUTS = tuple(
     _lower("Elec", "Electricity", ELEC_BANDS, ELEC_LOWER, ELEC_LABEL, "MWh",
            "Src_EurostatElecPrice", "nrg_pc_205",
            "Band lower bounds in ascending order feed MATCH(consumption, "
            "bounds, 1) on Baseline so the firm's band follows its derived "
-           "consumption (D-21)")
+           "consumption")
     + _prices("Elec", "Electricity", ELEC_BANDS, ELEC,
               "Src_EurostatElecPrice", _ELEC_RAT, "")
     # block order required: Lower, S1, S2, 26S1 per fuel
     + _lower("Gas", "Gas", GAS_BANDS, GAS_LOWER, GAS_LABEL, "GJ",
              "Src_EurostatGasPrice", "nrg_pc_203",
              "Band lower bounds in ascending order feed MATCH on Baseline "
-             "(D-21); bands are in GJ gross calorific value")
+             "; bands are in GJ gross calorific value")
     + _prices("Gas", "Gas", GAS_BANDS, GAS, "Src_EurostatGasPrice",
               _GAS_RAT, " (per kWh GCV)")
     + [scalar("Price_RealEscalation", _SEC,
               "Real energy-price escalation per year", 0.0, "per cent",
               "Const_PctToFrac", "%", NA, None, Status.ASSUMPTION,
-              "Forward energy prices held flat in real terms (D-22); "
+              "Forward energy prices held flat in real terms; "
               "energy prices are varied on the Sensitivity sheet (two-way "
               "grid and tornado)"),
        scalar("Price_DieselBE_WithTax", _SEC,
@@ -122,11 +122,11 @@ INPUTS = tuple(
               "Src_EUOilBulletin", _S,
               "The model divides by (1 + VAT) on the Measures sheet because "
               "a VAT-registered firm recovers VAT but pays excise (the same "
-              "X_VAT basis as the Baseline energy prices, D-11); the without-tax column (770.58 EUR/1000 "
+              "X_VAT basis as the Baseline energy prices); the without-tax column (770.58 EUR/1000 "
               "l) would understate the saving",
               "Oil Bulletin file, sheet 'Prices with taxes', column Y "
               "(BE_price_with_tax_diesel), mean of the 52 weekly rows dated "
-              "2025 (DATA_LOG Phase 3)"),
+              "2025 (docs/DATA_LOG.md)"),
        scalar("Price_DieselBE_VAT", _SEC,
               "Belgian VAT rate on diesel", 21, "per cent",
               "Const_PctToFrac", "%", NA, "Src_EUOilBulletin", _S, "",

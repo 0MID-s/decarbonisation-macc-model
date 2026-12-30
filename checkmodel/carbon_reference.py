@@ -1,11 +1,11 @@
-"""NGFS carbon price conversion and annual interpolation (plan 02-12).
+"""NGFS carbon price conversion and annual interpolation.
 
 Stdlib + config + checkmodel only. All figures are read from config.
 
-Route (D-41): EUR 2025 = US$2010 / FX_2010 (USD per EUR) x HICP_2025 / HICP_2010.
+Route: EUR 2025 = US$2010 / FX_2010 (USD per EUR) x HICP_2025 / HICP_2010.
 The same factor applies to every NGFS point.
 
-Excel formulas the Carbon sheet (02-13) writes, per scenario and year:
+Excel formulas the Carbon sheet writes, per scenario and year:
   effective year  =MIN(year, MAX(anchor_years))
   index k         =MATCH(effective, anchor_years_but_last, 1)
   value           =INDEX(v,k)+(INDEX(v,k+1)-INDEX(v,k))*(eff-INDEX(y,k))
