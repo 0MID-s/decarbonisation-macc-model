@@ -66,6 +66,7 @@ The allowlist (`ALLOWED_DOMAINS` in `config/security.py`) is strict on purpose: 
 | energie.wallonie.be | Walloon Region government energy portal (SPW Energie): official 'Valeurs de marche' publication used for the Guarantee-of-Origin price (D-12); exact host only |
 | ens.dk | Danish Energy Agency: technology data catalogues |
 | europa.eu | EU institutions: Eurostat, EEA, JRC PVGIS, Commission, Parliament, EPRS, ECB |
+| ghgprotocol.org | Greenhouse Gas Protocol (World Resources Institute and World Business Council for Sustainable Development): Scope 2 Guidance, the rule that both Scope 2 figures are reported |
 | gov.uk | UK DESNZ/DEFRA: greenhouse gas conversion factors |
 | iiasa.ac.at | IIASA: NGFS scenario data host |
 | ifrs.org | IFRS Foundation / ISSB: IFRS S2 |
