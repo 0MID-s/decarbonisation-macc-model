@@ -86,7 +86,6 @@ class Notes(unittest.TestCase):
                     or r.rationale.startswith(("Transcribed",
                                            "Unverified transcription"))):
                 self.assertIn(r.id + ":", t)
-        self.assertIn("Carbon_EUA_Avg2025", t)
 
     def test_no_projection_wording(self):
         self.assertIn("Not captured: no official projection located on "

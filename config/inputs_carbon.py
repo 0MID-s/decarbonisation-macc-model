@@ -21,9 +21,11 @@ SOURCES = (
            "EU ETS1 primary market auction report, 2025 auction data (sheet "
            "Primary Market Auction)",
            "https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions",
-           "2025 data, 213 successful auctions, 7 Jan to 15 Dec 2025", _D,
-           "EEX market data; terms of use not verified; a single derived "
-           "average is cited"),
+           "2025 data: 213 auctions, 7 January to 15 December 2025; file "
+           "address and sha256 in docs/DATA_LOG.md",
+           datetime.date(2026, 12, 29),
+           "Exchange data, terms not read; only an average computed from "
+           "the file is given here, not its rows"),
     Source("Src_ETSDirective", "European Parliament and Council (EUR-Lex)",
            "Directive 2003/87/EC (EU ETS) as amended by Directive (EU) "
            "2023/959 of 10 May 2023 (OJ L 130, 16.5.2023), Chapter IVa "
@@ -112,19 +114,14 @@ INPUTS = (
            "auction clearing price",
            73.43, "EUR/tCO2", "Const_None", "EUR/tCO2",
            PriceBasis("EUR", 2025, "nominal"), "Src_EEXAuctions",
-           Status.ASSUMPTION,
-           "Unverified transcription: not reproducible from the repository "
-           "(WR-01); the author chose on 2026-10-20 not to supply the EEX rows, "
-           "see docs/DATA_LOG.md, EEX 2025 auctions (plan 02-16). "
-           "Transcribed (D-14 route 3): volume-weighted mean of the 2025 EU "
-           "ETS1 primary auction clearing prices from the EEX auction "
-           "history file, retrieved 2026-10-18; the archive is a .zip, which "
-           "the fetcher refuses by design, so the figure is entered by hand. "
-           "Shown beside the NGFS 2025 values with the gap (D-29); "
-           "scenarios are not floored or blended to it",
-           "Simple mean of the same 213 auctions: 73.45 EUR/t; last 2025 "
-           "auction (15 Dec): 84.60. Computed in 02-RESEARCH 3.10 "
-           "(213 auctions: 142 EU, 45 DE, 25 PL, 1 NIR)"),
+           _S,
+           "Computed from the exchange's file of all auctions of general "
+           "allowances in 2025 (142 for the EU, 45 for Germany, 25 for "
+           "Poland, 1 for Northern Ireland), each weighted by its volume. "
+           "It is the start of the cash price paths and the carbon price "
+           "taken as already contained in the 2025 power price",
+           "Simple mean of the same 213 auctions: 73.45 EUR/t; last auction "
+           "of 2025 (15 December): 84.60"),
     _legal("Carbon_ETS2_StartYear",
            "ETS2 start year (default, after postponement)", 2028, "year",
            "Regulation (EU) 2026/667, postponement provision (as pasted from "

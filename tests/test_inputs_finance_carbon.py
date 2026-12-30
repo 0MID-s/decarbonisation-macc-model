@@ -62,9 +62,23 @@ class CarbonTests(unittest.TestCase):
         r = BY_ID["Carbon_EUA_Avg2025"]
         self.assertEqual(r.published_value, 73.43)
         self.assertIn("73.45", r.note)
-        self.assertEqual(r.status, Status.ASSUMPTION)
-        self.assertTrue(r.rationale.startswith("Unverified transcription:"))
-        self.assertIn("docs/DATA_LOG.md", r.rationale)
+        # recomputed from the exchange's file, so no longer an assumption
+        self.assertEqual((r.status, r.source_id),
+                         (Status.SOURCED, "Src_EEXAuctions"))
+        with open(os.path.join(ROOT, "docs", "DATA_LOG.md")) as f:
+            log = f.read()
+        sec = log[log.index("## Src_EEXAuctions"):]
+        sec = sec[:sec.index("\n## ", 5)]
+        self.assertIn("37baf2b0175624e3c420f0d6ca265b14da0d6e48f4b3d459a18f"
+                      "cacaf0a2a6d8", sec)
+        # volume and mean price per auction type, as printed in the log
+        rows = re.findall(r"^\| (?:EU|Germany|Poland|Northern Ireland) \| "
+                          r"(\d+) \| ([\d,]+) \| ([\d.]+) \|$", sec, re.M)
+        self.assertEqual(sum(int(n) for n, _, _ in rows), 213)
+        vol = [float(v.replace(",", "")) for _, v, _ in rows]
+        mean = (sum(v * float(p) for v, (_, _, p) in zip(vol, rows))
+                / sum(vol))
+        self.assertAlmostEqual(mean, r.published_value, delta=0.005)
         self.assertEqual(r.price_basis.label, "EUR 2025 nominal")
 
     def test_ets2_values(self):

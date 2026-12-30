@@ -379,11 +379,24 @@ Correction in version 1.1.0: versions up to 1.0.1 deflated the euro rate with th
 
 The rate is an after-tax cost of capital ("After-tax Cost of Debt" enters it), while the model's cash flows are before tax.
 
-## EEX 2025 auctions (WR-01, plan 02-16)
+## Src_EEXAuctions
 
-Parameter: Carbon_EUA_Avg2025 = 73.43 EUR/tCO2 (2025 volume-weighted mean auction clearing price, EU ETS1 primary market, EEX).
+`Carbon_EUA_Avg2025` = **73.43 EUR/tCO2**, the volume-weighted mean clearing price of all EU ETS auctions of general allowances in 2025.
 
-Route-3 history: the figure (and the simple mean 73.45, 213 successful auctions, last auction 15 Dec 2025 at 84.60) was computed during research on 2026-10-18 from the EEX auction history file. The inputs were not retained and the code never opens the EEX .zip (D-37), so the arithmetic cannot be reproduced from this repository. The author chose not to supply the 2025 auction rows on 2026-10-20 (option A2). Outcome: status downgraded to Analyst assumption, rationale begins "Unverified transcription:", value unchanged at 73.43. No sha256, sums or row-level data are logged because no file was supplied.
+- File: https://public.eex-group.com/eex/eua-auction-report/emission-spot-primary-market-auction-report-2025-data.xlsx, 87,659 bytes, sha256 `37baf2b0175624e3c420f0d6ca265b14da0d6e48f4b3d459a18fcacaf0a2a6d8`, retrieved 2026-12-29. The exchange's auction page (https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions) links the archive of the same reports.
+- Sheet "Primary Market Auction": 213 auctions from 7 January to 15 December 2025, all with status "successful" and contract T3PA. The file holds no aviation allowances and no ETS2 allowances.
+- Method: sum of price x volume over all auctions, divided by the sum of volumes. Result 73.4319. Simple mean: 73.4525. Last auction (15 December 2025): 84.60.
+
+| Auction | Number | Volume (t) | Mean price (EUR/t) |
+|---|---|---|---|
+| EU | 142 | 461,902,500 | 73.3701 |
+| Germany | 45 | 73,503,500 | 73.8604 |
+| Poland | 25 | 52,532,500 | 73.3164 |
+| Northern Ireland | 1 | 796,500 | 77.3900 |
+
+- The rows themselves are not in the repository, because the terms of the exchange were not read.
+- Later data, not used: the 2026 file (214 successful auctions to 14 December 2026) gives 79.56 EUR/t. The model's price base is 2025, so the 2025 average stays.
+- Correction in version 1.1.0: the value is the same as before, but it was marked as an assumption because the file behind it had not been kept.
 
 ## Legal texts (WR-02 re-read, plan 02-15)
 
