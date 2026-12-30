@@ -29,10 +29,11 @@ class OutputsReference(unittest.TestCase):
         self.assertAlmostEqual(r.cum_bau_sel, e.scen["NDC"].cum["total_bau"])
         self.assertAlmostEqual(r.cum_avoided_sel, e.scen["NDC"].cum["avoided"])
         self.assertAlmostEqual(r.disc_bau_sel, e.scen["NDC"].disc["total_bau"])
-        # documented orders of magnitude
-        self.assertAlmostEqual(r.npv_fin, -72399, delta=1)
-        self.assertAlmostEqual(r.npv_incl, 2519250, delta=1)
-        self.assertEqual(r.macc_total, 3220)
+        # recomputed outside the project code from the source values
+        self.assertAlmostEqual(r.npv_fin, -204086, delta=60)
+        self.assertAlmostEqual(r.npv_incl, 2173644, delta=60)
+        self.assertAlmostEqual(r.abated_sel, 2747.4, delta=0.1)
+        self.assertAlmostEqual(r.share, 0.35531, delta=1e-5)
 
     def test_location_based(self):
         st = ("Location-based", "Central", "Off")
@@ -41,6 +42,8 @@ class OutputsReference(unittest.TestCase):
         b = compute_baseline(model_values(INPUTS))
         self.assertAlmostEqual(r.abated_sel, sum(x.avg_t_lb for x in m.measures))
         self.assertAlmostEqual(r.s12_sel, b.s12_lb_t)
+        # the contract removes nothing on this basis, so the cut is far lower
+        self.assertAlmostEqual(r.share, 0.12739, delta=1e-5)
 
     def test_chart_block(self):
         st = ("Market-based", "Low", "Off")
@@ -52,7 +55,10 @@ class OutputsReference(unittest.TestCase):
             self.assertAlmostEqual(r.chart_block[tier]["cum_bau"], c["total_bau"])
             self.assertAlmostEqual(r.chart_block[tier]["cum_with"], c["total_with"])
             self.assertAlmostEqual(r.chart_block[tier]["cum_avoided"], c["avoided"])
-        self.assertLess(r.chart_block["Low"]["cum_bau"], 0)
+        # in Low the ETS2 cost on fuels and the fall in power prices cancel
+        # almost exactly without measures; with measures the total is negative
+        self.assertLess(abs(r.chart_block["Low"]["cum_bau"]), 10000)
+        self.assertLess(r.chart_block["Low"]["cum_with"], -400000)
 
     def test_all_twelve_states(self):
         res = o.all_states()

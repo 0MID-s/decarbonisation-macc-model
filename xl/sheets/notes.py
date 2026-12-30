@@ -169,13 +169,13 @@ MEASURES_METHOD = (
     "width) on the selected basis are above zero (M_*_Eligible). Otherwise "
     "it stays in the ranked table as n/a, ranks last and has zero width, so "
     "no bar can have a negative width whatever the inputs.",
-    "Key analyst assumptions behind the measure results: "
-    "Meas_LED_LightingShare, "
-    "Meas_LED_Coverage, Meas_LED_SavingRate, Meas_VSD_MotorShare, "
-    "Meas_VSD_Coverage, Meas_VSD_SavingRate, Meas_PV_Size, "
-    "Meas_Fleet_ChargerCapex, Meas_Fleet_MaintSaving, Meas_RC_GOPrice "
-    "(producer-side value), Meas_HP_FullLoadHours (PBL subsidy reference "
-    "case) and the JRC 2009 heat split.",
+    "Key assumptions behind the measure results. Chosen by the analyst: "
+    "Meas_LED_Coverage, Meas_PV_Size and all Meas_Fleet_* inputs. Proxies "
+    "from another country or sector: Meas_LED_LightingShare (US chemical "
+    "industry), Meas_LED_SavingRate and Meas_VSD_MotorShare (EU industry as "
+    "a whole). Sourced but favourable or old: Meas_RC_GOPrice (a producer-"
+    "side value), Meas_HP_FullLoadHours (a subsidy reference case) and the "
+    "JRC heat split (2009).",
     "The annuity-method reconciliation is an internal check, not a client "
     "output: equivalent annual cost divided by equivalent annual tonnes, "
     "both annualised with one capital recovery factor over the operating "

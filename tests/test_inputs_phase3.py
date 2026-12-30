@@ -26,12 +26,12 @@ EXPECT = {
     "Meas_HP_HeatLowPJ": (21.0, S, "Src_JRCHeat", "PJ"),
     "Meas_PV_RoofArea": (4.479, S, "Src_DEAElectricity", "1000 m2/MWp"),
     "Meas_RC_GOPrice": (2.05, S, "Src_WalloniaMarket", "EUR/GO"),
-    "Meas_LED_LightingShare": (6, A, None, "per cent"),
+    "Meas_LED_LightingShare": (3.7, A, "Src_EIAMECS", "per cent"),
     "Meas_LED_Coverage": (50, A, None, "per cent"),
-    "Meas_LED_SavingRate": (50, A, None, "per cent"),
-    "Meas_VSD_MotorShare": (10, A, None, "per cent"),
-    "Meas_VSD_Coverage": (50, A, None, "per cent"),
-    "Meas_VSD_SavingRate": (15, A, None, "per cent"),
+    "Meas_LED_SavingRate": (50, A, "Src_BREFENE", "per cent"),
+    "Meas_VSD_MotorShare": (10, A, "Src_BREFENE", "per cent"),
+    "Meas_VSD_Coverage": (25, S, "Src_BREFENE", "per cent"),
+    "Meas_VSD_SavingRate": (15, S, "Src_BREFENE", "per cent"),
     "Meas_PV_Size": (1000, A, None, "kWp"),
     "Meas_Fleet_ChargerCapex": (2000, A, None, "EUR per vehicle"),
     "Meas_Fleet_MaintSaving": (0.03, A, None, "EUR/km"),
@@ -53,18 +53,20 @@ class Phase3InputTests(unittest.TestCase):
             self.assertEqual((r.status, r.source_id, r.published_unit),
                              (st, src, unit), id_)
 
-    def test_vsd_share_labelled_without_unlogged_citations(self):
-        # WR-07: only the anchor logged in docs/DATA_LOG.md is named; the
-        # unlogged Radgen & Blaustein / JRC 65% citations are not used.
-        r = BY["Meas_VSD_MotorShare"]
-        self.assertIs(r.status, A)
-        self.assertIsNone(r.source_id)
-        self.assertTrue(r.rationale.startswith("Analyst assumption"))
-        for bad in ("Radgen", "65%", "JRC"):
-            self.assertNotIn(bad, r.rationale)
+    def test_efficiency_shares_are_read_not_recalled(self):
+        """The shares come from documents that were opened. Earlier versions
+        rested on a search summary (10%) and on a value for all US
+        manufacturing (6%) instead of the chemical industry."""
         log = (Path(__file__).resolve().parent.parent / "docs"
                / "DATA_LOG.md").read_text(encoding="utf-8")
-        self.assertIn("Fraunhofer ISI about 10% (MEDIUM confidence)", log)
+        for bad in ("Fraunhofer", "search summary", "MEDIUM confidence"):
+            self.assertNotIn(bad, BY["Meas_VSD_MotorShare"].rationale)
+            self.assertNotIn(bad, log)
+        self.assertAlmostEqual(BY["Meas_LED_LightingShare"].published_value,
+                               100.0 * 19 / 512, delta=0.05)
+        for words in ("facility lighting 19 of 512 trillion Btu",
+                      "some 25 %", "as much as 10 %"):
+            self.assertIn(words, log)
 
     def test_assumptions_have_rationale(self):
         for r in ALL:

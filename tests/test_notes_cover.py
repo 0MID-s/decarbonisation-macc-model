@@ -222,8 +222,8 @@ class Notes(unittest.TestCase):
                       "Meas_PV_Size", "Meas_Fleet_MaintSaving",
                       "Meas_Fleet_DieselVanPrice", "Meas_RC_Term")
         for k in not_varied:
-            self.assertEqual(by[k].note, "Analyst assumption; not varied on "
-                             "the Sensitivity sheet", k)
+            self.assertTrue(by[k].note.endswith(
+                "not varied on the Sensitivity sheet"), k)
         self.assertIn("Capex tornado driver", by["Meas_Fleet_ChargerCapex"].note)
         self.assertNotIn("6,000 h", by["Meas_HP_FullLoadHours"].rationale)
         for k in ("Meas_HP_IndirectCapex_Trad", "Meas_HP_IndirectCapex_HT"):

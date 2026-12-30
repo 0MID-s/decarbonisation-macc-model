@@ -104,11 +104,11 @@ class MeasureTests(unittest.TestCase):
                   "Meas_Fleet_Life"):
             self.assertEqual(BY_ID[i].model_unit, "years", i)
 
-    def test_led_vsd_lifetime_fallback(self):
-        for i in ("Meas_LED_Life", "Meas_VSD_Life"):
+    def test_led_vsd_lifetimes_from_commission_list(self):
+        for i, years in (("Meas_LED_Life", 15), ("Meas_VSD_Life", 8)):
             r = BY_ID[i]
             self.assertEqual((r.status, r.source_id, r.published_value),
-                             (Status.ASSUMPTION, None, 15))
+                             (Status.SOURCED, "Src_ECLifetimes", years))
 
     def test_fleet_assumptions(self):
         fleet = [r for r in MEAS if r.id.startswith("Meas_Fleet_")]

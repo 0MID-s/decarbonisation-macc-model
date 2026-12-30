@@ -7,6 +7,7 @@ from config.schema import Source
 
 _D = datetime.date(2026, 10, 19)
 _D3 = datetime.date(2026, 10, 21)
+_D4 = datetime.date(2026, 12, 30)
 _SEC = "Measures"
 _S = Status.SOURCED
 _A = Status.ASSUMPTION
@@ -65,6 +66,29 @@ SOURCES = (
            "R%c3%a9gime%20CPMA/valeurs-de-marche-2026.pdf",
            "values applicable in 2026; GO value is the 2025 average", _D3,
            "Terms not stated on the page; figures cited with source"),
+    Source("Src_BREFENE", "European Commission, Joint Research Centre "
+           "(European IPPC Bureau)",
+           "Reference Document on Best Available Techniques for Energy "
+           "Efficiency, sections 3.7 (compressed air) and 3.10 (lighting)",
+           "https://bureau-industrial-transformation.jrc.ec.europa.eu/sites/"
+           "default/files/2019-11/ENE_Adopted_02-2009.pdf",
+           "February 2009; read in the copy held by the French institute "
+           "INERIS because the JRC server was closed", _D4,
+           "No reuse terms found in the document; figures cited with source"),
+    Source("Src_ECLifetimes", "European Commission (Official Journal)",
+           "Commission Recommendation (EU) 2019/1658 on transposing the "
+           "energy savings obligations under the Energy Efficiency "
+           "Directive, Appendix VIII: indicative energy savings lifetimes",
+           "https://data.europa.eu/eli/reco/2019/1658/oj",
+           "OJ L 275, 28.10.2019", datetime.date(2026, 12, 29),
+           "EU legal text; reuse with source acknowledged"),
+    Source("Src_EIAMECS", "US Energy Information Administration (EIA)",
+           "Manufacturing Energy Consumption Survey 2022, Table 5.2, end "
+           "uses of fuel consumption, NAICS 325 Chemicals",
+           "https://www.eia.gov/consumption/manufacturing/data/2022/pdf/"
+           "Table5_2.pdf",
+           "survey year 2022, released August 2025", _D4,
+           "Terms not read; figures cited with source"),
 )  # type: Tuple[Source, ...]
 
 
@@ -217,26 +241,21 @@ INPUTS = (
            "Const_None", "kWh/yr per unit", NA, "Src_RVOEML", _S, "",
            "Samengevoegde maatregelen, cell J2"),
     scalar("Meas_LED_Life", _SEC, "LED lighting lifetime", 15, "years",
-           "Const_None", "years", NA, None, _A,
-           "Analyst assumption (no lifetime stated in the RVO EML workbook "
-           "or Informatiebank pages searched, see DATA_LOG): LED fixtures "
-           "are commonly rated for about 50,000 operating hours (a typical "
-           "manufacturer rating, not a cited source); at about 3,000 to "
-           "4,000 operating hours a year for a one- to two-shift plant this "
-           "gives roughly 12 to 17 years; 15 adopted; a plus/minus 20% "
-           "lifetime change is a Python-verified note on Notes, not a live "
-           "sensitivity",
-           "DATA_LOG: lifetime not found in Src_RVOEML"),
+           "Const_None", "years", NA, "Src_ECLifetimes", _S,
+           "Indicative savings lifetime of luminaires with dedicated "
+           "efficient fittings. The same list gives 12 years for office "
+           "lighting; the effect of a 20% shorter or longer life is stated "
+           "on Notes",
+           "Appendix VIII, Buildings: \"Luminaire with ballast systems\" 15 "
+           "years, \"Efficient lightbulb (LED)\" 15 years"),
     scalar("Meas_VSD_Life", _SEC,
-           "Frequency controller (VSD) on compressor lifetime", 15, "years",
-           "Const_None", "years", NA, None, _A,
-           "Analyst assumption (no lifetime stated in the RVO EML workbook "
-           "or Informatiebank pages searched, see DATA_LOG): planning "
-           "service life for a variable-speed drive on a compressor, chosen "
-           "by the analyst, not taken from a source; a plus/minus 20% "
-           "lifetime change is a Python-verified note on Notes, not a live "
-           "sensitivity",
-           "DATA_LOG: lifetime not found in Src_RVOEML"),
+           "Frequency controller (VSD) on compressor lifetime", 8, "years",
+           "Const_None", "years", NA, "Src_ECLifetimes", _S,
+           "Indicative savings lifetime for drives in industry. The same "
+           "list gives 10 years for compressed-air systems as a whole; the "
+           "effect of a 20% shorter or longer life is stated on Notes",
+           "Appendix VIII, Industry: \"Efficient electric motors/variable-"
+           "speed drives\" 8 years"),
     scalar("Meas_PV_CapexPBL", _SEC,
            "PBL SDE++ 2026 cross-check: rooftop PV >=15 kWp <1 MWp, "
            "building-mounted, investment cost", 531, "EUR/kW", "Const_None",
@@ -287,9 +306,10 @@ _SUB = ("Analyst assumption (D-15): no grant assumed by default; enter a % "
 _NOT_VARIED = "Analyst assumption; not varied on the Sensitivity sheet"
 
 
-def _share(id_, desc, val, rat):
+def _share(id_, desc, val, rat, src=None, note=_NOT_VARIED):
+    """Share used as an analyst assumption; src names the proxy source."""
     return scalar(id_, _SEC, desc, val, "per cent", "Const_PctToFrac", "%",
-                  NA, None, _A, rat, _NOT_VARIED)
+                  NA, src, _A, rat, note)
 
 
 def _sub(key, extra=""):
@@ -322,9 +342,9 @@ INPUTS = INPUTS + (
            "(independent moment) total investment per piece (40 kW)",
            5521.60, "EUR per unit", "Const_None", "EUR per unit", _EUR2023,
            "Src_RVOEML", _S,
-           "D-05: full cost for a retrofit. The RVO row is a "
-           "refrigeration-compressor VSD used as a cost proxy for 'VSD on "
-           "compressor motors'. " + _RVO_RAT,
+           "Full cost for a retrofit. The RVO cost row is for the "
+           "compressors of a cooling system and is used here for "
+           "compressed-air compressors of the same 40 kW size. " + _RVO_RAT,
            "Samengevoegde maatregelen, ZM row 3, cell K3"),
     _eur25("Meas_Boiler_IndirectCapex",
            "Gas boiler indirect investment (memo)", 0.23, "M EUR/MW", _MK,
@@ -375,33 +395,45 @@ INPUTS = INPUTS + (
            "Page 1: \"Valeur d'une GO: 2,05 EUR/GO\" (average GO "
            "purchase price from producers, 1 Jan to 31 Dec 2025)"),
     _share("Meas_LED_LightingShare",
-           "Lighting share of industrial electricity", 6,
-           "Anchor: US EIA MECS 2018 (about 6% of US manufacturing "
-           "electricity, eia.gov FAQ 99) as a non-EU proxy; no EU, JRC or "
-           "RVO figure found (D-07); value " + _AS),
+           "Lighting share of electricity use in the chemical industry", 3.7,
+           "US chemical industry used as a proxy, because no Belgian or EU "
+           "figure could be read. The value for all US manufacturing is "
+           "higher (6.2%), but the electricity use here is a chemical "
+           "sector average, so the share must be one too",
+           "Src_EIAMECS",
+           "Table 5.2, NAICS 325: facility lighting 19 of 512 trillion Btu "
+           "of net electricity. " + _NOT_VARIED),
     _share("Meas_LED_Coverage",
            "Share of the lighting load still on legacy (TL/halogen) "
            "fittings", 50,
-           "Avoids counting savings on fittings already LED (Pitfall 2); "
-           "value " + _AS),
+           "Avoids counting savings on fittings already LED; value " + _AS),
     _share("Meas_LED_SavingRate",
            "Electricity saving of LED vs the legacy fitting", 50,
-           "Consistent in order of magnitude with the RVO TL-to-LED row; "
-           "value " + _AS),
+           "Upper end of the 30 to 50% cut in lighting energy that the EU "
+           "reference document on energy efficiency reports for proven "
+           "lighting investments (section 3.10); used here for the change "
+           "from fluorescent tubes to LED",
+           "Src_BREFENE"),
     _share("Meas_VSD_MotorShare",
            "Compressed-air share of industrial electricity", 10,
-           "Analyst assumption (D-08): no official EU compressed-air share "
-           "was verified. Order-of-magnitude anchor only: a Fraunhofer ISI "
-           "estimate of about 10% of EU industrial electricity, read from a "
-           "search summary and logged in docs/DATA_LOG.md at MEDIUM "
-           "confidence, not a verified source; value " + _AS),
-    _share("Meas_VSD_Coverage",
-           "Share of compressed-air load suited to a VSD retrofit", 50,
-           "Avoids counting savings on already-controlled compressors "
-           "(Pitfall 2); value " + _AS),
-    _share("Meas_VSD_SavingRate",
-           "Electricity saving of a VSD on a compressor", 15,
-           "Order of magnitude of the RVO row saving; value " + _AS),
+           "EU-15 figure for all industry (\"as much as 10 %\"), used as a "
+           "proxy for the Belgian chemical sector; it is an upper value",
+           "Src_BREFENE",
+           "Section 3.7, page 206. " + _NOT_VARIED),
+    scalar("Meas_VSD_Coverage", _SEC,
+           "Share of compressed-air systems where a VSD can still be added",
+           25, "per cent", "Const_PctToFrac", "%", NA, "Src_BREFENE", _S,
+           "Many systems already have a variable-speed compressor, so the "
+           "reference document puts the remaining applicability at some 25%",
+           "Table 3.23, row \"Improvement of drives (speed control)\", and "
+           "section 3.7.2; not varied on the Sensitivity sheet"),
+    scalar("Meas_VSD_SavingRate", _SEC,
+           "Electricity saving of a VSD on a compressed-air system", 15,
+           "per cent", "Const_PctToFrac", "%", NA, "Src_BREFENE", _S,
+           "Average gain where one compressor with a variable-speed drive "
+           "is added; savings can reach 30%",
+           "Table 3.23, row \"Improvement of drives (speed control)\", and "
+           "section 3.7.2; not varied on the Sensitivity sheet"),
     _ana("Meas_PV_Size", "Rooftop PV system size", 1000, "kWp", NA,
          "Typical flat roof of about 5,000-7,000 m2 on a medium plant; the "
          "DEA ratio (Meas_PV_RoofArea) implies about 4,480 m2 "

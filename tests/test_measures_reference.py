@@ -46,7 +46,7 @@ class Sizing(unittest.TestCase):
         self.r = res(*mr.DEFAULT_STATE)
 
     def test_led(self):
-        kwh = BL.elec_mwh * 1000 * 0.06 * 0.5 * 0.5
+        kwh = BL.elec_mwh * 1000 * 0.037 * 0.5 * 0.5
         units = kwh / V["Meas_LED_ZMSaving"]
         capex = units * V["Meas_LED_ZMCapex"] * (
             V["Fin_HICP_EA_2025"] / V["Fin_HICP_EA_2023"])
@@ -57,13 +57,14 @@ class Sizing(unittest.TestCase):
         self.assertEqual(m.life, 15)
 
     def test_vsd(self):
-        kwh = BL.elec_mwh * 1000 * 0.10 * 0.5 * 0.15
+        kwh = BL.elec_mwh * 1000 * 0.10 * 0.25 * 0.15
         units = kwh / V["Meas_VSD_Saving"]
         capex = units * V["Meas_VSD_ZMCapex"] * (
             V["Fin_HICP_EA_2025"] / V["Fin_HICP_EA_2023"])
         m = self.r.by_key("VSD")
         rel(self, m.capex, capex)
         rel(self, m.d_elec[5], -kwh / 1000)
+        self.assertEqual(m.life, 8)
 
     def test_hp(self):
         low = 21.0 / (25.3 + 12.5 + 21.0)
@@ -107,12 +108,13 @@ class Sizing(unittest.TestCase):
 
     def test_residual_and_replacements(self):
         r = self.r
-        for k, frac in (("LED", 1 / 15.0), ("VSD", 1 / 15.0),
+        for k, frac in (("LED", 1 / 15.0), ("VSD", 3 / 8.0),
                         ("PV", 11 / 40.0), ("HP", 11 / 20.0),
                         ("Fleet", 3 / 8.0)):
             self.assertAlmostEqual(r.by_key(k).res_frac, frac, places=12)
         self.assertEqual(r.by_key("LED").replacement_years, (2041,))
-        self.assertEqual(r.by_key("VSD").replacement_years, (2041,))
+        self.assertEqual(r.by_key("VSD").replacement_years,
+                         (2034, 2042, 2050))
         self.assertEqual(r.by_key("Fleet").replacement_years,
                          (2034, 2042, 2050))
         self.assertEqual(r.by_key("HP").replacement_years, (2046,))
@@ -130,10 +132,26 @@ class Sizing(unittest.TestCase):
     def test_rates(self):
         rel(self, self.r.rate, discount_rate_real(V))
         rel(self, self.r.diesel_exvat, 1.65859 / 1.21)
-        for scen, lo, hi in (("Low", 24.4, 24.4), ("Central", 216.4, 216.4),
-                             ("High", 536.0, 536.0)):
-            p = res("Market-based", scen).ref_price
-            self.assertTrue(0.9 * lo < p < 1.1 * hi, (scen, p))
+
+    def test_ref_price_is_the_levelised_scenario_price(self):
+        """Explicit arithmetic: published points, converted, interpolated and
+        discounted over the operating years 2027-2055."""
+        by = {r.id: r for r in INPUTS}
+        f = (V["Fin_HICP_EA_2025"] / V["Fin_HICP_EA_2010"]
+             / V["Fin_FX_USDperEUR_2010"])
+        rate = discount_rate_real(V)
+        for key, scen in (("CP", "Low"), ("NDC", "Central"), ("NZ50", "High")):
+            pts = dict(by["Carbon_NGFS_" + key].series)
+            pts[2025] = V["Carbon_NGFS_%s_Y0" % key]
+            num = den = 0.0
+            for y in range(2027, 2056):
+                a = min(2025 + 5 * ((y - 2025) // 5), 2050)
+                p = (pts[a] + (pts[a + 5] - pts[a]) * (y - a) / 5.0) * f
+                d = (1.0 + rate) ** -(y - 2026)
+                num += p * d
+                den += d
+            self.assertAlmostEqual(res("Market-based", scen).ref_price,
+                                   num / den, delta=1e-6, msg=scen)
 
 
 class Invariants(unittest.TestCase):

@@ -298,10 +298,9 @@ Terms of use not read (UNVERIFIED); cite as European Commission, Joint Research 
 
 Other frequency-controller rows exist on rows 4, 6, 18, 22, 24, 32, 34 and 36. Compressed air ("perslucht"): on `Samengevoegde maatregelen` rows 42 and 44 (air duct so the compressor draws cold outside air; 60 kW: labour 3,330 / material 3,770 / equipment 394, 7,679.181 kWh saved; 30 kW: 560 / 700 / 0, 2,532.87 kWh saved). On `Maatregelenlijst` there are 16 rows with Activiteit "Perslucht" (rows 2-17, measures FA1 onward, for example FA1 "Vergroot de persluchtbuffer", FA2 shut-off valve with timer, FA3 flow pressure regulator); these are qualitative conditions with no cost columns.
 
-### Lifetime search for LED and frequency controller (DATA-08, for plan 02-06: Meas_LED_Life and Meas_VSD_Life)
+### Lifetimes
 
-- LED lifetime (Meas_LED_Life): **Lifetime not found.** Searched: workbook sheets `Maatregelenlijst`, `Zonnepanelen orientatie O-W` and `Samengevoegde maatregelen` with the keywords levensduur, afschrijving, technische, gebruiksduur and jaar. Zero hits for levensduur, afschrijving, technische and gebruiksduur in all three sheets. "jaar" hits are unrelated (kWh/jaar, "once per 5 years" heat measurement, "roof need not be renovated within 10 years", and a solar-panel yield sheet with a 0.5 %/yr degradation note). Also searched the static text of the RVO pages https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eml/informatiebank and https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eml: the informatiebank is client-side rendered (the HTML contains `BAILOUT_TO_CLIENT_SIDE_RENDERING`) and has no measure text in the static page; the EML page states only the 5-year payback rule and no lifetimes. The WebFetch page-read route in the plan was not available in this run, so the static fetch through `tools/fetch_raw.py` was used instead; two page reads were made. Plan 02-06 applies its labelled analyst-assumption fallback.
-- Frequency controller lifetime (Meas_VSD_Life): **Lifetime not found.** Same places searched, same result. Plan 02-06 applies its labelled analyst-assumption fallback.
+The RVO workbook and web pages state no lifetime for LED fittings or frequency controllers. The lifetimes come from the Commission's list (see "Efficiency measures: official shares and lifetimes").
 
 ## Src_PBLSDE2026
 
@@ -496,12 +495,27 @@ Executor session 2026-10-21. New raw files were fetched only through `tools/fetc
 
 **PBL 8,000 h (orchestrator resolution 3).** 8,000 full-load hours is the sourced base case; 6,000 h is a Phase 4 sensitivity.
 
+### Efficiency measures: official shares and lifetimes (added in version 1.1.0)
+
+| Input | Value | Source and place | Before |
+|---|---|---|---|
+| Meas_LED_LightingShare | 3.7% | EIA, MECS 2022, Table 5.2 (released August 2025), NAICS 325 Chemicals: facility lighting 19 of 512 trillion Btu of net electricity. All manufacturing: 166 of 2,674, that is 6.2% | 6% (all US manufacturing, 2018 survey) |
+| Meas_LED_SavingRate | 50% | Reference Document on Best Available Techniques for Energy Efficiency (2009), section 3.10, page 250: proven lighting investments "can reduce lighting energy use from between 30 and 50 %" | 50% (no source) |
+| Meas_LED_Life | 15 years | Commission Recommendation (EU) 2019/1658, Appendix VIII, Buildings: "Luminaire with ballast systems" 15; "Efficient lightbulb (LED)" 15. Services: "New/renovated office lighting" 12 | 15 years (no source) |
+| Meas_VSD_MotorShare | 10% | Same reference document, section 3.7, page 206: "Compressed air accounts for as much as 10 % of industrial consumption of electricity, or over 80 TWh per year in the EU-15" | 10% (no document opened) |
+| Meas_VSD_Coverage | 25% | Section 3.7.2, page 215: "the applicability across industry for additional variable speed compressors is some 25 %"; Table 3.23 gives 25 | 50% (no source) |
+| Meas_VSD_SavingRate | 15% | Section 3.7.2, page 215: the average gain "is about 15 %", up to 30%; Table 3.23 gives 15 | 15% (no source) |
+| Meas_VSD_Life | 8 years | Commission Recommendation (EU) 2019/1658, Appendix VIII, Industry: "Efficient electric motors/variable-speed drives" 8; "Efficient compressed-air systems" 10 | 15 years (no source) |
+
+- EIA table: https://www.eia.gov/consumption/manufacturing/data/2022/pdf/Table5_2.pdf, read 2026-12-30, sha256 `0d78ad6b8e12056c0e61349b6539c47146f803526670eb770229f329c9ab4aa8`.
+- Reference document: `ENE_Adopted_02-2009.pdf`, 430 PDF pages, sha256 `7a714cd2a069a57d392bed962e6fffcb9a73e9c191a00547163a045dbc74e8cc`, read 2026-12-30 in the copy of the French public institute INERIS (https://aida.ineris.fr/sites/default/files/documents-bref/ENE_Adopted_02-2009.pdf), because the JRC server was closed. Page numbers are the printed ones.
+- Recommendation: OJ L 275, 28.10.2019, read 2026-12-29 from the Publications Office (CELEX 32019H1658). The later Recommendation (EU) 2024/1590 on the same obligation has no such list.
+- The Commission calls these lifetimes the period "for which the action is in place and operable", which can be shorter than the technical life.
+
 ### Searched, not found
 
-- EU lighting share of industrial electricity: no official EU figure. US EIA MECS 2018 (about 6%) is used only as the anchor of a labelled analyst assumption.
-- Compressed-air share: Fraunhofer ISI about 10% (MEDIUM confidence), anchor of an analyst assumption.
+- A Belgian or EU lighting share for the chemical industry. The JRC database that may hold one (JRC-IDEES) was closed for maintenance on 29 and 30 December 2026.
 - EV charger cost and van maintenance saving: no source found; analyst assumptions.
-- LED and frequency-controller lifetimes: still not stated in any source read (see the Src_RVOEML lifetime search); labelled analyst assumptions.
 
 ## Phase 4 (carbon exposure and sensitivity)
 

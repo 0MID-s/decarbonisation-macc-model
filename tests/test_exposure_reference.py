@@ -292,13 +292,13 @@ class MagnitudeTests(unittest.TestCase):
     source values (plain arithmetic, no shared functions)."""
 
     TOTALS = {  # (without measures, with measures)
-        "Off": {"CP": (7292, -410643), "NDC": (13058330, 11663628),
-                "NZ50": (25832859, 23411658)},
-        "On": {"CP": (628360, 161947), "NDC": (14891957, 13237714),
-               "NZ50": (28207087, 25431977)},
+        "Off": {"CP": (7292, -425216), "NDC": (13058330, 11706962),
+                "NZ50": (25832859, 23509492)},
+        "On": {"CP": (628360, 147374), "NDC": (14891957, 13281049),
+               "NZ50": (28207087, 25529811)},
     }
-    DISCOUNTED = {"CP": (26036, -290669), "NDC": (9487643, 8486477),
-                  "NZ50": (18270923, 16576679)}
+    DISCOUNTED = {"CP": (26036, -301500), "NDC": (9487643, 8518289),
+                  "NZ50": (18270923, 16646330)}
 
     def test_undiscounted_totals(self):
         for direct, exp in self.TOTALS.items():
