@@ -111,6 +111,19 @@ class ParserTests(unittest.TestCase):
             self.assertNotIn("Damages", lines[0])
             self.assertEqual(lines[1], "footer: Copyright notice")
 
+    def test_ngfs_json(self):
+        p = self.d / "n.json"
+        base = {"model": "M", "scenario": "S", "region": "EU 28",
+                "variable": "Price|Carbon", "unit": "US$2010/t CO2"}
+        p.write_text(json.dumps([
+            dict(base, year=2035, value=2.5), dict(base, year=2030, value=1.5),
+            dict(base, region="World", year=2030, value=9.0),
+            dict(base, variable="Emissions|CO2", year=2030, value=8.0)]))
+        out = self.check(parse_ngfs, [str(p), "--model", "M", "--region", "EU 28"])
+        self.assertEqual(out.splitlines(),
+                         ["M | S | EU 28 | Price|Carbon | US$2010/t CO2 | "
+                          "2030=1.5 2035=2.5"])
+
     def test_ngfs_refusals(self):
         bad = self.d / "x.txt"
         bad.write_text("Model\tScenario\n")

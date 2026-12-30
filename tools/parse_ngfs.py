@@ -1,16 +1,36 @@
-"""IAMC-format reader for the user-supplied NGFS file.
+"""Reader for NGFS carbon price files (IAMC table or IIASA database export).
 
 run as .venv/bin/python -W ignore -I tools/parse_ngfs.py PATH [--model TEXT]
 [--region TEXT]; read-only; prints values for human review; never writes.
-Reads .csv (comma) or .tsv (tab); only Variable == "Price|Carbon" rows.
+Reads .csv (comma), .tsv (tab) or the .json list of points that the IIASA
+scenario database returns; only Variable == "Price|Carbon" rows.
 """
 import argparse
 import csv
+import json
 import os
 import sys
 
 MAX_BYTES = 50 * 1024 * 1024
 YEARS = [str(y) for y in range(2020, 2061)]
+
+
+def _print_json(path, model, region):
+    """Print the points of a database export, one line per series."""
+    with open(path, encoding="utf-8") as fh:
+        points = json.load(fh)
+    rows = {}
+    for p in points:
+        if (p["variable"] != "Price|Carbon"
+                or (model is not None and p["model"] != model)
+                or (region is not None and p["region"] != region)):
+            continue
+        key = tuple(p[k] for k in ("model", "scenario", "region", "variable",
+                                   "unit"))
+        rows.setdefault(key, {})[p["year"]] = p["value"]
+    for key in sorted(rows):
+        print(" | ".join(key) + " | " + " ".join(
+            "%s=%r" % (y, rows[key][y]) for y in sorted(rows[key])))
 
 
 def main(argv=None):
@@ -20,12 +40,15 @@ def main(argv=None):
     ap.add_argument("--region")
     a = ap.parse_args(argv)
     suffix = os.path.splitext(a.path)[1].lower()
-    if suffix not in (".csv", ".tsv"):
-        print("refused: suffix must be .csv or .tsv", file=sys.stderr)
+    if suffix not in (".csv", ".tsv", ".json"):
+        print("refused: suffix must be .csv, .tsv or .json", file=sys.stderr)
         return 1
     if os.path.getsize(a.path) > MAX_BYTES:
         print("refused: file larger than 50 MB", file=sys.stderr)
         return 1
+    if suffix == ".json":
+        _print_json(a.path, a.model, a.region)
+        return 0
     delim = "\t" if suffix == ".tsv" else ","
     with open(a.path, encoding="utf-8-sig", newline="") as fh:
         rd = csv.reader(fh, delimiter=delim)

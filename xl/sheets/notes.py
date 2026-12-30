@@ -73,7 +73,8 @@ LIMITATIONS = (
     "inflation while the model deflates with the ECB target held in "
     "Fin_InflationLongRun, an inflation mismatch that makes the real rate "
     "slightly lower.",
-    "The NGFS region OECD & EU (R5) is used as the EU proxy (D-27).",
+    "The NGFS carbon prices are those of the model's own EU 28 region, "
+    "which still includes the United Kingdom.",
     "Alternative conversion route (D-41): a US-CPI route would give a factor "
     "(input Carbon_NGFS_AltRouteFactor) instead of the Eurostat route factor, so carbon prices "
     "about a quarter higher (an indicative analyst estimate, not a sourced "

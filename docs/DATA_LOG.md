@@ -337,27 +337,30 @@ Cross-check observations (D-31, informational; the live DEA values remain the co
 
 ## User-supplied data (filled in plan 02-11)
 
-### NGFS Phase V (D-40, D-43; author paste of the IIASA explorer table, route 3)
+### NGFS Phase V
 
-- File: `data_raw/Src_NGFSPhaseV/ngfs_price_carbon_user_paste.tsv` (gitignored), 2,228 bytes, .tsv suffix, sha256 `42bd29b4b90294beeb9548235dbedf75954186caf5a7b4855ad860e3f6396281`.
-- Method: sha256 computed with a stdlib script under `python3 -I` (path as argument); parsed read-only with `.venv/bin/python -W ignore -I tools/parse_ngfs.py` using `--model "REMIND-MAgPIE 3.3-4.8" --region "OECD & EU (R5)"`. Exactly three rows returned; all values compared one by one with the RESEARCH addendum (all equal).
-- Model: REMIND-MAgPIE 3.3-4.8. Region: OECD & EU (R5) (note: R5 aggregate used as the EU proxy; limitation). Variable: `Price|Carbon`. Unit: US$2010/t CO2.
-- Footer in the export: "© NGFS Phase 5 Scenario Explorer https://data.ene.iiasa.ac.at/ngfs".
+- Publisher and data set: Network for Greening the Financial System, long-term scenarios Phase V (November 2024), hosted by IIASA. The NGFS scenarios portal (https://www.ngfs.net/ngfs-scenarios-portal/), opened on 2026-12-30, still presents version 5.0 of November 2024 as its long-term scenarios.
+- Retrieved 2026-12-29 from the IIASA scenario database with its public guest access: guest token from `https://api.manager.ece.iiasa.ac.at/legacy/anonym/`, then `POST https://db1.ene.iiasa.ac.at/ngfs-phase-5-api/rest/v2.1/runs/bulk/ts` with the filter `variables = ["Price|Carbon"]`. The same series are shown at https://data.ene.iiasa.ac.at/ngfs/.
+- File: `price_carbon.json` (not in the repository), sha256 `23285bccf13243024bcdf777384265e8a2b03702b28ee47aaa69ada25d512a9c`. Run version 2, created 2026-03-17; run ids 124 (Current Policies), 128 (NDCs) and 129 (Net Zero 2050).
+- Read with `tools/parse_ngfs.py price_carbon.json --model "REMIND-MAgPIE 3.3-4.8" --region "REMIND-MAgPIE 3.3-4.8|EU 28"`.
+- Model REMIND-MAgPIE 3.3-4.8, region EU 28 (the model's own European Union region, still with the United Kingdom), variable `Price|Carbon`, unit US$2010 per tonne of CO2.
 
 | Scenario | 2025 | 2030 | 2035 | 2040 | 2045 | 2050 | 2055 |
 |---|---|---|---|---|---|---|---|
-| Current Policies | 23.28186044073566 | 23.27705035642764 | 23.31220235560375 | 23.39144477859998 | 23.52964512661944 | 23.71263250865933 | 23.94119902155565 |
-| Nationally Determined Contributions (NDCs) | 121.5670480013598 | 216.911391375443 | 215.9468030914937 | 214.9804569215596 | 213.8716366193923 | 211.1302917041736 | 206.8712342559588 |
-| Net Zero 2050 | 152.3844736690992 | 282.2098852376754 | 452.7636315503082 | 623.9807303273395 | 795.3846925061491 | 870.0502582689974 | 898.2429363719594 |
+| Current Policies | 28.000025424 | 28.000025424 | 28.000025424 | 28.000025424 | 28.000025424 | 28.000025424 | 28.000025424 |
+| Nationally Determined Contributions (NDCs) | 115.867226608 | 203.734427904 | 203.858956224 | 203.162804656 | 201.54027992 | 198.875512864 | 195.041588 |
+| Net Zero 2050 | 153.19648344 | 283.6971915680001 | 497.5149928 | 711.332794032 | 925.150595152 | 1042.06771872 | 1064.558803616 |
 
-Excluded rows and why:
-- GCAM 6.0 NGFS (3 rows): Current Policies is identically 0.
-- MESSAGEix-GLOBIOM 2.0-M-R12-NGFS (2 rows): no Net Zero 2050 row.
-- REMIND-MAgPIE 3.3-4.8 IntegratedPhysicalDamages (median) (2 rows): damage variants, not the baseline scenarios.
+Correction in version 1.1.0: versions up to 1.0.1 used the region "OECD & EU (R5)". That is a comparison aggregate which also contains the United States, Japan and the other OECD countries (2030 values: 23.28, 216.91 and 282.21). The model publishes its own EU region, so that region is now used.
 
-The explorer snapshot ngfs_snapshot_1792416458.csv (sha256 15d8e1eaf46989f6cab3f19243fd66e375781e1d2221011cf09e747ea175639f) and its .zip (sha256 7d62bf5b45d5c4f2ab11fb014aa2b72fae83d0e4ed2582e42fe243939144983b) matched this paste and were deleted at the author's request on 2026-10-19 (D-43); the .zip was never extracted by code.
+The other two models of the same phase give far lower prices for the NDCs scenario. They are used only for the comparison on the Sensitivity sheet:
 
-Licence: adapted CC BY 4.0 (NGFS Phase 5 Scenario Explorer licence). Transcribed from https://data.ene.iiasa.ac.at/ngfs/#/license by the author on 2026-10-19 (D-44; key clauses in `data_raw/Src_NGFSPhaseV/license_summary_user_paste.txt`). "This Public License is adapted from the Creative Commons Attribution 4.0 International Public License with the aim of keeping the Licensed Material always up-to-date and avoiding the circulation of obsolescent data constituting substantial portions of the Licensed Material." Section 2(a)(1): may "reproduce and Share parts of the Licensed Material, as long as this does not constitute a reproduction of a substantial portion of the Licensed Material" and produce, reproduce and share Adapted Material (figures, tables, derived analysis). Section 3(a)(1): attribution required (creator, copyright notice, licence and warranty-disclaimer notice, URI), "indicate if You modified the Licensed Material", and include the licence text or URI. Section 2(a)(5)(C): no implication of endorsement. Our use (3 scenarios x 7 years of one variable, model and region, converted to EUR 2025 and interpolated) is parts plus adapted material. Citation wording: "NGFS Phase 5 Scenario Explorer, hosted by IIASA", https://data.ene.iiasa.ac.at/ngfs, with the line "© NGFS Phase 5 Scenario Explorer" and a statement that values were modified.
+| Model, region (NDCs) | 2025 | 2030 | 2035 | 2040 | 2045 | 2050 | 2055 |
+|---|---|---|---|---|---|---|---|
+| GCAM 6.0 NGFS, EU-15 (run 114) | 8.13581919900001 | 56.7923920609091 | 61.9230143618182 | 84.0586935910909 | 90.785555433 | 95.8115394982636 | 102.162720720927 |
+| MESSAGEix-GLOBIOM 2.0-M-R12-NGFS, Western Europe (run 121) | 0.0 | 52.2669122986155 | 56.509289420143 | 60.7516665416704 | 64.9940436631979 | 69.2364207847254 | 73.4787979062528 |
+
+Licence: NGFS Phase 5 Scenario Explorer licence, adapted from CC BY 4.0 (https://data.ene.iiasa.ac.at/ngfs/#/license). The clauses quoted here were copied from that page on 2026-10-19: users may "reproduce and Share parts of the Licensed Material, as long as this does not constitute a reproduction of a substantial portion of the Licensed Material". IIASA's record of the data set (https://pure.iiasa.ac.at/20281, opened 2026-12-30) says the licence "permits use of the scenario ensemble for scientific research and commercial use, but restricts redistribution of substantial parts of the data". The seven-point series above are a small extract; the download itself is not in the repository.
 
 ### Damodaran Europe (D-42; D-14 route 3, read from the official file)
 

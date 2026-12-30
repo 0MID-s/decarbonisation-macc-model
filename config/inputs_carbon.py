@@ -43,14 +43,13 @@ SOURCES = (
            "Network for Greening the Financial System (NGFS); data hosted by "
            "IIASA",
            "NGFS long-term climate scenarios Phase V (v5.0), variable "
-           "Price|Carbon, model REMIND-MAgPIE 3.3-4.8, region OECD & EU (R5)",
+           "Price|Carbon, model REMIND-MAgPIE 3.3-4.8, region EU 28",
            "https://data.ene.iiasa.ac.at/ngfs/",
-           "Phase V, November 2024; explorer table pasted by the author on "
-           "2026-10-19 (TSV sha256 42bd29b4b902... in DATA_LOG); the explorer "
-           "CSV snapshot matched and was deleted at the author's request "
-           "(sha256 15d8e1ea...639f, D-43)", _D,
-           "Adapted CC BY 4.0 (NGFS Phase 5 Scenario Explorer licence, "
-           "transcribed by the author, D-44): parts and adapted material may "
+           "Phase V, November 2024; run version 2 of 2026-03-17 in the IIASA "
+           "scenario database, read with guest access (request and sha256 in "
+           "docs/DATA_LOG.md)", datetime.date(2026, 12, 29),
+           "Adapted CC BY 4.0 (NGFS Phase 5 Scenario Explorer licence): "
+           "parts and adapted material may "
            "be shared with attribution (\"NGFS Phase 5 Scenario Explorer, "
            "hosted by IIASA\", (c) NGFS Phase 5 Scenario Explorer), a "
            "statement that values were modified, and no implied endorsement"),
@@ -192,17 +191,17 @@ INPUTS = (
 
 
 _NGFS_BASIS = PriceBasis("USD", 2010, "real")
-_NGFS_NOTE = ("Transcribed (D-14 route 3): NGFS Phase V explorer table pasted "
-              "by the author, model REMIND-MAgPIE 3.3-4.8, region OECD & EU "
-              "(R5), variable Price|Carbon, unit US$2010/t CO2; see "
-              "docs/DATA_LOG.md \"NGFS Phase V (D-40, D-43\"")
-_NGFS_RAT = ("%s scenario = NGFS %s (D-26); one IAM for all three scenarios, "
-             "EU region (D-27). NGFS carbon prices are model shadow prices "
+_NGFS_NOTE = ("Read by script from the IIASA scenario database: NGFS Phase V, "
+              "model REMIND-MAgPIE 3.3-4.8, region EU 28, variable "
+              "Price|Carbon, unit US$2010/t CO2; see docs/DATA_LOG.md, "
+              "NGFS Phase V")
+_NGFS_RAT = ("%s scenario = NGFS %s; one model for all three scenarios, "
+             "with its own EU region (EU 28, that is with the United "
+             "Kingdom). NGFS carbon prices are model shadow prices "
              "(marginal abatement costs), not market prices. Converted to EUR "
              "2025 on the Carbon sheet by the 2010 average USD per EUR rate, "
-             "then euro-area HICP 2025/2010 (D-41), and interpolated to "
-             "annual values to 2055. The OECD & EU (R5) region is used as the "
-             "EU proxy (limitation)")
+             "then euro-area HICP 2025/2010, and interpolated to annual "
+             "values to 2055")
 _NGFS_UNIT = "US$2010/tCO2"
 
 
@@ -219,12 +218,27 @@ def _ngfs(key, label, tier, y0, pts):
                "Src_NGFSPhaseV", _S, rat, _NGFS_NOTE),
     )
 
-_CP = _ngfs('CP', 'Current Policies', 'Low', 23.28186044073566,
-      ((2030, 23.27705035642764), (2035, 23.31220235560375), (2040, 23.39144477859998), (2045, 23.52964512661944), (2050, 23.71263250865933), (2055, 23.94119902155565)))
-_NDC = _ngfs('NDC', 'Nationally Determined Contributions (NDCs)', 'Central', 121.5670480013598,
-      ((2030, 216.911391375443), (2035, 215.9468030914937), (2040, 214.9804569215596), (2045, 213.8716366193923), (2050, 211.1302917041736), (2055, 206.8712342559588)))
-_NZ50 = _ngfs('NZ50', 'Net Zero 2050', 'High', 152.3844736690992,
-      ((2030, 282.2098852376754), (2035, 452.7636315503082), (2040, 623.9807303273395), (2045, 795.3846925061491), (2050, 870.0502582689974), (2055, 898.2429363719594)))
+_CP = _ngfs('CP', 'Current Policies', 'Low', 28.000025424,
+      ((2030, 28.000025424),
+       (2035, 28.000025424),
+       (2040, 28.000025424),
+       (2045, 28.000025424),
+       (2050, 28.000025424),
+       (2055, 28.000025424)))
+_NDC = _ngfs('NDC', 'Nationally Determined Contributions (NDCs)', 'Central', 115.867226608,
+      ((2030, 203.734427904),
+       (2035, 203.858956224),
+       (2040, 203.162804656),
+       (2045, 201.54027992),
+       (2050, 198.875512864),
+       (2055, 195.041588)))
+_NZ50 = _ngfs('NZ50', 'Net Zero 2050', 'High', 153.19648344,
+      ((2030, 283.6971915680001),
+       (2035, 497.5149928),
+       (2040, 711.332794032),
+       (2045, 925.150595152),
+       (2050, 1042.06771872),
+       (2055, 1064.558803616)))
 
 INPUTS = INPUTS + (
     scalar("Carbon_NGFS_Y0Year", _SEC,

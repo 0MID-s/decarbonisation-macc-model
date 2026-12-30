@@ -175,18 +175,15 @@ class CarbonTests(unittest.TestCase):
         self.assertGreaterEqual(len(CAR), 16)
 
 
-# Values typed from docs/DATA_LOG.md, sections "NGFS Phase V (D-40, D-43" and
-# "Damodaran Europe (D-42" (threat T-02-36).
+# Values typed from docs/DATA_LOG.md, sections "NGFS Phase V" and "Damodaran
+# Europe" (threat T-02-36).
 NGFS_LOG = {
-    "CP": (23.28186044073566, (23.27705035642764, 23.31220235560375,
-                               23.39144477859998, 23.52964512661944,
-                               23.71263250865933, 23.94119902155565)),
-    "NDC": (121.5670480013598, (216.911391375443, 215.9468030914937,
-                                214.9804569215596, 213.8716366193923,
-                                211.1302917041736, 206.8712342559588)),
-    "NZ50": (152.3844736690992, (282.2098852376754, 452.7636315503082,
-                                 623.9807303273395, 795.3846925061491,
-                                 870.0502582689974, 898.2429363719594)),
+    "CP": (28.000025424, (28.000025424, 28.000025424, 28.000025424,
+                          28.000025424, 28.000025424, 28.000025424)),
+    "NDC": (115.867226608, (203.734427904, 203.858956224, 203.162804656,
+                            201.54027992, 198.875512864, 195.041588)),
+    "NZ50": (153.19648344, (283.6971915680001, 497.5149928, 711.332794032,
+                            925.150595152, 1042.06771872, 1064.558803616)),
 }
 NGFS_YEARS = (2030, 2035, 2040, 2045, 2050, 2055)
 
@@ -208,8 +205,26 @@ class NGFSAndDamodaranTests(unittest.TestCase):
     def test_ngfs_source_pins_model_and_region(self):
         src = [s for s in SOURCES if s.id == "Src_NGFSPhaseV"][0]
         self.assertIn("REMIND-MAgPIE 3.3-4.8", src.dataset)
-        self.assertIn("OECD & EU (R5)", src.dataset)
+        # the EU region of the model, not the R5 aggregate that also holds
+        # the United States, Japan and other OECD countries
+        self.assertIn("region EU 28", src.dataset)
+        self.assertNotIn("OECD", src.dataset)
         self.assertIn("Price|Carbon", src.dataset)
+
+    def test_ngfs_values_match_data_log_table(self):
+        with open(os.path.join(ROOT, "docs", "DATA_LOG.md")) as f:
+            log = f.read()
+        sec = log[log.index("### NGFS Phase V"):log.index("### Damodaran Europe")]
+        self.assertIn("EU 28", sec)
+        for label, key in (("Current Policies", "CP"),
+                           ("Nationally Determined Contributions (NDCs)", "NDC"),
+                           ("Net Zero 2050", "NZ50")):
+            row = [ln for ln in sec.splitlines()
+                   if ln.startswith("| %s |" % label)]
+            self.assertEqual(len(row), 1, label)
+            vals = [float(x) for x in row[0].strip("| ").split(" | ")[1:]]
+            y0, pts = NGFS_LOG[key]
+            self.assertEqual(tuple(vals), (y0,) + pts, label)
 
     def test_damodaran_values(self):
         exp = {"Fin_CoC_ChemSpecialty": 7.811, "Fin_CoC_ChemBasic": 5.144,

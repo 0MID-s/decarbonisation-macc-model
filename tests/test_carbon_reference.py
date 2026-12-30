@@ -22,8 +22,8 @@ class ConversionTests(unittest.TestCase):
 
     def test_usd_to_eur(self):
         f = eur_route_factor(V, 2010)
-        for x, e in ((216.911391375443, 226.17682744007072),
-                     (898.2429363719594, 936.6116566345693)):
+        for x, e in ((203.734427904, 212.43700596565972),
+                     (1064.558803616, 1110.0317567393706)):
             self.assertAlmostEqual(usd_to_eur2025(x, f) / e, 1.0, delta=REL)
 
     def test_missing_input(self):
@@ -60,8 +60,8 @@ class PathTests(unittest.TestCase):
         p = carbon_paths(INPUTS)
         self.assertEqual(sorted(p), ["CP", "NDC", "NZ50"])
         f = eur_route_factor(V, 2010)
-        anchors = {"CP": 24.27635219154393, "NDC": 126.75982143607783,
-                   "NZ50": 158.89362281553187}
+        anchors = {"CP": 29.196055027281563, "NDC": 120.81653043807859,
+                   "NZ50": 159.74031783080102}
         for k, (ay, av, annual) in p.items():
             self.assertEqual(len(annual), 30)
             self.assertAlmostEqual(av[0] / anchors[k], 1.0, delta=REL)
@@ -72,9 +72,9 @@ class PathTests(unittest.TestCase):
 
     def test_gaps(self):
         g = eua_gaps(INPUTS)
-        self.assertAlmostEqual(g["CP"], 73.43 - 24.27635219154393, places=9)
-        self.assertAlmostEqual(g["NDC"], 73.43 - 126.75982143607783, places=9)
-        self.assertAlmostEqual(g["NZ50"], 73.43 - 158.89362281553187,
+        self.assertAlmostEqual(g["CP"], 73.43 - 29.196055027281563, places=9)
+        self.assertAlmostEqual(g["NDC"], 73.43 - 120.81653043807859, places=9)
+        self.assertAlmostEqual(g["NZ50"], 73.43 - 159.74031783080102,
                                places=9)
 
 
