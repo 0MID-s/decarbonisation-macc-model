@@ -1,5 +1,9 @@
 # MACC and dropdown spike: results
 
+Record of the first chart tests in October 2026. The hashes below belong to the
+builds of that time; a later build carries another creation date and so another
+hash. "Phase 3" and plan numbers are the building steps of that time.
+
 ## Purpose
 
 Throwaway workbook that de-risks the Phase 3 marginal abatement cost curve and

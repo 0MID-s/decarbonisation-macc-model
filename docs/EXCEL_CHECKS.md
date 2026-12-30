@@ -445,7 +445,7 @@ not verified.
   docs/CHANGES_1.1.0.md. Excel was not opened for this version.
 - Checked without Excel: every formula cell was evaluated by the separate
   formula evaluator in `qa/` and equals the stored value from the reference
-  model, in all 12 selector states (12,335 formula cells each). Chk_Master is
+  model, in all 12 selector states (12,337 formula cells each). Chk_Master is
   OK in every state. The package scan and the read-back of the finished file
   pass.
 - When the file is opened: the stored values are complete and belong to the

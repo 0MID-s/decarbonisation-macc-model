@@ -89,8 +89,10 @@ class TestBaselineReference(unittest.TestCase):
 
     def test_scope2_separate_bases(self):
         b = _b()
-        self.assertAlmostEqual(b.s2_elec_lb_t, 1850.466, delta=0.01)
-        self.assertAlmostEqual(b.s2_elec_mb_t, 2054.859, delta=0.01)
+        # by hand from the Eurostat values: 12,016.015 MWh x 155 g/kWh (EEA)
+        # and x 131.73 g/kWh (AIB), both of 2024
+        self.assertAlmostEqual(b.s2_elec_lb_t, 1862.482, delta=0.01)
+        self.assertAlmostEqual(b.s2_elec_mb_t, 1582.870, delta=0.01)
         self.assertAlmostEqual(b.s2_heat_t, 349.065, delta=0.01)
         self.assertAlmostEqual(b.s2_lb_t, b.s2_elec_lb_t + b.s2_heat_t)
         self.assertAlmostEqual(b.s2_mb_t, b.s2_elec_mb_t + b.s2_heat_t)

@@ -4,12 +4,14 @@ market-based cut without the other basis and the contract's part."""
 import os
 import unittest
 
+import build
 from checkmodel.exposure_reference import compute_exposure
 from checkmodel.measures_reference import compute_measures, energy_part_case
 from checkmodel.outputs_reference import compute_outputs
 from checkmodel.sensitivity_reference import compute_sensitivity
 from config.build_config import BUILD
 from config.inputs import INPUTS
+from qa.formula_eval import compare_cached
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYS = (("Low", "CP"), ("Central", "NDC"), ("High", "NZ50"))
@@ -131,6 +133,19 @@ class DocsFiguresTests(unittest.TestCase):
         self._has(expo, "{:,.0f}".format(self.sens.npv_incl),
                   "{:,.0f}".format(self.sens.npv_fin),
                   "{:,.0f}".format(self.expo.scen["NDC"].bau_pt[4]))
+
+    def test_formula_count(self):
+        data, _ = build.build_bytes("main", build.load_dataset("config"))
+        bad, n = compare_cached(data)
+        self.assertEqual(bad, [])
+        self._has(self.readme, "all {:,} formulas".format(n))
+        self._has(_read("docs", "EXCEL_CHECKS.md"),
+                  "({:,} formula cells each)".format(n))
+
+    def test_number_of_tests(self):
+        n = unittest.TestLoader().discover(
+            os.path.join(ROOT, "tests"), top_level_dir=ROOT).countTestCases()
+        self._has(self.readme, "**Tests:** %d unit" % n)
 
     def test_no_result_of_an_earlier_version_is_left(self):
         old = ("39.2%", "13,870,507", "13.87", "2,519,250", "72,399",
