@@ -17,15 +17,14 @@ _A = Status.ASSUMPTION
 _S = Status.SOURCED
 
 SOURCES = (
-    Source("Src_CBAM", "European Commission, DG Taxation and Customs Union",
-           "Carbon Border Adjustment Mechanism: Regulation (EU) 2023/956, "
-           "Annex I goods and current scope",
-           "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en",
-           "page as of 2026-10-25 (definitive regime from 2026-01-01; "
-           "Regulation (EU) 2025/2083 simplification)",
-           datetime.date(2026, 10, 25),
-           "Commission website reuse policy (Decision 2011/833/EU); text "
-           "facts only"),
+    Source("Src_CBAM", "European Parliament and Council",
+           "Regulation (EU) 2023/956 establishing a carbon border adjustment "
+           "mechanism, Annex I (list of goods)",
+           "https://data.europa.eu/eli/reg/2023/956/oj",
+           "OJ L 130, 16.5.2023, read with the only later amendment found, "
+           "Regulation (EU) 2025/2083, which does not change the chemicals "
+           "on the list", datetime.date(2026, 12, 30),
+           "EU legal text; reuse with source acknowledged"),
     Source("Src_ETSStateAid", "European Commission (Official Journal)",
            "Communication C/2026/196 amending the Guidelines on certain "
            "State aid measures in the context of the greenhouse gas emission "
@@ -103,9 +102,9 @@ INPUTS = (
     scalar("Carbon_CBAM_InScope", _SEC_EXPO,
            "Maison Veritas products in CBAM Annex I scope (1) or not (0)", 0,
            "flag (1/0)", "Const_None", "flag (1/0)", NA, "Src_CBAM", _S, "",
-           "C20 household and chemical products are not Annex I goods; "
-           "indirect exposure via imported hydrogen/fertiliser inputs only "
-           "(D-15)"),
+           "Household products are not on the list of goods in Annex I. Some "
+           "other products of NACE C20 are (ammonia, nitric acid, nitrogen "
+           "fertilisers, hydrogen)"),
     _a("Expo_LastYear", _SEC_EXPO, "Last year of the exposure tables", 2035,
        "year", "Requirement window for exposure tables (EXPO-01, D-04); NPV "
        "outputs still run to 2055"),

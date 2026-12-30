@@ -64,7 +64,7 @@ INPUTS = (
        "Definitional: 1 MW = 1000 kW"),
     _c("Const_MWh_per_GO", "Megawatt-hours per Guarantee of Origin", 1.0,
        "MWh/GO", "One Guarantee of Origin covers 1 MWh (Directive (EU) "
-       "2018/2001 art. 19(2), flagged as not re-read this phase)"),
+       "2018/2001, Article 19(2), read 2026-12-30)"),
     _c("Const_IRR_Guess", "IRR starting guess", 0.1, "fraction",
        "Starting value for Excel IRR (Excel default 10%); the Measures "
        "sheet flips its sign when the undiscounted sum of flows is "

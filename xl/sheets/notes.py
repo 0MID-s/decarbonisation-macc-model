@@ -3,9 +3,6 @@
 Prose carries no figures that are also input values; it refers to input ids.
 Lists are generated from the dataset (transcribed inputs, ETS2 projection).
 """
-import re
-from typing import Dict, List
-
 from config.build_config import EXCEL_RECORD, VERSION_LOG
 from config.disclosure import CORRECTIONS
 from config.schema import Status
@@ -79,38 +76,26 @@ LIMITATIONS = (
     "input; see docs/DATA_LOG.md); tested as the NGFS currency conversion "
     "route driver of the tornado on the Sensitivity sheet.",
 )
-LEGAL_PREFIXES = ("Carbon_ETS2_", "Carbon_ETS1_")
-LEGAL_EXTRA_IDS = ("Base_NRG_IncludesC21",)
-_TEXT_READ = re.compile(r"^Text read: (.+?)\. Text supplied by the author")
+LEGAL_SOURCES = ("Src_ETSDirective", "Src_Reg2026_667", "Src_Dec2026_2402",
+                 "Src_Reg1099")
 
 
 def legal_status_note(inputs):
     """Notes paragraph on legal parameters, generated from the config
     statuses (IN-05) so it cannot drift from the Inputs Status column."""
-    legal = [r for r in inputs
-             if r.id.startswith(LEGAL_PREFIXES) or r.id in LEGAL_EXTRA_IDS]
+    legal = [r for r in inputs if r.source_id in LEGAL_SOURCES]
     if not legal:
         return "No legal parameters in this dataset."
     sourced = [r for r in legal if r.status is Status.SOURCED]
     assumed = [r for r in legal if r.status is Status.ASSUMPTION]
     parts = []
     if sourced:
-        parts.append("Legal parameters whose text the author supplied from "
-                     "EUR-Lex on 2026-10-20 are Sourced: %s."
+        parts.append("Legal parameters read in the texts in force: %s."
                      % ", ".join(r.id for r in sourced))
-        by_read = {}  # type: Dict[str, List[str]]
-        for r in sourced:
-            m = _TEXT_READ.match(r.rationale)
-            if m:
-                by_read.setdefault(m.group(1), []).append(r.id)
-        for q, ids in by_read.items():
-            parts.append("Text read for %s: %s." % (", ".join(ids), q))
     if assumed:
-        parts.append("Analyst assumptions pending verification, because no "
-                     "legal text was supplied for them: %s."
-                     % ", ".join(r.id for r in assumed))
-    parts.append("The log is in docs/DATA_LOG.md, Legal texts (WR-02 re-read "
-                 "and plan 02-16).")
+        parts.append("Analyst assumptions, because the legal text was not "
+                     "read: %s." % ", ".join(r.id for r in assumed))
+    parts.append("The quotes are in docs/DATA_LOG.md, section Legal texts.")
     return " ".join(parts)
 
 
@@ -204,9 +189,10 @@ EXPOSURE_METHOD = (
     "the firm buys. It affects only the market-based emissions inventory "
     "and the internal carbon price lens.",
     "The direct ETS1 toggle (Sel_DirectETS) moves stationary fuel from "
-    "ETS2 to ETS1; the two are mutually exclusive by construction (both price rows "
-    "come from one On/Off switch) and a bookkeeping check confirms the price "
-    "rows never overlap. Automated tests, not the in-sheet check, exercise "
+    "ETS2 to ETS1. The two exclude each other in law (Annex III of Directive "
+    "2003/87/EC leaves out fuels used in EU ETS activities) and in the model "
+    "(both price rows come from one On/Off switch); a check confirms that "
+    "the price rows never overlap. Automated tests, not the in-sheet check, exercise "
     "the Off and On branches.",
     "The internal carbon price is a non-cash decision lens on Scope 1 + 2 "
     "of the selected basis. It is never added to a cash total.",
@@ -235,14 +221,16 @@ EXPOSURE_LIMITATIONS = (
     "factor includes an average biofuel blend; the effect is under 1%.",
     "The DEA efficiency figures are assumed to be on a lower heating value "
     "(LHV) basis.",
-    "The Annex III exclusivity of ETS1 and ETS2 was read from Commission "
-    "material, not from the primary legal text.",
+    "Carbon costs that a heat supplier passes on are not modelled, which "
+    "understates the exposure slightly.",
     "Central reaches the NGFS price by 2030, a steep 2028-2030 rise above "
     "market forecasts; change the convergence years to test.",
-    "No ETS2 price floor is modelled.",
+    "ETS2 prices are not lowered for the extra allowances that the law "
+    "releases once the price passes the threshold (Carbon_ETS2_StabPrice, "
+    "until 2029). Central passes it in 2029. No price floor is modelled.",
     "Free-allocation benchmarks are not modelled (a share input, default "
     "0).",
-    "The CBAM screen is as of 2026-10-25.",
+    "The CBAM screen is as of 2026-12-30.",
 )
 
 

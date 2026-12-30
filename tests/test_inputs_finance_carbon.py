@@ -85,7 +85,9 @@ class CarbonTests(unittest.TestCase):
         exp = {"Carbon_ETS2_StartYear": 2028,
                "Carbon_ETS2_StartYearEnacted": 2027,
                "Carbon_ETS2_StabPrice": 45, "Carbon_ETS2_StabMonths": 2,
-               "Carbon_ETS2_StabRelease": 20, "Carbon_ETS2_TripleTrigger": 3,
+               "Carbon_ETS2_StabRelease": 20,
+               "Carbon_ETS2_StabReleaseExtra": 20,
+               "Carbon_ETS2_TripleTrigger": 3,
                "Carbon_ETS2_TripleRelease": 150,
                "Carbon_ETS1_ThermalThresholdMW": 20}
         for i, v in exp.items():
@@ -94,6 +96,8 @@ class CarbonTests(unittest.TestCase):
                          "EUR 2020 real")
         self.assertEqual(BY_ID["Carbon_ETS2_StartYear"].source_id,
                          "Src_Reg2026_667")
+        self.assertEqual(BY_ID["Carbon_ETS2_StabReleaseExtra"].source_id,
+                         "Src_Dec2026_2402")
 
     def test_scope_flags(self):
         for k in ("Gas", "LPG", "Naphtha", "OtherFuels", "FleetDiesel"):
@@ -103,11 +107,11 @@ class CarbonTests(unittest.TestCase):
 
     @staticmethod
     def data_log_outcomes():
-        """Outcome per legal id, parsed from the DATA_LOG table "Final
-        outcomes after author paste" (WR-04: no hand-kept copy of the set)."""
+        """Outcome per legal id, parsed from the DATA_LOG table "Legal
+        texts" (WR-04: no hand-kept copy of the set)."""
         with open(os.path.join(ROOT, "docs", "DATA_LOG.md")) as f:
             log = f.read()
-        start = log.index("### Final outcomes after author paste")
+        start = log.index("## Legal texts\n")
         end = log.find("\n## ", start)
         section = log[start:end if end > 0 else len(log)]
         out = {}
@@ -134,24 +138,16 @@ class CarbonTests(unittest.TestCase):
             self.assertIn(i, BY_ID, "DATA_LOG row for unknown id " + i)
         sourced = {i for i in outcomes if BY_ID[i].status is Status.SOURCED}
         self.assertEqual(sourced, verified)
-        self.assertGreaterEqual(len(verified), 1)
+        # since version 1.1.0 every legal value was read in the text in force
+        self.assertEqual(verified, set(outcomes))
         for r in legal:
-            self.assertTrue(r.note.startswith("Transcribed:"), r.id)
+            self.assertEqual(r.status, Status.SOURCED, r.id)
+            self.assertTrue(r.source_id, r.id)
+            self.assertTrue(r.note.startswith("Text read 2026-12-29: "), r.id)
             self.assertIn("docs/DATA_LOG.md", r.note, r.id)
-            if r.id in verified:
-                self.assertEqual(r.status, Status.SOURCED, r.id)
-                self.assertIn("supplied by the author from EUR-Lex on 2026-",
-                              r.note, r.id)
-                self.assertIn("Text supplied by the author", r.rationale, r.id)
-                self.assertTrue(r.rationale.startswith(
-                    ("Text supplied by the author", "Text read: ")), r.id)
-            else:
-                self.assertEqual(r.status, Status.ASSUMPTION, r.id)
-                self.assertTrue(r.rationale.startswith("Unverified transcription:"), r.id)
-                self.assertIn("to be verified against the legal text", r.rationale, r.id)
-                self.assertTrue(r.source_id, r.id)
-            if r.status is Status.SOURCED:
-                self.assertNotIn("Unverified", r.rationale, r.id)
+            for old in ("Unverified", "Transcribed", "as enacted",
+                        "supplied by the author"):
+                self.assertNotIn(old, r.rationale + r.note, r.id)
 
     # DATA_LOG sections that log a source under a heading, not its Src_ id
     LOG_SECTION_ALIASES = {}  # type: dict
@@ -170,31 +166,25 @@ class CarbonTests(unittest.TestCase):
                 missing.append(r.id)
         self.assertEqual(missing, [])
 
-    def test_read_wording_qualifier_visible(self):
-        """WR-03: Sourced legal values read only in enacted or original
-        wording say so first, in config and in DATA_LOG."""
-        from config.inputs_carbon import READ_ANNEX_I_2003, READ_ETS2_ENACTED
+    def test_legal_quotes_hold_the_input_values(self):
+        """Each number is found again in the quote logged for it."""
         with open(os.path.join(ROOT, "docs", "DATA_LOG.md")) as f:
             log = f.read()
-        exp = {"Carbon_ETS2_StabPrice": READ_ETS2_ENACTED,
-               "Carbon_ETS2_StabMonths": READ_ETS2_ENACTED,
-               "Carbon_ETS2_StabRelease": READ_ETS2_ENACTED,
-               "Carbon_ETS2_TripleTrigger": READ_ETS2_ENACTED,
-               "Carbon_ETS2_TripleRelease": READ_ETS2_ENACTED,
-               "Carbon_ETS1_ThermalThresholdMW": READ_ANNEX_I_2003}
-        for i, q in exp.items():
-            r = BY_ID[i]
-            self.assertEqual(r.status, Status.SOURCED, i)
-            self.assertTrue(r.rationale.startswith("Text read: " + q), i)
+        words = {"Carbon_ETS2_StartYear": "postponed until 2028",
+                 "Carbon_ETS2_StartYearEnacted": "From 2027",
+                 "Carbon_ETS2_StabPrice": "exceeds a price of EUR 45",
+                 "Carbon_ETS2_StabMonths": "two consecutive months",
+                 "Carbon_ETS2_StabRelease": "20 million allowances",
+                 "Carbon_ETS2_StabReleaseExtra": "20 million more allowances",
+                 "Carbon_ETS2_TripleTrigger": "more than three times",
+                 "Carbon_ETS2_TripleRelease": "150 million allowances",
+                 "Carbon_ETS1_ThermalThresholdMW": "exceeding 20 MW",
+                 "Base_NRG_IncludesC21": "NACE Divisions 20 and 21"}
+        for i, w in words.items():
             row = [ln for ln in log.splitlines()
                    if ln.startswith("| %s | VERIFIED" % i)]
             self.assertEqual(len(row), 1, i)
-            self.assertIn("Text read: " + q, row[0], i)
-
-    def test_threshold_sourced_from_original_wording(self):
-        r = BY_ID["Carbon_ETS1_ThermalThresholdMW"]
-        self.assertEqual(r.status, Status.SOURCED)
-        self.assertIn("original 2003", r.rationale)
+            self.assertIn(w, row[0], i)
 
     def test_count(self):
         self.assertGreaterEqual(len(CAR), 16)

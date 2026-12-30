@@ -199,7 +199,8 @@ class ExposureSheet(unittest.TestCase):
                        and not c.value.startswith("="))
         self.assertIn("Management lens: not a cash cost", txt)
         self.assertIn("20 MW rated thermal input", txt)
-        self.assertIn("as of 2026-10-25", txt)
+        self.assertIn("ammonia or nitric acid only (Annex I read 2026-12-30)",
+                      txt)
 
     def test_notes_present(self):
         txt = " ".join(c.value for row in self.wb["Exposure"].iter_rows()

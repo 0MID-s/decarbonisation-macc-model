@@ -341,7 +341,7 @@ def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
     nxt()
 
     # ---- (B) direct ETS1 toggle ---------------------------------------
-    w.band(nxt(), "Direct EU ETS1 toggle (D-14)")
+    w.band(nxt(), "Direct EU ETS1 toggle")
     r = nxt()
     w.line(r, "Sel_DirectETS (selector on Inputs)", "On/Off")
     cells.formula(ws, r, 3, "=Sel_DirectETS", styles.get("link", "general"),
@@ -361,7 +361,7 @@ def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
            "20 MW rated thermal input threshold (Directive 2003/87/EC Annex "
            "I). On: stationary fuels pay the ETS1 path x (1 - free "
            "allocation) and ETS2 on them switches off (Annex III excludes "
-           "fuels used in ETS1 activities; read from Commission material). "
+           "fuels used in ETS1 activities). "
            "Fleet diesel stays in ETS2.", LABEL_COL)
     r = nxt()
     w.line(r, "Toggle effect: selected-scenario discounted BAU direct ETS1 "
@@ -374,15 +374,16 @@ def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
     nxt()
 
     # ---- (C) CBAM screen ----------------------------------------------
-    w.band(nxt(), "CBAM relevance screen (D-15)")
+    w.band(nxt(), "CBAM relevance screen")
     for lab, txt in (
             ("Covered goods", "Annex I of Regulation (EU) 2023/956: cement, "
-             "iron and steel, aluminium, fertilisers, hydrogen, electricity"),
-            ("Relevance", "Belgian NACE C20 household and chemical products "
-             "maker: products are not Annex I goods"),
-            ("Verdict", "Not directly in scope; indirect exposure via "
-             "imported hydrogen/fertiliser inputs only; monitor scope review "
-             "(as of 2026-10-25)")):
+             "iron and steel, aluminium, fertilisers (with ammonia and "
+             "nitric acid), hydrogen, electricity"),
+            ("Relevance", "Household products are not on the list. A few "
+             "other products of NACE C20 are"),
+            ("Verdict", "Not directly in scope; indirect exposure through "
+             "imported hydrogen, ammonia or nitric acid only (Annex I read "
+             "2026-12-30)")):
         r = nxt()
         w.line(r, lab)
         cells.text(ws, r, 3, txt, styles.get("note"))

@@ -330,7 +330,7 @@ Cross-check observations (D-31, informational; the live DEA values remain the co
 ## Not fetched here (by design)
 
 - NGFS Phase V carbon prices: author-supplied (`data_raw/Src_NGFSPhaseV/`, D-43), handled in plan 02-11 and the NGFS parser.
-- Damodaran waccEurope: author-supplied (D-42); EUR-Lex legal texts: see the section "Legal texts (WR-02 re-read, plan 02-15)" below (7 VERIFIED by author paste (plan 02-16), 9 NOT READ); EEX auction data: hand entry (D-14 route 3), plan 02-07.
+- Damodaran waccEurope: author-supplied (D-42); legal texts: see the section "Legal texts" below; EEX auction data: see Src_EEXAuctions.
 
 ## User-supplied data (filled in plan 02-11)
 
@@ -398,53 +398,36 @@ The rate is an after-tax cost of capital ("After-tax Cost of Debt" enters it), w
 - Later data, not used: the 2026 file (214 successful auctions to 14 December 2026) gives 79.56 EUR/t. The model's price base is 2025, so the 2025 average stays.
 - Correction in version 1.1.0: the value is the same as before, but it was marked as an assumption because the file behind it had not been kept.
 
-## Legal texts (WR-02 re-read, plan 02-15)
+## Legal texts
 
-Read date: 2026-10-20. Method: HTTP GET of the HTML page only, nothing saved to disk. The WebFetch tool was not available in the executor session, so a plain GET was used. Outcome words: VERIFIED (sentence read and equal to config), NOT READ (page empty, blocked or without the sentence), MISMATCH (sentence read and different).
+Read 2026-12-29 and 2026-12-30 in the texts of the Publications Office of the European Union (`https://publications.europa.eu/resource/celex/<CELEX number>`, English version). EUR-Lex itself answers scripts with an empty page. Versions up to 1.0.1 used the text of 2023 as first adopted, partly copied by hand, and marked nine values as unread; no value has changed.
 
-EUR-Lex answered every request with HTTP 202 and an empty body (AWS WAF challenge page), as 02-RESEARCH 3.11 predicted. The Eurostat nrg_bal metadata page was read (HTTP 200) but only says that classification follows NACE Rev. 2; it does not state that the chemical and petrochemical sector covers Divisions 20 and 21, so it does not corroborate the flag.
-
-| Parameter id | URL tried | Article | Outcome | Quote or failure |
-|---|---|---|---|---|
-| Carbon_ETS2_StartYear | https://eur-lex.europa.eu/eli/reg/2026/667/oj/eng | Art. 2 | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_StartYearEnacted | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Art. 30d(1) | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_StabPrice | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Art. 30h(2) | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_StabMonths | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Art. 30h(2) | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_StabRelease | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Art. 30h(2) | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_TripleTrigger | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Art. 30h(3) | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_TripleRelease | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Art. 30h(3) | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_Gas | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_LPG | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_Naphtha | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_OtherFuels | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_FleetDiesel | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_Elec | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS2_Scope_Heat | https://eur-lex.europa.eu/eli/dir/2023/959/oj/eng | Annex III and Art. 30a | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Carbon_ETS1_ThermalThresholdMW | https://eur-lex.europa.eu/eli/dir/2003/87/oj/eng | Annex I, combustion of fuels, 20 MW | NOT READ | EUR-Lex returned HTTP 202 with an empty body (WAF challenge) |
-| Base_NRG_IncludesC21 | https://eur-lex.europa.eu/eli/reg/2008/1099/oj/eng (Annex A item 2.6.1.6); also https://ec.europa.eu/eurostat/cache/metadata/en/nrg_bal_esms.htm | Annex A 2.6.1.6, NACE 20 and 21 | NOT READ | EUR-Lex: HTTP 202, empty body (WAF challenge). Eurostat metadata: page read, no statement on NACE 20 and 21 |
-
-VERIFIED rows: 0. NOT READ rows: 16. MISMATCH rows: 0. Plan 02-16 asks the author to paste the article text for each NOT READ row.
-
-### Final outcomes after author paste (plan 02-16, Part B1, partial)
-
-Read date: 2026-10-20. File: data_raw/Src_ETSDirective/legal_text_user_paste.txt (plain text, author paste from EUR-Lex in a browser, read as untrusted data only), 4134 bytes, sha256 6530b21dadb8d601890c6299be6cc546cca4ea7ff860bee96d6a5f748dd531b8 (updated after the author pasted the full Article 30h on 2026-10-20; earlier version was 3134 bytes, sha256 180236187b0b2475791ebb4b8731e39653458ff7d34f911c04c48361b1a53fb0). The file is kept in data_raw (untracked).
-
-| Parameter id | Outcome | Quote from the paste |
+| Text | CELEX | sha256 of the file read |
 |---|---|---|
-| Carbon_ETS2_StartYear | VERIFIED (author paste) | Reg. (EU) 2026/667, postponement provision (article number not shown in the paste; copied by the author from https://eur-lex.europa.eu/eli/reg/2026/667/oj/eng): "The operation of emissions trading for buildings, road transport and additional sectors set out in Chapter IVa of Directive 2003/87/EC shall be postponed until 2028." |
-| Carbon_ETS2_StabPrice | VERIFIED (author paste) | Text read: Dir. (EU) 2023/959 as enacted; later amendments (2026) not checked. Dir. 2003/87/EC Art. 30h(2) as inserted by Dir. (EU) 2023/959: "Where the average price of allowances referred to in paragraph 1 of this Article exceeds a price of EUR 45 for a period of two consecutive months, 20 million allowances ... Indexation based on the European index of consumer prices for 2020 shall apply. ... up to 31 December 2029." (EUR 45 in 2020 prices) |
-| Carbon_ETS2_StabMonths | VERIFIED (author paste) | Text read: Dir. (EU) 2023/959 as enacted; later amendments (2026) not checked. Same Art. 30h(2) sentence: "for a period of two consecutive months" |
-| Carbon_ETS2_StabRelease | VERIFIED (author paste) | Text read: Dir. (EU) 2023/959 as enacted; later amendments (2026) not checked. Same Art. 30h(2) sentence: "20 million allowances covered by this Chapter shall be released". Release possible up to 31 Dec 2029. The consolidated text after the 2026 amendments was not read. |
-| Carbon_ETS1_ThermalThresholdMW | VERIFIED (author paste, original 2003 wording only) | Text read: original 2003 Annex I wording; consolidated text not read. Dir. 2003/87/EC Annex I: "Combustion installations with a rated thermal input exceeding 20 MW (except hazardous or municipal waste installations)", gas column "Carbon dioxide". This is the original 2003 wording; the consolidated text was not read (an analyst note in the paste says the threshold is unchanged, which is not itself verified). |
-| Carbon_ETS2_StartYearEnacted | NOT READ (stays Analyst assumption) | Art. 30d(1) not supplied |
-| Carbon_ETS2_TripleTrigger | VERIFIED (author paste) | Text read: Dir. (EU) 2023/959 as enacted; later amendments (2026) not checked. Art. 30h(3) as inserted by Dir. (EU) 2023/959: "3. Where the average price of allowances referred to in paragraph 1 of this Article is more than three times the average price of allowances during the six preceding consecutive months, 150 million allowances covered by this Chapter shall be released from the market stability reserve in accordance with Article 1a(7) of Decision (EU) 2015/1814." Multiple = 3. |
-| Carbon_ETS2_TripleRelease | VERIFIED (author paste) | Text read: Dir. (EU) 2023/959 as enacted; later amendments (2026) not checked. Same Art. 30h(3) sentence: "150 million allowances covered by this Chapter shall be released". |
-| Carbon_ETS2_Scope_Gas, _LPG, _Naphtha, _OtherFuels, _FleetDiesel, _Elec, _Heat | NOT READ (stay Analyst assumption) | Annex III and Art. 30a not supplied |
-| Base_NRG_IncludesC21 | NOT READ (stays Analyst assumption) | Reg. 1099/2008 Annex A not supplied |
+| Directive 2003/87/EC, consolidated text of 1 March 2024 | 02003L0087-20240301 | `f7817f8cb7e6d402f989e00b506271777b87df4f1caffcda46b54b5c9c11b15b` |
+| Regulation (EU) 2026/667 of 11 March 2026 | 32026R0667 | `a4182ea8dd81cc65e54a594121a5eb515e8a55a0365eb636a6d3dd6a1a2525cd` |
+| Decision (EU) 2026/2402 of 21 October 2026 | 32026D2402 | `4acac9b7d899edb3107588b1c953a6690464e977b9a94ab684cc2ef323c1e4a0` |
+| Regulation (EC) No 1099/2008, consolidated text of 7 February 2024 | 02008R1099-20240207 | `da0b3148d7b27a295b9e851bac1d1ca0dd727eb091885420f3bdfe21f5435937` |
 
-Art. 30h(1) review note resolved: Art. 30h(1) (price more than twice, or 1.5 times for 2027 and 2028, the six-month average for more than three consecutive months; 50 million allowances) and Art. 30h(3) (more than three times; 150 million allowances) are separate mechanisms. The model uses 30h(2) and 30h(3); 30h(1) is context only and no model id refers to it. Paragraph 4 (when the 30h(2) condition is met on the same day as the 30h(1) or (3) condition, additional allowances are released only under paragraph 1 or 3) and paragraph 6 (no further release under this Article earlier than 12 months after a release) were read and are context only.
+The Publications Office lists no act that amends Directive 2003/87/EC after Regulation (EU) 2024/795 of 29 February 2024, which the consolidated text includes. Regulation (EU) 2026/667 postpones ETS2 without changing the wording of the Directive.
 
-Counts after this plan (updated for Art. 30h(3)): VERIFIED 7 (author paste), NOT READ 9 ids (StartYearEnacted, 7 scope flags, Base_NRG_IncludesC21), MISMATCH 0 (no value was contradicted by a supplied text).
+| Parameter id | Outcome | Place and quote |
+|---|---|---|
+| Carbon_ETS2_StartYear | VERIFIED | Regulation (EU) 2026/667, Article 2: "The operation of emissions trading for buildings, road transport and additional sectors set out in Chapter IVa of Directive 2003/87/EC shall be postponed until 2028." |
+| Carbon_ETS2_StartYearEnacted | VERIFIED | Directive 2003/87/EC, Article 30d(1): "From 2027, allowances covered by this Chapter shall be auctioned" |
+| Carbon_ETS2_StabPrice | VERIFIED | Article 30h(2): "Where the average price of allowances referred to in paragraph 1 of this Article exceeds a price of EUR 45 for a period of two consecutive months, 20 million allowances covered by this Chapter shall be released from the market stability reserve [...] Indexation based on the European index of consumer prices for 2020 shall apply. Allowances shall be released through the mechanism provided for in this paragraph up to 31 December 2029." |
+| Carbon_ETS2_StabMonths | VERIFIED | Same sentence: "for a period of two consecutive months" |
+| Carbon_ETS2_StabRelease | VERIFIED | Same sentence: "20 million allowances covered by this Chapter shall be released" |
+| Carbon_ETS2_StabReleaseExtra | VERIFIED | Decision (EU) 2015/1814, Article 1a(7), as replaced by Decision (EU) 2026/2402: "In the event that allowances are released from the reserve in accordance with Article 30h(2) of Directive 2003/87/EC, 20 million more allowances shall be added to the amount to be released from the reserve." |
+| Carbon_ETS2_TripleTrigger | VERIFIED | Article 30h(3): "Where the average price of allowances referred to in paragraph 1 of this Article is more than three times the average price of allowances during the six preceding consecutive months, 150 million allowances covered by this Chapter shall be released" |
+| Carbon_ETS2_TripleRelease | VERIFIED | Same sentence: "150 million allowances covered by this Chapter shall be released" |
+| Carbon_ETS2_Scope_Gas, Carbon_ETS2_Scope_LPG, Carbon_ETS2_Scope_Naphtha, Carbon_ETS2_Scope_OtherFuels, Carbon_ETS2_Scope_FleetDiesel, Carbon_ETS2_Scope_Elec, Carbon_ETS2_Scope_Heat | VERIFIED | Annex III: "Release for consumption of fuels which are used for combustion in the buildings, road transport and additional sectors. This activity shall not include: (a) the release for consumption of fuels used in the activities listed in Annex I [...]". Sectors named: "Road Transportation (source category code 1A3b)" and "Manufacturing Industries and Construction (source category code 1A2)". Electricity and heat are not fuels, so their flags are 0 |
+| Carbon_ETS1_ThermalThresholdMW | VERIFIED | Annex I: "Combustion of fuels in installations with a total rated thermal input exceeding 20 MW (except in installations for the incineration of hazardous or municipal waste)" |
+| Base_NRG_IncludesC21 | VERIFIED | Regulation (EC) No 1099/2008, Annex A, point 2.6.1.6: "Chemical and petrochemical: NACE Divisions 20 and 21." |
+
+- Article 30h(1) is a separate mechanism (price more than twice the average of the six months before; 1.5 times in 2027 and 2028; 50 million allowances). The model has no input for it.
+- Annex I also lists chemical activities of their own, whatever the size of the burners: for example ammonia, nitric acid, soda ash, bulk organic chemicals above 100 tonnes per day and hydrogen above 5 tonnes per day. A maker of household products does none of these.
+- Guarantees of origin: Directive (EU) 2018/2001, Article 19(2): "A guarantee of origin shall be of the standard size of 1 MWh." (CELEX 32018L2001, read 2026-12-30).
 
 ## Context figures and dates (WR-01, plan 02-18)
 
@@ -491,7 +474,7 @@ Executor session 2026-10-21. New raw files were fetched only through `tools/fetc
 
 - File: `valeurs-de-marche-2026.pdf`, 303,540 bytes, sha256 `32a7acd8b6f43331a2c0dd4a988507958835dd40d3f5c4e9bc6aff3ee44fd25e` (equals the researcher's), retrieved_utc 2026-10-21T09:37:20Z. URL https://energie.wallonie.be/files/Soutiens%20financiers/%c3%a9lectricit%c3%a9%20verte/M%c3%a9canismes%20de%20soutiens/R%c3%a9gime%20CPMA/valeurs-de-marche-2026.pdf.
 - Page 1, quoted line: "Valeur d'une GO [EUR/GO] 2,05 EUR"; comment: "Prix moyen d'achat des GO aux producteurs sur la periode du 1er janvier 2025 au 31 decembre 2025" (average purchase price of GOs from producers, calendar 2025). Value **2.05 EUR per GO** (research: previous year 1.99).
-- Caveat: a producer-side regulatory value, probably below a retail green premium. 1 GO = 1 MWh per Directive (EU) 2018/2001 art. 19: from memory, NOT re-read in this session.
+- Caveat: a producer-side regulatory value, probably below a retail green premium. One guarantee covers 1 MWh (see Legal texts).
 
 ### Local files re-read (plan 03-01)
 
@@ -564,14 +547,11 @@ Evidence for the Phase 4 inputs in `config/inputs_exposure.py`. Retrieved or che
 - Abatement cost curves: Kesicki and Ekins (2012), "Marginal abatement cost curves: a call for caution", Climate Policy 12(2), 219-236, doi:10.1080/14693062.2011.582347. Abstract read on 2026-12-30 (https://ideas.repec.org/a/taf/tcpoxx/v12y2012i2p219-236.html).
 - The internal carbon price (`Carbon_ICP_Level`) is the author's round figure. Two benchmarks quoted in earlier versions had been read only in search summaries and were removed.
 
-### Src_CBAM (European Commission, DG Taxation and Customs Union), Carbon_CBAM_InScope
+### Src_CBAM (Regulation (EU) 2023/956), Carbon_CBAM_InScope
 
-- CBAM as of 2026-10-25: Annex I goods of Regulation (EU) 2023/956 are cement, iron and steel, aluminium, fertilisers, hydrogen and electricity; the definitive regime applies from 1 January 2026; Regulation (EU) 2025/2083 introduces a 50 t threshold; proposal COM(2025) 989 would extend scope to downstream steel and aluminium products; no chemicals or polymers proposal found. The Annex I list was read from taxation-customs.ec.europa.eu, not from EUR-Lex (D-15).
-- Consequence: C20 household and chemical products are not Annex I goods, so Carbon_CBAM_InScope = 0; indirect exposure is only via imported hydrogen or fertiliser inputs.
-
-### ETS1/ETS2 exclusivity (D-14)
-
-- Annex III / Art. 30a exclusivity between ETS1 and ETS2 was read only from Commission slides; its status in the primary legal text was not read (research A4).
+- Read 2026-12-30 (CELEX 32023R0956). Annex I lists goods under the headings cement, electricity, fertilisers, iron and steel, aluminium and chemicals. "Fertilisers" includes nitric acid (2808 00 00) and ammonia (2814); "Chemicals" is hydrogen only (2804 10 00).
+- The only later amendment that the Publications Office lists is Regulation (EU) 2025/2083 of 8 October 2025. In Annex I it changes only one entry (it leaves out non-calcined clays). It also sets a threshold of 50 tonnes a year per importer.
+- Household products are not on the list, so Carbon_CBAM_InScope = 0. Indirect exposure is possible through imported hydrogen, ammonia or nitric acid.
 
 ### Allowlist
 

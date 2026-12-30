@@ -61,8 +61,10 @@ class CarbonSheet(unittest.TestCase):
     def test_spot_values(self):
         ndc = self._path(self.wbv, "NDC")
         nz = self._path(self.wbv, "NZ50")
-        self.assertAlmostEqual(ndc[4].value, 226.17682744007072, delta=1e-9)
-        self.assertAlmostEqual(nz[-1].value, 936.6116566345693, delta=1e-9)
+        # published points of the EU 28 region x HICP 2025/2010 / USD per EUR
+        f = 128.75 / 93.14 / 1.3257
+        self.assertAlmostEqual(ndc[4].value, 203.734427904 * f, delta=1e-9)
+        self.assertAlmostEqual(nz[-1].value, 1064.558803616 * f, delta=1e-9)
 
     def test_interpolation_formula_text(self):
         c = self._path(self.wb, "NDC")[4]
@@ -146,7 +148,8 @@ class CarbonSheet(unittest.TestCase):
         forms = [c.value for row in ws.iter_rows() for c in row
                  if isinstance(c.value, str)]
         for want in ("=Carbon_ETS2_StartYear", "=Carbon_ETS2_StabPrice_EUR2025",
-                     "=Carbon_ETS2_Scope_Heat", "=Carbon_ETS2_StabRelease"):
+                     "=Carbon_ETS2_Scope_Heat", "=Carbon_ETS2_StabRelease",
+                     "=Carbon_ETS2_StabReleaseExtra"):
             self.assertIn(want, forms)
         wsv = self.wbv["Carbon"]
         vals = [c.value for row in wsv.iter_rows() for c in row]

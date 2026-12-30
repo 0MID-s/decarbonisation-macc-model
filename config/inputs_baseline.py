@@ -32,13 +32,13 @@ SOURCES = (
            "https://ec.europa.eu/eurostat/databrowser/view/env_ac_ainah_r2/default/table",
            "reference year 2024; fetched 2026-10-19 (see DATA_LOG)",
            _D, _LIC),
-    Source("Src_Reg1099", "European Parliament and Council (EUR-Lex)",
-           "Regulation (EC) No 1099/2008 on energy statistics, Annex A item "
-           "2.6.1.6 (chemical and petrochemical = NACE Rev. 2 Divisions 20 "
-           "and 21)",
-           "https://eur-lex.europa.eu/eli/reg/2008/1099/oj/eng",
-           "as amended (incl. Regulation (EU) 2019/2146)",
-           _D, "EU legal text; reuse permitted with source acknowledged"),
+    Source("Src_Reg1099", "European Parliament and Council",
+           "Regulation (EC) No 1099/2008 on energy statistics, Annex A, "
+           "point 2.6.1.6 (chemical and petrochemical industry)",
+           "https://data.europa.eu/eli/reg/2008/1099/2024-02-07",
+           "consolidated text of 7 February 2024",
+           datetime.date(2026, 12, 29),
+           "EU legal text; reuse with source acknowledged"),
     Source("Src_EEAVans", "European Environment Agency",
            "News: average CO2 emissions from new cars and vans significantly "
            "decreased in 2025 (provisional data)",
@@ -105,19 +105,13 @@ INPUTS = (
     scalar("Base_NRG_IncludesC21", _SEC,
            "Energy balance sector includes NACE C21 (1 = yes)",
            1, "flag (1/0)", "Const_None", "flag (1/0)", NA, "Src_Reg1099",
-           Status.ASSUMPTION,
-           "Unverified transcription: transcribed from 02-RESEARCH (read via "
-           "legislation.gov.uk); to be verified against the legal text. "
-           "The energy balance sector chemical and petrochemical covers NACE "
-           "20 and 21, so value added and air emissions for the scaling "
-           "denominator must include C21 (D-05, D-39). Set to 0 only to see "
-           "the C20-only memo; that overstates firm energy about 2.9 times.",
-           "Regulation (EC) 1099/2008 Annex A item 2.6.1.6: chemical and "
-           "petrochemical = NACE Rev. 2 Divisions 20 and 21. Transcribed "
-           "from the 02-RESEARCH record (read there via legislation.gov.uk); "
-           "EUR-Lex re-read 2026-10-20 returned no text (NOT READ) and the "
-           "Eurostat nrg_bal metadata does not state the NACE coverage; see "
-           "docs/DATA_LOG.md, Legal texts (WR-02 re-read)"),
+           _S,
+           "The energy balance sector covers NACE divisions 20 and 21, so "
+           "value added and air emissions in the scaling denominator must "
+           "include C21 as well. Set to 0 only to see the C20-only memo, "
+           "which overstates the firm's energy about 2.9 times",
+           "Annex A, point 2.6.1.6: \"Chemical and petrochemical: NACE "
+           "Divisions 20 and 21\"; quote in docs/DATA_LOG.md, Legal texts"),
     _nrg("Base_NRG_Total", "BE chemical and petrochemical final energy use, total",
          162119.849, "TOTAL",
          "Final energy consumption, energy use only (FC_IND_CPC_E); "

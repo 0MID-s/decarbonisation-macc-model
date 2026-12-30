@@ -136,15 +136,16 @@ class Notes(unittest.TestCase):
         text = nt.legal_status_note(self.ds.inputs)
         self.assertIn(" ".join(text.split()), " ".join(self._text().split()))
         legal = [r for r in self.ds.inputs
-                 if r.id.startswith(nt.LEGAL_PREFIXES)
-                 or r.id in nt.LEGAL_EXTRA_IDS]
+                 if r.source_id in nt.LEGAL_SOURCES]
         self.assertGreaterEqual(len(legal), 16)
         head, _, tail = text.partition("Analyst assumptions")
         for r in legal:
             self.assertIn(r.id, head if r.status is Status.SOURCED else tail,
                           r.id)
-        self.assertIn("Dir. (EU) 2023/959 as enacted", text)
-        self.assertIn("original 2003 Annex I wording", text)
+        # all of them were read in the texts in force
+        self.assertEqual(tail, "")
+        for old in ("as enacted", "original 2003", "supplied by the author"):
+            self.assertNotIn(old, text)
 
     def test_phase5_sections(self):
         vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]

@@ -298,13 +298,14 @@ def build_carbon(wb, styles, cells, dataset, cfg, inputs_layout):
     r += 2
 
     # --- ETS2 block (D-30)
-    band(r, "ETS2 parameters (D-30)")
+    band(r, "ETS2 parameters")
     r += 1
     items = [("Carbon_ETS2_StartYear", None),
              ("Carbon_ETS2_StabPrice", None),
              ("Carbon_ETS2_StabPrice_EUR2025", 2020),
              ("Carbon_ETS2_StabMonths", None),
-             ("Carbon_ETS2_StabRelease", None)]
+             ("Carbon_ETS2_StabRelease", None),
+             ("Carbon_ETS2_StabReleaseExtra", None)]
     items += [(i, None) for i in SCOPE_IDS]
     for iid, yr_ in items:
         base = iid.replace("_EUR2025", "")
