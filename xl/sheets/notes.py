@@ -369,7 +369,34 @@ def price_cross_check_paras(inputs):
         "and 2035 (SWD(2026) 616). For ETS2 the ECB staff values for 2028 "
         "and 2029, then the same level, because no official value for later "
         "years was found. The inputs are the Cross_ rows on Inputs.",
+        energy_part_para(inputs),
     )
+
+
+def energy_part_para(inputs):
+    """What the electricity savings are worth without network charges and
+    levies, computed in Python at build time (text, not formulas)."""
+    from checkmodel.measures_reference import compute_measures, energy_part_case
+    case, npv, order = energy_part_case(inputs)
+    full = compute_measures(inputs, "Market-based", "Central")
+    names = {"PV": "rooftop solar", "VSD": "variable-speed drives",
+             "LED": "LED lighting"}
+    parts = ["%s EUR %s (%s EUR/tCO2e)" % (
+        names[k], format(round(case[k][0]), ","), format(round(case[k][1]), ","))
+        for k in ("PV", "VSD", "LED")]
+    rank = {k: i for i, k in enumerate(order, 1)}
+    return (
+        "Value of saved electricity: the model uses the full average tariff "
+        "with network charges and levies. If only the energy and supply part "
+        "could be saved (Cross_PE_EnergyPart), the net present values would "
+        "be %s, %s and %s. LED lighting would move from rank %d to rank %d, "
+        "and the portfolio would be worth EUR %s before carbon instead of "
+        "EUR %s. The true value lies between the two cases. Market-based, "
+        "computed at build for the default inputs, not a live cell." % (
+            parts[0], parts[1], parts[2],
+            full.ranks[[m.key for m in full.measures].index("LED")],
+            rank["LED"], format(round(npv), ","),
+            format(round(sum(m.npv for m in full.measures)), ",")))
 
 
 EXCLUSIONS = (

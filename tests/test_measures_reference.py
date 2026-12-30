@@ -250,5 +250,31 @@ class Invariants(unittest.TestCase):
             self.assertFalse(r.by_key("HP" if x == 0.08 else "Fleet").eligible)
 
 
+class EnergyPartCaseTests(unittest.TestCase):
+    """Saved electricity valued without network charges and levies."""
+
+    def test_components_add_up_to_the_price_used(self):
+        # Eurostat nrg_pc_205_c, BE 2025: energy and supply, network, taxes,
+        # VAT; the model price excludes VAT
+        self.assertAlmostEqual(0.1025 + 0.0319 + 0.0610 - 0.0339, 0.1615, 9)
+        v = model_values(INPUTS)
+        self.assertAlmostEqual(compute_baseline(v).elec_price, 161.5, 6)
+        self.assertAlmostEqual(v["Cross_PE_EnergyPart"], 102.5, 6)
+
+    def test_case(self):
+        res = mr.compute_measures(INPUTS, "Market-based", "Central")
+        case, npv, order = mr.energy_part_case(INPUTS)
+        led = res.by_key("LED")
+        # by hand: 29 equal yearly savings, each 59 EUR/MWh lower
+        lost = -led.d_elec[1] * (161.5 - 102.5) * sum(res.df[1:])
+        self.assertAlmostEqual(case["LED"][0], led.npv - lost, 4)
+        self.assertLess(case["LED"][0], 0)
+        self.assertEqual(order[-1], "LED")
+        self.assertEqual(order[:2], ("VSD", "PV"))
+        full = sum(m.npv for m in res.measures)
+        self.assertAlmostEqual(
+            npv - full, sum(case[k][0] - res.by_key(k).npv for k in case), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

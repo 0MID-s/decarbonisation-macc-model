@@ -96,6 +96,9 @@ class Notes(unittest.TestCase):
                   "EUR 1,771,800 in MESSAGEix-GLOBIOM",
                   "Official EU price assumptions give EUR 4,229,576"):
             self.assertIn(w, t)
+        for w in ("rooftop solar EUR 467,015", "LED lighting EUR -37,872",
+                  "from rank 3 to rank 6"):
+            self.assertIn(w, t)
         self.assertNotIn("no official projection", t)
         self.assertIn("far above official EU price assumptions", t)
 

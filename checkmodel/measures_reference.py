@@ -433,6 +433,27 @@ def macc_table(res):
     return out
 
 
+def energy_part_case(inputs, basis="Market-based", scenario="Central"):
+    # type: (Sequence, str, str) -> Tuple[Dict[str, Tuple[float, Cost]], float, Tuple[str, ...]]
+    """The three measures that only save electricity, if a saved MWh is worth
+    the energy and supply part of the tariff alone: {key: (NPV, cost per
+    tonne)}, the portfolio NPV and the measures in the new rank order."""
+    res = compute_measures(inputs, basis, scenario)
+    v = model_values(inputs)
+    keep = v["Cross_PE_EnergyPart"] / compute_baseline(v).elec_price
+    case, npv, lev = {}, 0.0, {}
+    for m in res.measures:
+        x, c = m.npv, m.lev
+        if m.key in ("LED", "VSD", "PV"):
+            x += sum((keep - 1.0) * e * d for e, d in zip(m.e_elec, res.df))
+            c = -x / m.pv_t_sel
+            case[m.key] = (x, c)
+        npv += x
+        if not isinstance(c, str):
+            lev[m.key] = c
+    return case, npv, tuple(sorted(lev, key=lev.get))
+
+
 def all_states(inputs=INPUTS):
     # type: (Sequence) -> Dict[Tuple[str, str], MeasuresResult]
     return {(b, s): compute_measures(inputs, b, s)

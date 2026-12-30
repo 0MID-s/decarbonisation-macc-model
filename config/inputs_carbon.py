@@ -300,4 +300,15 @@ INPUTS = INPUTS + (
            "Part 4, PDF page 82: \"assuming a carbon price of EUR 110 per "
            "tonne CO2e in 2030\"; Part 3, PDF page 247: \"increasing up to "
            "EUR 140 by 2035\""),
+    scalar("Cross_PE_EnergyPart", _SEC,
+           "Cross-check: energy and supply part of the Belgian electricity "
+           "price, 2025, band 2 000 to < 20 000 MWh", 0.1025, "EUR/kWh",
+           "Const_kWh_per_MWh", "EUR/MWh", PriceBasis("EUR", 2025, "nominal"),
+           "Src_EurostatElecParts", _S,
+           "Used only for the price cross-check on Notes (computed at "
+           "build): what the saved electricity is worth if network charges "
+           "and levies do not fall",
+           "A|NRG_SUP|MWH2000-19999|EUR|BE|2025. With network costs and "
+           "taxes without VAT the components add up to the price on "
+           "Baseline"),
 )

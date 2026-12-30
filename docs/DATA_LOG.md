@@ -547,7 +547,7 @@ Evidence for the inputs in `config/inputs_exposure.py`.
 
 ### Price cross-check (Cross_* inputs, added in version 1.1.0)
 
-The Central scenario rests on one model. These published prices show how much the cost of not acting depends on that choice. They feed the section "Price cross-check" on Notes, not a scenario.
+The Central scenario rests on one model. These published prices show how much the cost of not acting depends on that choice. They feed the section "Price cross-check" on Notes, not a scenario. The last row tests the value of saved electricity instead.
 
 | Input | Values | Source and place |
 |---|---|---|
@@ -557,7 +557,9 @@ The Central scenario rests on one model. These published prices show how much th
 | Cross_ECB_ETS2 | 55.1; 62.0 EUR/t for 2028 and 2029 | Same table. A note says that the 2028 value is the Commission's assumption in its autumn forecast of 2026 and that the 2029 value is the price "that would trigger the release of additional allowances" |
 | Cross_ECB_HICP | 3.1; 3.1; 2.3; 2.0% for 2026 to 2029 | Same publication, inflation table |
 | Cross_EC_ETS1 | 110 EUR/t (2030); 140 EUR/t (2035) | SWD(2026) 616 final. Part 4, PDF page 82: "assuming a carbon price of EUR 110 per tonne CO2e in 2030". Part 3, PDF page 247: "This price is assumed to be increasing up to EUR 140 by 2035" |
+| Cross_PE_EnergyPart | 0.1025 EUR/kWh, 2025 | Eurostat nrg_pc_205_c, Belgium, band 2 000 to 19 999 MWh, component NRG_SUP (energy and supply) |
 
+- Electricity price components (`Src_EurostatElecParts`): `https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205_c?geo=BE&currency=EUR&format=JSON&lang=EN`, `updated` = 2026-10-16T11:00:00+0200, read 2026-12-30, sha256 `52c2d4950261817e60f628134e0640972c0a0c3b21f6a4c9d63d2f45a921f017`. Energy and supply 0.1025, network 0.0319, taxes, fees, levies and charges 0.0610 of which VAT 0.0339. Without VAT the sum is 0.1615, the price used in the model.
 - ECB page: https://www.ecb.europa.eu/press/projections/html/ecb.projections202612_eurosystemstaff~871a29237f.en.html, read 2026-12-29, sha256 `53a6f7785bdb9667bb3f5b54ad33c842d78b07ffa1b210d98e0a4d359137e478`.
 - SWD(2026) 616 final of 17 July 2026, impact assessment for the revision of the EU ETS (a proposal, not law), read 2026-12-29: [Part 3](https://climate.ec.europa.eu/document/download/63c0103a-6b5f-4151-b117-b3c4b35b5d0e_en?filename=swd_2026_616_part_3_en.pdf), sha256 `aeee7ba34c95215a4bc8732e25c6dc633f2267e30b5613b8c06a1f71566ffe6a`; [Part 4](https://climate.ec.europa.eu/document/download/42652813-1d08-4a09-8194-80a35592e816_en?filename=swd_2026_616_part_4_en.pdf), sha256 `6a88d76461a00a82173950b533eb38185740a9a374b1d81b767eb5dd80a79ea9`.
 - Price year of the 110 and 140: not stated. Table 22 of Part 4 gives the average of 2031 to 2040 (150) in "Eur23/tCO2", so 2023 is used for all.

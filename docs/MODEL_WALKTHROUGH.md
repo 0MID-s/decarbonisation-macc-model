@@ -134,7 +134,7 @@ These mirror the Notes sheet.
 - Many technology inputs are analyst assumptions, labelled as such on Inputs.
 - The MACC is a screening, not an optimiser. Kesicki and Ekins (2012) criticise cost curves for leaving out interactions, uncertainty over time and non-financial costs. The stack applies measures in a fixed order, so the split of electricity tonnes between measures depends on that order.
 - NGFS prices are scenario values, not forecasts. The USD to EUR conversion assumes the dollar kept its 2010 real value; the route through US consumer prices would give higher prices.
-- Saved electricity is valued at the full average tariff. Part of the network charges and levies may not fall when less power is bought, so the results of solar and the two efficiency measures are upper values.
+- Saved electricity is valued at the full average tariff. Part of the network charges and levies may not fall when less power is bought, so the results of solar and the two efficiency measures are upper values. If only the energy part could be saved, LED lighting would lose money and rank last (Notes, Price cross-check).
 - The cost of capital is after tax, the cash flows are before tax.
 - ETS2 was postponed once already. The model uses the start year now in law (`Carbon_ETS2_StartYear` = 2028).
 - Two sensitivities on Notes are computed in Python at build time and are not live cells.

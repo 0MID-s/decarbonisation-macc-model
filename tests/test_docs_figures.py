@@ -5,7 +5,7 @@ import os
 import unittest
 
 from checkmodel.exposure_reference import compute_exposure
-from checkmodel.measures_reference import compute_measures
+from checkmodel.measures_reference import compute_measures, energy_part_case
 from checkmodel.outputs_reference import compute_outputs
 from checkmodel.sensitivity_reference import compute_sensitivity
 from config.build_config import BUILD
@@ -101,6 +101,14 @@ class DocsFiguresTests(unittest.TestCase):
                     and "| {:.0f} |".format(m.lev) in x]
             self.assertEqual(len(line), 1, m.key)
         self._has(self.changes, "**not** been recalculated in Excel desktop")
+
+    def test_value_of_saved_electricity(self):
+        case, _npv, order = energy_part_case(INPUTS)
+        self.assertEqual(order[-1], "LED")
+        for k in case:
+            self._has(self.changes, "EUR {:,.0f}".format(case[k][0]))
+        self._has(self.readme, "%s instead of %s" % (
+            _m(case["PV"][0]), _m(self.meas.by_key("PV").npv)))
 
     def test_part_walkthroughs(self):
         base, meas, expo = (_read("docs", "walkthroughs", p) for p in PARTS)

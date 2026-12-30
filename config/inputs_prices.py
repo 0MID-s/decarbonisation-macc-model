@@ -19,6 +19,12 @@ SOURCES = (
            "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205/default/table",
            "dataset updated 2026-10-19 (see docs/DATA_LOG.md); semesters 2025-S1, 2025-S2, "
            "2026-S1", _D, _LIC),
+    Source("Src_EurostatElecParts", "Eurostat",
+           "Electricity price components for non-household consumers, annual "
+           "data (nrg_pc_205_c), currency EUR",
+           "https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205_c/default/table",
+           "dataset updated 2026-10-16; year 2025",
+           datetime.date(2026, 12, 30), _LIC),
     Source("Src_EurostatGasPrice", "Eurostat",
            "Gas prices for non-household consumers, bi-annual data "
            "(nrg_pc_203), tax = X_VAT (excluding VAT and other recoverable "

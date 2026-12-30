@@ -51,7 +51,7 @@ Direct EU ETS off. "Without" is the cost of not acting, "avoided" is what the si
 | Heat pump | -1,177,292 | -1,149,740 | 106 | 100 | -12.5% |
 | Electric vans | -73,606 | -77,175 | 148 | 153 | 0.7% |
 
-The rank by abatement cost is the same as before.
+The rank by abatement cost is the same as before. It rests on valuing saved electricity at the full tariff (see below).
 
 The market-based cut fell because the residual mix of 2024 is lower than that of 2025, so the contract replaces less carbon. The Low case is now almost zero instead of negative, because the EU price in that scenario is slightly higher; it still stays below the 2025 price that power bills already contain.
 
@@ -59,6 +59,7 @@ The market-based cut fell because the residual mix of 2024 is lower than that of
 
 - The Dashboard shows the cut on both Scope 2 bases with tonnes, the part of the renewable electricity contract, and the avoided cost beside the cost of not acting.
 - Notes has a price cross-check. The cost of not acting (Central: EUR 13,058,330) is EUR 2,161,588 with the same NGFS scenario in the model GCAM, EUR 1,771,800 in MESSAGEix-GLOBIOM and EUR 4,229,576 with official EU price assumptions.
+- The same section tests the value of saved electricity. The model uses the full average tariff (161.5 EUR/MWh). With the energy and supply part alone (102.5, Eurostat) rooftop solar is worth EUR 467,015, drives EUR 24,650 and LED lighting EUR -37,872; LED lighting then ranks last.
 - Notes explains that the rank follows the abatement cost only, that the contract has no IRR, and that the IRR of the heat pump comes only from its residual value.
 - The reference model returned 0 or 1 for the number of changed ranks where the sheet counts them. The two now agree in every case.
 

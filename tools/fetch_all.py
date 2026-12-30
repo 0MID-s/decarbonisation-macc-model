@@ -36,6 +36,8 @@ FETCHES = (
      _ES + "env_ac_ainah_r2?geo=BE&nace_r2=C20&nace_r2=C21&airpol=GHG&format=JSON&lang=EN"),
     ("Src_EurostatElecPrice", "nrg_pc_205_BE_X_VAT.json",
      _ES + "nrg_pc_205?geo=BE&tax=X_VAT&currency=EUR&format=JSON&lang=EN"),
+    ("Src_EurostatElecParts", "nrg_pc_205_c_BE.json",
+     _ES + "nrg_pc_205_c?geo=BE&currency=EUR&format=JSON&lang=EN"),
     ("Src_EurostatGasPrice", "nrg_pc_203_BE_X_VAT.json",
      _ES + "nrg_pc_203?geo=BE&tax=X_VAT&currency=EUR&format=JSON&lang=EN"),
     # Full series (no time filter): 2010 is needed for the NGFS conversion.
