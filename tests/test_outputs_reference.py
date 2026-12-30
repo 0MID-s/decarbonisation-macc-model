@@ -30,8 +30,8 @@ class OutputsReference(unittest.TestCase):
         self.assertAlmostEqual(r.cum_avoided_sel, e.scen["NDC"].cum["avoided"])
         self.assertAlmostEqual(r.disc_bau_sel, e.scen["NDC"].disc["total_bau"])
         # recomputed outside the project code from the source values
-        self.assertAlmostEqual(r.npv_fin, -204086, delta=60)
-        self.assertAlmostEqual(r.npv_incl, 2173644, delta=60)
+        self.assertAlmostEqual(r.npv_fin, -286027, delta=60)
+        self.assertAlmostEqual(r.npv_incl, 1947795, delta=60)
         self.assertAlmostEqual(r.abated_sel, 2747.4, delta=0.1)
         self.assertAlmostEqual(r.share, 0.35531, delta=1e-5)
 

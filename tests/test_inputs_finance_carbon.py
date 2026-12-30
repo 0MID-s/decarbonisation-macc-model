@@ -26,13 +26,24 @@ class FinanceTests(unittest.TestCase):
     def test_inflation_and_fx(self):
         r = BY_ID["Fin_InflationLongRun"]
         self.assertEqual((r.published_value, r.model_unit, r.source_id),
-                         (2.0, "%", "Src_ECBTarget"))
+                         (1.5, "%", "Src_Damodaran"))
         self.assertEqual(BY_ID["Fin_HICP_EA_Sep2026"].published_value, 3.8)
         for i in ("Fin_InflationLongRun", "Fin_HICP_EA_Sep2026"):
             self.assertEqual(BY_ID[i].status, Status.SOURCED, i)
         r = BY_ID["Fin_FX_USDperEUR_2010"]
         self.assertEqual(r.published_value, 1.3257)
         self.assertEqual(r.price_basis.label, "EUR 2010 nominal")
+
+    def test_deflator_is_the_one_inside_the_nominal_rate(self):
+        """The euro rate is the source's US$ rate (8.873%) with 2.5% US
+        inflation swapped for 1.5% euro inflation. Deflating with the same
+        1.5% must give back the real rate of the US$ column."""
+        euro = BY_ID["Fin_CoC_ChemSpecialty"]
+        self.assertIn("8.873%", euro.note)
+        infl = BY_ID["Fin_InflationLongRun"].published_value / 100.0
+        real_euro = (1.0 + euro.published_value / 100.0) / (1.0 + infl) - 1.0
+        real_usd = 1.08873 / 1.025 - 1.0
+        self.assertAlmostEqual(real_euro, real_usd, delta=1e-5)
 
     def test_no_bls_or_ecb_fx(self):
         ids = set(BY_ID)
@@ -129,7 +140,7 @@ class CarbonTests(unittest.TestCase):
                 self.assertNotIn("Unverified", r.rationale, r.id)
 
     # DATA_LOG sections that log a source under a heading, not its Src_ id
-    LOG_SECTION_ALIASES = {"Src_Damodaran": "### Damodaran Europe (D-42"}
+    LOG_SECTION_ALIASES = {}  # type: dict
 
     def test_every_sourced_input_is_logged(self):
         """WR-04, repo-wide: no Sourced record without a logged trace in
@@ -214,7 +225,7 @@ class NGFSAndDamodaranTests(unittest.TestCase):
     def test_ngfs_values_match_data_log_table(self):
         with open(os.path.join(ROOT, "docs", "DATA_LOG.md")) as f:
             log = f.read()
-        sec = log[log.index("### NGFS Phase V"):log.index("### Damodaran Europe")]
+        sec = log[log.index("### NGFS Phase V"):log.index("## Src_Damodaran")]
         self.assertIn("EU 28", sec)
         for label, key in (("Current Policies", "CP"),
                            ("Nationally Determined Contributions (NDCs)", "NDC"),
@@ -234,7 +245,7 @@ class NGFSAndDamodaranTests(unittest.TestCase):
             self.assertEqual((r.published_value, r.model_unit,
                               r.source_id, r.conversion_ref),
                              (v, "%", "Src_Damodaran", "Const_PctToFrac"))
-            self.assertTrue(r.note.startswith("Transcribed"))
+            self.assertTrue(r.note.startswith("waccEurope.xls"))
         self.assertIn("8.873%", BY_ID["Fin_CoC_ChemSpecialty"].note)
         self.assertIn("1.5%", BY_ID["Fin_CoC_ChemSpecialty"].rationale)
 

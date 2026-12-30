@@ -46,9 +46,9 @@ class IdentityTests(unittest.TestCase):
     def test_expected_magnitudes(self):
         s = _s()
         # recomputed outside the project code from the source values
-        self.assertAlmostEqual(s.pv_carbon, 2377730, delta=5)
-        self.assertAlmostEqual(s.npv_incl, 2173644, delta=60)
-        self.assertAlmostEqual(s.npv_fin, -204086, delta=60)
+        self.assertAlmostEqual(s.pv_carbon, 2233822, delta=5)
+        self.assertAlmostEqual(s.npv_incl, 1947795, delta=60)
+        self.assertAlmostEqual(s.npv_fin, -286027, delta=60)
 
     def test_pv_energy_excludes_go(self):
         s = _s()
@@ -66,7 +66,7 @@ class IdentityTests(unittest.TestCase):
         s = _s(scen="Low")
         for k in ("LED", "VSD", "PV"):
             self.assertLess(s.pv_carbon_by_measure[k], 0.0, k)
-        self.assertAlmostEqual(s.pv_carbon, 679658, delta=5)
+        self.assertAlmostEqual(s.pv_carbon, 642703, delta=5)
 
 
 class GridTests(unittest.TestCase):

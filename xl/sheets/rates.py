@@ -96,7 +96,7 @@ def _discount_block(ws, cells, styles, v, r, rows):
     note = styles.get("note")
     label, unit = styles.get("label"), styles.get("unit")
     cells.text(ws, r, LABEL_COL,
-               "Discount rate (Damodaran Europe, Fisher to real, D-18/D-19)",
+               "Discount rate (Damodaran Europe, converted to a real rate)",
                sec)
     for c in range(LABEL_COL + 1, LAST_COL + 1):
         cells.blank(ws, r, c, sec)
@@ -109,7 +109,8 @@ def _discount_block(ws, cells, styles, v, r, rows):
                   styles.get("link", pct), value=v["Fin_CoC_ChemSpecialty"])
     nom = "D%d" % (r + 1)
     r += 1
-    cells.text(ws, r, LABEL_COL, "Long-run euro inflation (ECB target)", label)
+    cells.text(ws, r, LABEL_COL, "Expected euro inflation contained in that "
+               "rate (Damodaran)", label)
     cells.text(ws, r, UNIT_COL, "%", unit)
     cells.formula(ws, r, ORIG_COL, "=Fin_InflationLongRun",
                   styles.get("link", pct), value=v["Fin_InflationLongRun"])
@@ -123,9 +124,9 @@ def _discount_block(ws, cells, styles, v, r, rows):
     cells.define_name("Rate_DiscountReal", "=Rates!$D$%d" % (r + 1))
     rows.append(("Rate_DiscountReal", r))
     cells.text(ws, r, ORIG_COL + 1,
-               "Damodaran's Euros column embeds 1.5% expected euro inflation; "
-               "the model uses the ECB 2.0% target, so the real rate is lower "
-               "than with Damodaran's own assumption (D-42)", note)
+               "The rate is deflated with the inflation that the source put "
+               "into it. It is an after-tax rate used on cash flows before "
+               "tax", note)
     for iid, text in (("Fin_CoC_ChemBasic", "Memo: real rate, Chemical (Basic)"),
                       ("Fin_CoC_ChemDiversified",
                        "Memo: real rate, Chemical (Diversified)")):

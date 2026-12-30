@@ -50,7 +50,7 @@ class BaselineTests(unittest.TestCase):
 
 class TestDataLogCitations(unittest.TestCase):
     # sources logged under a heading that is not their Src_ id
-    LOG_SECTION_ALIASES = {"Src_Damodaran": "### Damodaran Europe (D-42"}
+    LOG_SECTION_ALIASES = {}  # type: dict
 
     @staticmethod
     def _log_text_for(log, sid, alias=None):
@@ -85,8 +85,7 @@ class TestDataLogCitations(unittest.TestCase):
     def test_reread_records_carry_no_stale_or_unlogged_text(self):
         """WR-05: no unlogged figure, and no "not re-read" clause beside a
         "re-read" rationale."""
-        for i in ("Base_Fleet_gCO2PerKm", "Fin_InflationLongRun",
-                  "Fin_HICP_EA_Sep2026"):
+        for i in ("Base_Fleet_gCO2PerKm", "Fin_HICP_EA_Sep2026"):
             r = BY_ID[i]
             self.assertEqual(r.status, Status.SOURCED, i)
             text = r.rationale + " " + r.note

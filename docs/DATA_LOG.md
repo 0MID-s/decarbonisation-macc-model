@@ -359,11 +359,10 @@ The other two models of the same phase give far lower prices for the NDCs scenar
 
 Licence: NGFS Phase 5 Scenario Explorer licence, adapted from CC BY 4.0 (https://data.ene.iiasa.ac.at/ngfs/#/license). The clauses quoted here were copied from that page on 2026-10-19: users may "reproduce and Share parts of the Licensed Material, as long as this does not constitute a reproduction of a substantial portion of the Licensed Material". IIASA's record of the data set (https://pure.iiasa.ac.at/20281, opened 2026-12-30) says the licence "permits use of the scenario ensemble for scientific research and commercial use, but restricts redistribution of substantial parts of the data". The seven-point series above are a small extract; the download itself is not in the repository.
 
-### Damodaran Europe (D-42; D-14 route 3, read from the official file)
+## Src_Damodaran
 
-- Source URL: https://pages.stern.nyu.edu/~adamodar/pc/datasets/waccEurope.xls
-- sha256: `05caa5715824c0855d42f6726e8b7f52f77b220cd5d2893af9cbbc71c4abcf5e`; sheet "Industry Averages"; date updated 2026-01-05 (serial 46027); file saved 2026-01-09.
-- Method: OLE streams checked first: only Workbook and summary information, no VBA or macro storage; read through a read-only stdlib parser; file deleted at the author's request. The project fetcher was not used and no .xls exception was added (D-16).
+- Source: https://pages.stern.nyu.edu/~adamodar/pc/datasets/waccEurope.xls, sheet "Industry Averages", date updated 2026-01-05 (January 2026 update).
+- Retrieved 2026-10-19 (sha256 `05caa5715824c0855d42f6726e8b7f52f77b220cd5d2893af9cbbc71c4abcf5e`) and again 2026-12-29 (sha256 `ed2454dba81c471fadb7eb97f12deffb115d126611b4a7ad155c38cd17e73235`). The file had been saved again, but the date inside and all values below are the same. Both times it was checked for macros first (none) and read with a read-only parser.
 
 | Industry | Firms | Cost of capital (US$) | Cost of capital (Euros) |
 |---|---|---|---|
@@ -372,9 +371,13 @@ Licence: NGFS Phase 5 Scenario Explorer licence, adapted from CC BY 4.0 (https:/
 | Chemical (Diversified) | 7 | 8.668% | 7.608% |
 | Total market (without financials), context | 5,757 | 7.644% | 6.594% |
 
-Sheet inputs (context): long-term treasury 3.95%, equity risk premium 5.27%, global default spread 0.68%, expected euro inflation 1.5% (used by Damodaran's Euros column).
+Sheet inputs: long-term treasury 3.95%, equity risk premium 5.27%, global default spread 0.68%, expected inflation 1.5% in euros (cell C16) and 2.5% in US dollars (cell C17).
 
-Fisher (D-19, D-42): 1.07811 / 1.02 - 1 = 5.70% real. Mismatch to state in the rationale: Damodaran's Euros column embeds 1.5% expected euro inflation; the model's Fisher step uses the ECB 2.0% target.
+Real rate: 1.07811 / 1.015 - 1 = 6.22%. The same real rate follows from the US dollar column: 1.08873 / 1.025 - 1 = 6.22%.
+
+Correction in version 1.1.0: versions up to 1.0.1 deflated the euro rate with the ECB target of 2%, although the rate contains 1.5%. That gave 5.70%, half a point too low.
+
+The rate is an after-tax cost of capital ("After-tax Cost of Debt" enters it), while the model's cash flows are before tax.
 
 ## EEX 2025 auctions (WR-01, plan 02-16)
 
@@ -440,7 +443,7 @@ Executor session 2026-10-20. No web reader (WebFetch) was available in this sess
 | Src_EurostatElecPrice dataset date | https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_pc_205?geo=BE&tax=X_VAT&currency=EUR&format=JSON&lang=EN | 2026-10-20 (file fetched 2026-10-19) | VERIFIED | nrg_pc_205_BE_X_VAT.json, sha256 319b25f3d84cdc740b13c647913a7dce2e50053d21601a6e2e075a33c966a8f2, `updated` = 2026-10-19T11:00:00+0200. The earlier edition text "2026-10-16" was wrong and is corrected to 2026-10-19. |
 | Base_Fleet_gCO2PerKm 184.9 gCO2/km (2024; 2025 provisional 172.1) | https://www.eea.europa.eu/en/newsroom/news/average-co2-emissions-from-new-cars-and-vans-significantly-decreased-in-2025 (published 25 June 2026) | 2026-10-20 | VERIFIED | Orchestrator web fetch of the official HTML page (text extracted by the fetch tool; nothing saved to disk). Quote: "Average CO2 emissions: 172.1 g CO2/km (184.9 g CO2/km in 2024)" and "The average emissions were 172.1 grams CO2/km, down by 12.8 g CO2/km compared to 2024." Status Sourced. |
 | Fin_HICP_EA_Sep2026 3.8% (Belgium 4.5%) | https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-16102026-ap | 2026-10-20 | VERIFIED | Orchestrator web fetch of the official HTML page (text extracted by the fetch tool; nothing saved to disk). Release "Annual inflation up to 3.8% in the euro area", 16 October 2026. Quote: "The euro area annual inflation rate was 3.8% in September 2026, up from 3.2% in August." Belgium September 2026: 4.5% (table). Status Sourced. Context only, not used in the base case. |
-| Fin_InflationLongRun 2.0% | https://www.ecb.europa.eu/mopo/strategy/pricestab/html/index.en.html | 2026-10-20 | VERIFIED | Orchestrator web fetch of the official HTML page (text extracted by the fetch tool; nothing saved to disk). Quote: "price stability is best maintained by aiming for 2% inflation over the medium term" (Governing Council, after the July 2021 strategy review). Status Sourced. |
+| ECB inflation target 2% (no longer an input since version 1.1.0) | https://www.ecb.europa.eu/mopo/strategy/pricestab/html/index.en.html | 2026-12-30 | VERIFIED | "price stability is best maintained by aiming for 2% inflation over the medium term" |
 
 These three rows were NOT READ in the 02-18 executor session (WebFetch unavailable) and were temporarily downgraded to Analyst assumption; the orchestrator re-read them on 2026-10-20 and each matched, so they are promoted back to Sourced. No numeric value was changed.
 

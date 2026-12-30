@@ -66,12 +66,11 @@ LIMITATIONS = (
     "No size or illiquidity premium is added to the discount rate; the "
     "MACC rank-stability block on the Sensitivity sheet re-ranks the "
     "measures at several real hurdle rates instead (D-20).",
-    "Discount-rate basis: the Euros column of Damodaran's waccEurope.xls "
-    "(January 2026 update, read from the official file with a read-only "
-    "parser after a macro check, D-42). That column embeds 1.5% expected euro "
-    "inflation while the model deflates with the ECB target held in "
-    "Fin_InflationLongRun, an inflation mismatch that makes the real rate "
-    "slightly lower.",
+    "Discount rate: the euro cost of capital of specialty chemical firms in "
+    "Europe (Damodaran, January 2026), deflated with the expected inflation "
+    "that the source itself uses (Fin_InflationLongRun). It is an after-tax "
+    "cost of capital, while the cash flows are before tax. That mixture "
+    "favours measures with a positive net present value.",
     "The NGFS carbon prices are those of the model's own EU 28 region, "
     "which still includes the United Kingdom.",
     "Alternative conversion route (D-41): a US-CPI route would give a factor "

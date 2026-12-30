@@ -1,7 +1,6 @@
-"""Finance section inputs (02-07): HICP, 2010 USD per EUR rate, inflation target.
+"""Finance section inputs: HICP, 2010 USD per EUR rate, cost of capital.
 
-Damodaran cost of capital was added in 02-12. Values are transcribed from
-docs/DATA_LOG.md (Eurostat files) and 02-RESEARCH 3.9 (ECB, Eurostat flash).
+Values are copied from the reviewed entries in docs/DATA_LOG.md.
 """
 import datetime
 from typing import Tuple
@@ -22,13 +21,6 @@ SOURCES = (
            "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table",
            "annual averages 2010-2025, fetched 2026-10-19 "
            "(sha256 in docs/DATA_LOG.md)", _D, _EUROSTAT_LIC),
-    Source("Src_ECBTarget", "European Central Bank",
-           "Monetary policy strategy: price stability, 2% inflation over the "
-           "medium term",
-           "https://www.ecb.europa.eu/mopo/strategy/pricestab/html/index.en.html",
-           "strategy review concluded July 2021", _D,
-           "ECB website; reuse with source acknowledged (wording not "
-           "verified)"),
     Source("Src_EurostatFlash", "Eurostat",
            "Euro indicators release: euro area annual inflation, "
            "September 2026",
@@ -47,8 +39,8 @@ SOURCES = (
            "Cost of Capital by Industry Sector, Europe (waccEurope.xls), "
            "sheet Industry Averages, column Cost of Capital (Euros)",
            "https://pages.stern.nyu.edu/~adamodar/pc/datasets/waccEurope.xls",
-           "January 2026 update; date updated 2026-01-05; file saved "
-           "2026-01-09; sha256 05caa571...cf5e", _D,
+           "January 2026 update; date updated 2026-01-05; sha256 in "
+           "docs/DATA_LOG.md", datetime.date(2026, 12, 29),
            "Damodaran Online data, free to use with attribution (usage-terms "
            "wording not verified); only three industry rows are cited"),
 )  # type: Tuple[Source, ...]
@@ -77,18 +69,17 @@ INPUTS = (
     _hicp(2022, 116.82), _hicp(2023, 123.15), _hicp(2024, 126.07),
     _hicp(2025, 128.75, _R2025),
     scalar("Fin_InflationLongRun", _SEC,
-           "Long-run inflation for the Fisher conversion (ECB medium-term "
-           "target)",
-           2.0, "per cent", "Const_PctToFrac", "%", NA, "Src_ECBTarget",
+           "Expected euro inflation contained in the nominal cost of "
+           "capital",
+           1.5, "per cent", "Const_PctToFrac", "%", NA, "Src_Damodaran",
            _S,
-           "D-19: long-run inflation for the Fisher conversion of the "
-           "nominal cost of capital = ECB medium-term target; re-read "
-           "2026-10-20 (see docs/DATA_LOG.md)",
-           "Transcribed: ECB page, \"price stability is best maintained by "
-           "aiming for 2% inflation over the medium term\" (strategy review "
-           "concluded July 2021). Sentence first read in 02-RESEARCH 3.9; "
-           "re-read 2026-10-20, VERIFIED (DATA_LOG, Context figures and "
-           "dates)"),
+           "A nominal rate must be deflated with the inflation it contains. "
+           "The source turns its US dollar rate into a euro rate with 1.5% "
+           "expected euro inflation and 2.5% US inflation, so 1.5% gives "
+           "back its real rate. Deflating with the ECB target of 2% would "
+           "take out more inflation than was put in",
+           "waccEurope.xls, sheet Industry Averages, cell C16 "
+           "(\"Expected inflation rate in Euros\")"),
     scalar("Fin_HICP_EA_Sep2026", _SEC,
            "Euro-area annual HICP inflation, September 2026 (context)",
            3.8, "per cent", "Const_PctToFrac", "%", NA, "Src_EurostatFlash",
@@ -118,35 +109,31 @@ INPUTS = (
            "A|AVG|NAC|USD|2010, flag none)"),
 )
 
-_NOTE = ("Transcribed (D-14 route 3): read from the official waccEurope.xls "
-         "(sheet Industry Averages, date updated 2026-01-05, sha256 "
-         "05caa571...) with a read-only stdlib parser after a check found no "
-         "VBA or macro streams; file deleted afterwards (D-42). US$ column: ")
+_NOTE = ("waccEurope.xls, sheet Industry Averages, column Cost of Capital "
+         "(Euros), date updated 2026-01-05. US$ column: ")
 
 INPUTS = INPUTS + (
     scalar("Fin_CoC_ChemSpecialty", _SEC,
            "Cost of capital, Chemical (Specialty), Europe, Euros column (base)",
            7.811, "per cent", "Const_PctToFrac", "%", NA, "Src_Damodaran", _S,
-           "D-18: a mid-sized C20 household-products firm is closer to specialty "
+           "A mid-sized C20 household-products firm is closer to specialty "
            "chemicals than to basic petrochemicals. Nominal cost of capital in "
-           "euros (Damodaran's Euros column, 92 firms), converted to real on the "
-           "Rates sheet by the Fisher formula with the ECB 2% target: "
-           "1.07811/1.02 - 1 = 5.70% (D-19, D-42). Basic 5.144% (58 firms) and "
-           "Diversified 7.608% (7 firms) are memo rows; Total market (without "
-           "financials) 6.594% for context. No size or illiquidity premium "
-           "(D-20). Mismatch: Damodaran's Euros column embeds 1.5% expected "
-           "euro inflation, while the Fisher step uses the ECB 2.0% target, so "
-           "the real rate is about 0.5 points lower than with Damodaran's own "
-           "assumption",
+           "euros (92 firms), converted to a real rate on the Rates sheet with "
+           "the inflation that the source itself assumes (1.5%). Basic 5.144% "
+           "(58 firms) and Diversified 7.608% (7 firms) are memo rows; total "
+           "market without financials 6.594% for context. It is an after-tax "
+           "cost of capital applied to cash flows before tax, and it holds no "
+           "size or illiquidity premium, so it is a low rate for a firm of "
+           "this size",
            _NOTE + "8.873%"),
     scalar("Fin_CoC_ChemBasic", _SEC,
            "Cost of capital, Chemical (Basic), Europe, Euros column (memo)",
            5.144, "per cent", "Const_PctToFrac", "%", NA, "Src_Damodaran", _S,
-           "D-42 memo row (not used in the base case): Chemical (Basic), Damodaran Euros column; the 1.5% euro inflation embedded in it differs from the 2.0% Fisher assumption",
+           "Memo row, not used in the base case",
            _NOTE + "6.180%"),
     scalar("Fin_CoC_ChemDiversified", _SEC,
            "Cost of capital, Chemical (Diversified), Europe, Euros column (memo)",
            7.608, "per cent", "Const_PctToFrac", "%", NA, "Src_Damodaran", _S,
-           "D-42 memo row (not used in the base case): Chemical (Diversified), Damodaran Euros column; the 1.5% euro inflation embedded in it differs from the 2.0% Fisher assumption",
+           "Memo row, not used in the base case",
            _NOTE + "8.668%"),
 )

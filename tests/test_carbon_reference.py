@@ -87,7 +87,9 @@ class FisherTests(unittest.TestCase):
 
     def test_discount(self):
         self.assertAlmostEqual(discount_rate_real(V),
-                               fisher_real(0.07811, 0.02), delta=1e-15)
+                               fisher_real(0.07811, 0.015), delta=1e-15)
+        self.assertAlmostEqual(discount_rate_real(V), 0.0621773,
+                               delta=1e-7)
 
 
 class ImportTests(unittest.TestCase):

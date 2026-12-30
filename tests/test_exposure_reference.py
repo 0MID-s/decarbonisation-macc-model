@@ -297,8 +297,8 @@ class MagnitudeTests(unittest.TestCase):
         "On": {"CP": (628360, 147374), "NDC": (14891957, 13281049),
                "NZ50": (28207087, 25529811)},
     }
-    DISCOUNTED = {"CP": (26036, -301500), "NDC": (9487643, 8518289),
-                  "NZ50": (18270923, 16646330)}
+    DISCOUNTED = {"CP": (27070, -292759), "NDC": (9229088, 8287338),
+                  "NZ50": (17730330, 16155653)}
 
     def test_undiscounted_totals(self):
         for direct, exp in self.TOTALS.items():

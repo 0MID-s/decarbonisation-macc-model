@@ -88,7 +88,7 @@ class RatesSheet(unittest.TestCase):
                          % (c.row - 2))
         cv = self._addr(self.wbv, "Rate_DiscountReal").value
         self.assertAlmostEqual(cv, discount_rate_real(self.v), delta=1e-15)
-        self.assertAlmostEqual(cv, 0.05697058823529411, delta=1e-12)
+        self.assertAlmostEqual(cv, 1.07811 / 1.015 - 1.0, delta=1e-12)
 
     def test_memo_rows_and_context(self):
         ws = self.wb["Rates"]
