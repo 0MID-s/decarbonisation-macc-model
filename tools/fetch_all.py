@@ -47,8 +47,12 @@ FETCHES = (
     # statinfo, drop it and filter at parse time.
     ("Src_EurostatFX", "ert_bil_eur_a_USD_AVG.json",
      _ES + "ert_bil_eur_a?currency=USD&statinfo=AVG&format=JSON&lang=EN"),
-    ("Src_EEAGridIntensity", "eea_co2_emission_intensity_15.csv",
-     "https://www.eea.europa.eu/en/analysis/maps-and-charts/co2-emission-intensity-15/@@download/file"),
+    ("Src_EEAGridIntensity", "eea_ghg_intensity_country_2026.csv",
+     "https://www.eea.europa.eu/en/analysis/indicators/greenhouse-gas-emission-intensity-of-1/"
+     "greenhouse-gas-emission-intensity-of-electricity-generation/@@download/file"),
+    # 2024 is the year of the energy data; 2025 is kept for the comparison in the docs.
+    ("Src_AIBResidualMix", "aib_residual_mix_2024.xlsx",
+     "https://www.aib-net.org/sites/default/files/assets/eecs/Residual%20Mix/2024_Final%20_Residual%20mix%20calculation%20results_30052025.xlsx"),
     ("Src_AIBResidualMix", "aib_residual_mix_2025.xlsx",
      "https://www.aib-net.org/sites/default/files/assets/eecs/Residual%20Mix/2025_Final%20_Residual%20mix%20calculation%20results_25052026.xlsx"),
     ("Src_DESNZ2026", "ghg-conversion-factors-2026-flat-format-revised.xlsx",

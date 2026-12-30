@@ -151,38 +151,36 @@ The live 2010 value has no more decimals than the research value (1.3257).
 
 ## Src_EEAGridIntensity
 
-- File: `eea_co2_emission_intensity_15.csv`
-- sha256: `530d94a536bea86696048cb639d663f5b26bc0d2ca42212e979eed08600f9e85`
-- retrieved_utc: 2026-10-19T19:52:08Z (18,552 bytes)
-- Command: `PM eea data_raw/Src_EEAGridIntensity/eea_co2_emission_intensity_15.csv --country Belgium`
-- Unit gCO2e/kWh of gross electricity generation; Belgium block is rows 334-366 of the CSV (years 1990-2022). The older map edition ends in 2022; 2023 and 2024 are not in this file.
+- Indicator "Greenhouse gas emission intensity of electricity generation in Europe", published 2026-11-09: https://www.eea.europa.eu/en/analysis/indicators/greenhouse-gas-emission-intensity-of-1
+- File: `eea_ghg_intensity_country_2026.csv` (CSV download of the chart, address in `tools/fetch_all.py`), 4,382 bytes, retrieved 2026-12-29
+- sha256: `e7f4af6fe3ba1a92eae00771c2de71629e802ab4a13668ff6f1813b9eb173cd3`
+- Command: `PM eea data_raw/Src_EEAGridIntensity/eea_ghg_intensity_country_2026.csv --country Belgium`
+- Unit gCO2e/kWh of gross electricity generation; Belgium is row 16 of the CSV, one column per year (1990-2025). The EEA text says the 2025 values are estimates.
 
-| Belgium | Live value | Research value | Status | Address |
-|---|---|---|---|---|
-| 2015 | 219 | 219 | match | CSV row 359 |
-| 2016 | 161 | 161 | match | CSV row 360 |
-| 2017 | 169 | 169 | match | CSV row 361 |
-| 2018 | 197 | 197 | match | CSV row 362 |
-| 2019 | 170 | 170 | match | CSV row 363 |
-| 2020 | 166 | 166 | match | CSV row 364 |
-| 2021 | 138 | 138 | match | CSV row 365 |
-| 2022 (latest in file) | 154 | 154 | match | CSV row 366 |
+| Belgium | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| gCO2e/kWh | 218 | 161 | 168 | 197 | 169 | 165 | 137 | 151 | 150 | **155** | 160 |
+
+Correction in version 1.1.0: versions up to 1.0.1 used 154, the 2022 value of an older map file, and called it the latest machine-readable year. The EEA now publishes country values to 2025 and has revised 2022 to 151. The model uses 2024, the year of the energy data.
 
 ## Src_AIBResidualMix
 
-- File: `aib_residual_mix_2025.xlsx`
-- sha256: `0933ebb4c348442a238ef7174fcb968516bf1ce7f4e94b0b8548149528fe20f2` (equals the hash computed in research)
-- retrieved_utc: 2026-10-19T19:52:08Z (79,337 bytes)
-- Commands: `PX data_raw/Src_AIBResidualMix/aib_residual_mix_2025.xlsx --list-sheets`; `PX ... --sheet CO2 --match BE`
-- Sheet `CO2`, row 4 (header: country code, production mix, residual mix, supplier mix), unit gCO2/kWh.
+- File: `aib_residual_mix_2024.xlsx` (final results file dated 30 May 2025), 88,928 bytes, retrieved 2026-12-29
+- sha256: `e7c828b5d947a28c4e96e8b6828d70aaeae3145683d0d1cab51dff8de52c697d`
+- Command: `PX data_raw/Src_AIBResidualMix/aib_residual_mix_2024.xlsx --sheet CO2 --match BE`
+- Sheet `CO2`, row 4 (header: country code, production mix CO2, residual mix CO2, supplier mix CO2), unit gCO2/kWh.
 
-| Item (BE) | Live value | Research value | Status | Address |
-|---|---|---|---|---|
-| Residual mix | 171.01 | 171.01 | match | CO2!A4 (column C) |
-| Production mix | 121.86 | 121.86 | match | CO2!A4 (column B) |
-| Supplier mix | 114.13 | 114.13 | match | CO2!A4 (column D) |
+| Item (BE) | 2024 (used) | 2025 (comparison only) | Address |
+|---|---|---|---|
+| Residual mix | **131.72850143914474** | 171.01 | CO2!C4 |
+| Production mix | 104.82090773905628 | 121.86 | CO2!B4 |
+| Supplier mix | 90.03513821153214 | 114.13 | CO2!D4 |
 
-Licence: the AIB site states no reuse terms (research); cite one figure with source and edition.
+The 2025 file is `aib_residual_mix_2025.xlsx`, sha256 `0933ebb4c348442a238ef7174fcb968516bf1ce7f4e94b0b8548149528fe20f2`, retrieved 2026-10-19 and again 2026-12-29 with the same hash.
+
+Correction in version 1.1.0: versions up to 1.0.1 applied the 2025 residual mix to the 2024 electricity use and called the result the 2024 baseline. The GHG Protocol Scope 2 Guidance (2015, https://ghgprotocol.org/sites/default/files/2023-03/Scope%202%20Guidance.pdf) asks that the generation behind an emission factor "occurs close in time to the reporting period" (quality criterion 4). The model now uses the 2024 mix.
+
+Licence: the AIB site states no reuse terms; one figure is cited with source and edition, and the files are not in the repository.
 
 ## Src_DESNZ2026
 

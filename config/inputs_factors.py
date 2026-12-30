@@ -6,6 +6,7 @@ from config._helpers import NA, Status, scalar
 from config.schema import Source
 
 _D = datetime.date(2026, 10, 19)
+_D2 = datetime.date(2026, 12, 29)
 _SEC = "Emission factors"
 _S = Status.SOURCED
 _A = Status.ASSUMPTION
@@ -13,16 +14,16 @@ _A = Status.ASSUMPTION
 SOURCES = (
     Source("Src_EEAGridIntensity", "European Environment Agency",
            "Greenhouse gas emission intensity of electricity generation, "
-           "country data (map/chart co2-emission-intensity-15, CSV download)",
+           "country data (CSV download of the indicator chart)",
            "https://www.eea.europa.eu/en/analysis/indicators/greenhouse-gas-emission-intensity-of-1",
-           "CSV edition with data to 2022; current indicator covers "
-           "1990-2024 but country values for 2023-2024 are chart-only",
-           _D, "CC BY 4.0, EEA acknowledged in every copy"),
+           "indicator published 2026-11-09, data 1990-2025 (2025 values are "
+           "estimates)",
+           _D2, "CC BY 4.0, EEA acknowledged in every copy"),
     Source("Src_AIBResidualMix", "Association of Issuing Bodies (AIB)",
-           "European Residual Mixes 2025, calculation results workbook, "
+           "European Residual Mixes 2024, calculation results workbook, "
            "sheet CO2",
-           "https://www.aib-net.org/facts/european-residual-mix/2025",
-           "Version 1.0, calculation dated 2026-05-26", _D,
+           "https://www.aib-net.org/facts/european-residual-mix/2024",
+           "final results file dated 2025-05-30", _D2,
            "AIB material copyrighted, all rights reserved, no reuse terms "
            "stated; a single figure is cited with source, the dataset is "
            "not republished"),
@@ -48,35 +49,37 @@ def _desnz(id_, desc, val, row_id, addr, rationale):
 
 INPUTS = (
     scalar("EF_GridLB", _SEC,
-           "Belgium grid emission intensity, location-based (EEA, 2022)",
-           154, "gCO2e/kWh", "Const_g_per_kWh_to_t_per_MWh", "tCO2e/MWh", NA,
-           "Src_EEAGridIntensity", _S, "",
-           "Belgium 2022, gCO2e per kWh of gross electricity generation "
-           "(public electricity and heat apportioned); the latest "
-           "machine-readable year (D-38). Belgian series is volatile: 2015 "
-           "219, 2016 161, 2017 169, 2018 197, 2019 170, 2020 166, 2021 "
-           "138, 2022 154 (DATA_LOG, CSV row 366)"),
+           "Belgium grid emission intensity, location-based (EEA, 2024)",
+           155, "gCO2e/kWh", "Const_g_per_kWh_to_t_per_MWh", "tCO2e/MWh", NA,
+           "Src_EEAGridIntensity", _S,
+           "Same year as the energy use of the baseline (Base_RefYear)",
+           "Belgium 2024, gCO2e per kWh of gross electricity generation. The "
+           "Belgian series is volatile: 2015 218, 2016 161, 2017 168, 2018 "
+           "197, 2019 169, 2020 165, 2021 137, 2022 151, 2023 150, 2024 155, "
+           "2025 160 (estimate) (DATA_LOG, CSV row 16)"),
     scalar("EF_GridLB_Change", _SEC,
            "Annual change in location-based grid intensity",
            0.0, "per cent", "Const_PctToFrac", "%", NA, None, _A,
-           "Analyst assumption (D-23 fallback, D-38): no sourced Belgian "
-           "projection of grid intensity on an allowlisted host; held flat. "
-           "A declining path matters because of the Belgian nuclear "
-           "extension; option to source the Federal Planning Bureau path is "
-           "recorded in Notes",
-           "Accepted deviation from DATA-05 (declining LB path), author decision "
-           "in D-38"),
+           "Analyst assumption: held flat at the 2024 value, because no "
+           "official Belgian projection of grid intensity is used. The "
+           "later years therefore do not show how a cleaner or dirtier "
+           "grid would change the tonnes saved"),
     scalar("EF_ResidualMB", _SEC,
-           "Belgium residual mix, market-based (AIB 2025)",
-           171.01, "gCO2/kWh", "Const_g_per_kWh_to_t_per_MWh", "tCO2/MWh", NA,
-           "Src_AIBResidualMix", _S, "",
-           "Belgium, sheet CO2, residual mix column, cell CO2!A4 (column C); "
-           "unit is gCO2 (CO2 only), unlike the EEA CO2e factor (Pitfall 5)"),
+           "Belgium residual mix, market-based (AIB, 2024)",
+           131.73, "gCO2/kWh", "Const_g_per_kWh_to_t_per_MWh", "tCO2/MWh", NA,
+           "Src_AIBResidualMix", _S,
+           "Same year as the energy use of the baseline (Base_RefYear) and as "
+           "EF_GridLB. The mix moves a lot from year to year: AIB gives 171.01 "
+           "for 2025, which would raise the share of the electricity "
+           "contract in the market-based result",
+           "Belgium, sheet CO2, row 4, column Residual mix CO2 "
+           "(131.7285 in the file); unit is gCO2 (CO2 only), unlike the EEA "
+           "CO2e factor"),
     scalar("EF_ResidualMB_Change", _SEC,
            "Annual change in market-based residual mix",
            0.0, "per cent", "Const_PctToFrac", "%", NA, None, _A,
-           "Analyst assumption (D-24): AIB publishes no projection; held "
-           "flat"),
+           "Analyst assumption: AIB publishes no projection; held flat at "
+           "the 2024 value"),
     _desnz("EF_Gas_NCV", "Natural gas combustion factor, net calorific value",
            0.20199, "1_100_1004_7_1", "A79",
            "DESNZ net CV factor; the model energy unit is MWh NCV to match "

@@ -102,9 +102,10 @@ class Notes(unittest.TestCase):
         self.assertIn("not used in the model calculations", line)
         self.assertIn("Carbon_ETS2_Proj_2030", line)
 
-    def test_flat_grid_deviation_stated(self):
-        self.assertIn("DATA-05", self._text())
-        self.assertIn("D-23", self._text())
+    def test_flat_scope2_factors_stated(self):
+        t = " ".join(self._text().split())
+        self.assertIn("Both Scope 2 factors are those of 2024", t)
+        self.assertIn("held flat after that", t)
 
     def test_no_formula_leading_chars(self):
         for row in self.wb["Notes"].iter_rows():

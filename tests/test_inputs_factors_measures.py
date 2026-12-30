@@ -3,6 +3,7 @@ import unittest
 
 from config.inputs import INPUTS
 from config.schema import Status
+from config.sources import SOURCES
 
 BY_ID = {r.id: r for r in INPUTS}
 EF = [r for r in INPUTS if r.section == "Emission factors"]
@@ -21,20 +22,31 @@ class FactorTests(unittest.TestCase):
     def test_grid_and_residual(self):
         r = BY_ID["EF_GridLB"]
         self.assertEqual((r.published_value, r.published_unit, r.model_unit,
-                          r.source_id), (154, "gCO2e/kWh", "tCO2e/MWh",
+                          r.source_id), (155, "gCO2e/kWh", "tCO2e/MWh",
                                          "Src_EEAGridIntensity"))
         r = BY_ID["EF_ResidualMB"]
         self.assertEqual((r.published_value, r.published_unit, r.model_unit,
-                          r.source_id), (171.01, "gCO2/kWh", "tCO2/MWh",
+                          r.source_id), (131.73, "gCO2/kWh", "tCO2/MWh",
                                          "Src_AIBResidualMix"))
+
+    def test_scope2_factors_match_energy_year(self):
+        """Both Scope 2 factors describe the year of the energy data, so the
+        baseline does not mix the 2024 load with another year's mix."""
+        year = str(BY_ID["Base_RefYear"].published_value)
+        self.assertEqual(year, "2024")
+        for i in ("EF_GridLB", "EF_ResidualMB"):
+            self.assertIn(year, BY_ID[i].description, i)
+        src = {s.id: s for s in SOURCES}["Src_AIBResidualMix"]
+        self.assertIn(year, src.dataset)
+        self.assertTrue(src.url.endswith(year))
 
     def test_flat_paths_are_assumptions(self):
         for i in ("EF_GridLB_Change", "EF_ResidualMB_Change"):
             r = BY_ID[i]
             self.assertEqual(r.published_value, 0.0)
             self.assertEqual((r.status, r.model_unit), (Status.ASSUMPTION, "%"))
-        self.assertIn("D-38", BY_ID["EF_GridLB_Change"].rationale
-                      + BY_ID["EF_GridLB_Change"].note)
+            self.assertIn("held flat at the 2024 value",
+                          " ".join(r.rationale.split()), i)
 
     def test_desnz(self):
         exp = {"EF_Gas_NCV": 0.20199, "EF_Gas_GCV": 0.18231,

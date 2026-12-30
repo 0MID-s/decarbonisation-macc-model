@@ -54,12 +54,11 @@ LIMITATIONS = (
     "scaling base is C20 + C21 (D-39).",
     "The 2024 air emissions accounts are imputed by Eurostat.",
     "The UK DESNZ heat factor is used as a Belgian proxy.",
-    "Accepted DATA-05 deviation (D-23 fallback, D-38): the grid factor is "
-    "held flat at the latest machine-readable EEA year because no sourced "
-    "Belgian projection was found on an allowlisted host; the Federal "
-    "Planning Bureau (plan.be) path is an option needing an allowlist "
-    "decision.",
-    "The residual-mix factor is held flat (D-24).",
+    "Both Scope 2 factors are those of 2024, the year of the energy data, "
+    "and are held flat after that. No official Belgian projection of the "
+    "grid factor is used, and AIB publishes no projection of the residual "
+    "mix. The residual mix moves a lot from year to year (see the note on "
+    "EF_ResidualMB), and the market-based results move with it.",
     "The RVO cost price year is assumed to be the list year.",
     "The DEA indirect-investment difference (heat pump minus boiler) is "
     "excluded from capex and shown as a memo line on the Measures sheet "
