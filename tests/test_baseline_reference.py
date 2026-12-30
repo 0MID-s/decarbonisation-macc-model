@@ -1,6 +1,6 @@
 """Independent baseline reference model tests (plan 02-08).
 
-Expectations come from the 02-RESEARCH worked example (computed independently
+Expectations come from a worked example (computed independently
 of the workbook). Figures are model values: MWh NCV, EUR/MWh, tCO2e.
 """
 import ast
