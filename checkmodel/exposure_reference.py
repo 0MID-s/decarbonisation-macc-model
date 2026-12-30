@@ -19,11 +19,12 @@ Economics (written from first principles, not from sheet formulas):
     price. A decision lens only; never added to a cash total.
 Year 0 = 2026. Money rows are costs: positive = the firm pays.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, Optional, Sequence, Tuple
 
 from checkmodel.baseline_reference import compute_baseline, model_values
-from checkmodel.carbon_reference import SCENARIOS, carbon_paths
+from checkmodel.carbon_reference import (SCENARIOS, carbon_paths,
+                                         interp_annual)
 from checkmodel.measures_reference import (BASES, ONOFF, SCENARIOS_UI,
                                            compute_measures)
 from checkmodel.rates_reference import restate_eur2025
@@ -125,13 +126,69 @@ class ExposureResult:
     checks: Dict[str, bool]
 
 
+# Same NGFS scenario (NDCs) in two other models: label, 2025 point, later points
+CROSS_MODELS = (("GCAM", "Cross_GCAM_Y0", "Cross_GCAM_NDC"),
+                ("MESSAGEix-GLOBIOM", "Cross_MESSAGE_Y0", "Cross_MESSAGE_NDC"))
+
+
+def official_price_paths(inputs):
+    """(ETS1, ETS2) price paths in EUR 2025 from official EU assumptions.
+
+    ETS1: ECB staff values to 2029, deflated with the inflation of the same
+    projections, then the Commission staff values for 2030 and 2035 (read as
+    EUR 2023), linear in between. ETS2: ECB staff values for 2028 and 2029,
+    then flat, because no official value for later years was found.
+    """
+    v = model_values(inputs)
+    ser = {r.id: dict(r.series) for r in inputs if r.series}
+    level, deflator = 1.0, {}
+    for y in sorted(ser["Cross_ECB_HICP"]):
+        level *= 1.0 + ser["Cross_ECB_HICP"][y] * v["Const_PctToFrac"]
+        deflator[y] = level
+    to_2025 = v["Fin_HICP_EA_2025"] / v["Fin_HICP_EA_2023"]
+    one = {y: p / deflator[y] for y, p in ser["Cross_ECB_ETS1"].items()}
+    one.update({y: p * to_2025 for y, p in ser["Cross_EC_ETS1"].items()})
+    two = {y: p / deflator[y] for y, p in ser["Cross_ECB_ETS2"].items()}
+    ys = sorted(one)
+    ets1 = interp_annual([int(v["Carbon_EUA_AnchorYear"])] + ys,
+                         [v["Carbon_EUA_Avg2025"]] + [one[y] for y in ys],
+                         BUILD.timeline_years)
+    last = max(two)
+    ets2 = [0.0 if y < v["Carbon_ETS2_StartYear"] else two[min(y, last)]
+            for y in BUILD.timeline_years]
+    return _tup(ets1), _tup(ets2)
+
+
+def price_cross_check(inputs, direct_ets="Off"):
+    """(label, cost of not acting, part avoided) with other published prices,
+    undiscounted over the exposure window. Used for a text note only."""
+    by = {r.id: r for r in inputs}
+    out = []
+    for label, y0, pts in CROSS_MODELS:
+        swap = {"Carbon_NGFS_NDC_Y0": {"published_value":
+                                       by[y0].published_value},
+                "Carbon_NGFS_NDC": {"series": by[pts].series}}
+        alt = tuple(replace(r, **swap[r.id]) if r.id in swap else r
+                    for r in inputs)
+        c = compute_exposure(alt, "Market-based", "Central",
+                             direct_ets).scen["NDC"].cum
+        out.append((label, c["total_bau"], c["avoided"]))
+    c = compute_exposure(inputs, "Market-based", "Central", direct_ets,
+                         paths={"NDC": official_price_paths(inputs)}
+                         ).scen["NDC"].cum
+    out.append(("official", c["total_bau"], c["avoided"]))
+    return tuple(out)
+
+
 def _wsum(window, weights, row):
     return sum(w * d * x for w, d, x in zip(window, weights, row))
 
 
 def compute_exposure(inputs, basis, scenario, direct_ets, overrides=None,
-                     carbon_mult=1.0, ngfs_scale=1.0):
-    # type: (Sequence, str, str, str, Optional[Dict[str, float]], float, float) -> ExposureResult
+                     carbon_mult=1.0, ngfs_scale=1.0, paths=None):
+    # type: (Sequence, str, str, str, Optional[Dict[str, float]], float, float, Optional[Dict]) -> ExposureResult
+    """``paths`` maps a scenario key to a pair (ETS1, ETS2) of annual prices
+    that replaces the modelled paths (price cross-check only)."""
     if direct_ets not in ONOFF:
         raise ValueError("unknown direct_ets %r" % (direct_ets,))
     v = dict(model_values(inputs))
@@ -186,6 +243,8 @@ def compute_exposure(inputs, basis, scenario, direct_ets, overrides=None,
         ets1 = blended_path(eua0 * carbon_mult, anchor_y, c1, ng, years)
         ets2 = blended_path(stab * carbon_mult, start2, c2, ng, years,
                             start_year=start2)
+        if paths and key in paths:
+            ets1, ets2 = paths[key]
         if direct_ets == "On":
             p1 = _tup(p * (1.0 - fa) for p in ets1)
             p2 = _tup(0.0 for _ in rng)

@@ -87,19 +87,17 @@ class Notes(unittest.TestCase):
                                            "Unverified transcription"))):
                 self.assertIn(r.id + ":", t)
 
-    def test_no_projection_wording(self):
-        self.assertIn("Not captured: no official projection located on "
-                      "allowlisted sources (see RESEARCH 3.11)", self._text())
-
-    def test_projection_captured_wording(self):
-        from xl.sheets.notes import ets2_projection_line
-        rec = dataclasses.replace(
-            [r for r in self.ds.inputs if r.id == "Carbon_EUA_Avg2025"][0],
-            id="Carbon_ETS2_Proj_2030")
-        line = ets2_projection_line(self.ds.inputs + (rec,), self.ds.sources)
-        self.assertIn("captured as data:", line)
-        self.assertIn("not used in the model calculations", line)
-        self.assertIn("Carbon_ETS2_Proj_2030", line)
+    def test_price_cross_check(self):
+        """Central is one model's scenario; other published prices give a far
+        lower cost, and Notes says so with the figures."""
+        t = " ".join(self._text().split())
+        for w in ("It is not a forecast", "EUR 13,058,330 on the Central path",
+                  "EUR 2,161,588 in the model GCAM",
+                  "EUR 1,771,800 in MESSAGEix-GLOBIOM",
+                  "Official EU price assumptions give EUR 4,229,576"):
+            self.assertIn(w, t)
+        self.assertNotIn("no official projection", t)
+        self.assertIn("far above official EU price assumptions", t)
 
     def test_flat_scope2_factors_stated(self):
         t = " ".join(self._text().split())
@@ -167,9 +165,6 @@ class Notes(unittest.TestCase):
                     "belong to Phase", "to test in Phase",
                     "captured as data for Phase", "not used in Phase"):
             self.assertNotIn(bad, t)
-        line = " ".join(nt.ets2_projection_line(
-            self.ds.inputs, self.ds.sources).split())
-        self.assertNotIn("Phase", line)
         self.assertIn("excluded from capex and shown as a memo line", t)
         self.assertIn("tornado on the Sensitivity sheet", t)
 

@@ -58,6 +58,21 @@ SOURCES = (
            "be shared with attribution (\"NGFS Phase 5 Scenario Explorer, "
            "hosted by IIASA\", (c) NGFS Phase 5 Scenario Explorer), a "
            "statement that values were modified, and no implied endorsement"),
+    Source("Src_ECBProj", "European Central Bank",
+           "Eurosystem staff macroeconomic projections for the euro area, "
+           "December 2026: technical assumptions on allowance prices, and "
+           "HICP inflation",
+           "https://www.ecb.europa.eu/press/projections/html/"
+           "ecb.projections202612_eurosystemstaff~871a29237f.en.html",
+           "December 2026", _D, "Terms not read; figures cited with source"),
+    Source("Src_SWD2026_616", "European Commission",
+           "Commission Staff Working Document SWD(2026) 616 final, impact "
+           "assessment for the revision of the EU ETS, Parts 3 and 4",
+           "https://climate.ec.europa.eu/document/download/"
+           "42652813-1d08-4a09-8194-80a35592e816_en"
+           "?filename=swd_2026_616_part_4_en.pdf",
+           "17 July 2026", _D,
+           "European Commission document; reuse with source acknowledged"),
 )  # type: Tuple[Source, ...]
 
 def _legal(id_, desc, val, unit, art, rationale, src="Src_ETSDirective",
@@ -167,7 +182,8 @@ _NGFS_NOTE = ("Read by script from the IIASA scenario database: NGFS Phase V, "
               "NGFS Phase V")
 _NGFS_RAT = ("%s scenario = NGFS %s; one model for all three scenarios, "
              "with its own EU region (EU 28, that is with the United "
-             "Kingdom). NGFS carbon prices are model shadow prices "
+             "Kingdom); the country row for Belgium in the NGFS database "
+             "holds the same prices. NGFS carbon prices are model shadow prices "
              "(marginal abatement costs), not market prices. Converted to EUR "
              "2025 on the Carbon sheet by the 2010 average USD per EUR rate, "
              "then euro-area HICP 2025/2010, and interpolated to annual "
@@ -217,4 +233,71 @@ INPUTS = INPUTS + (
            "First NGFS point before the 2026 timeline start; anchors the "
            "2026-2029 interpolation", _NGFS_NOTE),
     _CP[0], _NDC[0], _NZ50[0], _CP[1], _NDC[1], _NZ50[1],
+)
+
+# --- other published prices: a cross-check on Notes, not used in a scenario
+_CUR = PriceBasis("EUR", 0, "nominal")
+_CROSS_RAT = ("Used only for the price cross-check on Notes (computed at "
+              "build), not in a scenario. ")
+_CROSS_NGFS = ("Read by script from the IIASA scenario database: NGFS Phase V, "
+               "scenario Nationally Determined Contributions (NDCs), variable "
+               "Price|Carbon, %s; see docs/DATA_LOG.md, NGFS Phase V")
+_GCAM = _CROSS_NGFS % "model GCAM 6.0 NGFS, region EU-15"
+_MESS = _CROSS_NGFS % ("model MESSAGEix-GLOBIOM 2.0-M-R12-NGFS, region Western "
+                       "Europe")
+
+
+def _cross_y0(id_, model, val, note):
+    return scalar(id_, _SEC, "Cross-check: NDCs in the model %s, 2025" % model,
+                  val, _NGFS_UNIT, "Const_None", _NGFS_UNIT, _NGFS_BASIS,
+                  "Src_NGFSPhaseV", _S, _CROSS_RAT + "Same scenario as "
+                  "Central, other model", note)
+
+
+def _cross(id_, desc, pts, unit, conv, model_unit, basis, src, rat, note):
+    return series(id_, _SEC, "Cross-check: " + desc, pts, unit, conv,
+                  model_unit, basis, src, _S, _CROSS_RAT + rat, note)
+
+
+INPUTS = INPUTS + (
+    _cross_y0("Cross_GCAM_Y0", "GCAM", 8.13581919900001, _GCAM),
+    _cross("Cross_GCAM_NDC", "NDCs in the model GCAM, 2030 and 2035",
+           ((2030, 56.7923920609091), (2035, 61.9230143618182)), _NGFS_UNIT,
+           "Const_None", _NGFS_UNIT, _NGFS_BASIS, "Src_NGFSPhaseV",
+           "Same scenario as Central, other model", _GCAM),
+    _cross_y0("Cross_MESSAGE_Y0", "MESSAGEix-GLOBIOM", 0.0, _MESS),
+    _cross("Cross_MESSAGE_NDC",
+           "NDCs in the model MESSAGEix-GLOBIOM, 2030 and 2035",
+           ((2030, 52.2669122986155), (2035, 56.509289420143)), _NGFS_UNIT,
+           "Const_None", _NGFS_UNIT, _NGFS_BASIS, "Src_NGFSPhaseV",
+           "Same scenario as Central, other model", _MESS),
+    _cross("Cross_ECB_ETS1", "EU ETS allowance price assumed by ECB staff",
+           ((2026, 79.7), (2027, 86.6), (2028, 89.6), (2029, 92.9)),
+           "EUR/tCO2", "Const_None", "EUR/tCO2", _CUR, "Src_ECBProj",
+           "Deflated with Cross_ECB_HICP",
+           "Table of technical assumptions, row \"EU Emissions Trading System "
+           "1 (ETS1) allowances (EUR/tonne of CO2)\""),
+    _cross("Cross_ECB_ETS2", "ETS2 allowance price assumed by ECB staff",
+           ((2028, 55.1), (2029, 62.0)),
+           "EUR/tCO2", "Const_None", "EUR/tCO2", _CUR, "Src_ECBProj",
+           "The value for 2028 is that of the Commission's autumn forecast. "
+           "Held at the 2029 level afterwards, because no official value for "
+           "later years was found",
+           "Table of technical assumptions, row \"EU Emissions Trading System "
+           "2 (ETS2) allowances (EUR/tonne of CO2)\""),
+    _cross("Cross_ECB_HICP", "euro-area HICP inflation projected by ECB staff",
+           ((2026, 3.1), (2027, 3.1), (2028, 2.3), (2029, 2.0)),
+           "per cent", "Const_PctToFrac", "%", NA, "Src_ECBProj",
+           "Turns the two ECB price rows into EUR 2025",
+           "Inflation table, row HICP"),
+    _cross("Cross_EC_ETS1", "EU ETS price used by Commission staff, 2030 and "
+           "2035", ((2030, 110), (2035, 140)),
+           "EUR/tCO2", "Const_None", "EUR/tCO2", PriceBasis("EUR", 2023, "real"),
+           "Src_SWD2026_616",
+           "The document gives no price year for these two values. They are "
+           "read as EUR 2023, the price year it states for its average of "
+           "2031 to 2040 (EUR 150)",
+           "Part 4, PDF page 82: \"assuming a carbon price of EUR 110 per "
+           "tonne CO2e in 2030\"; Part 3, PDF page 247: \"increasing up to "
+           "EUR 140 by 2035\""),
 )

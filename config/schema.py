@@ -41,6 +41,8 @@ class PriceBasis:
     def label(self):
         if self.currency == "n/a":
             return "n/a (non-monetary)"
+        if self.year == 0:  # a series in the prices of each of its years
+            return "%s, prices of each year" % self.currency
         return "%s %s %s" % (self.currency, self.year, self.real_nominal)
 
 

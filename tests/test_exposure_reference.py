@@ -1,6 +1,7 @@
 """Tests for the independent exposure reference (plan 04-03)."""
 import unittest
 
+from checkmodel import exposure_reference as exr
 from checkmodel.baseline_reference import compute_baseline, model_values
 from checkmodel.exposure_reference import (STATES, ExposureResult,
                                            ScenarioExposure, all_states,
@@ -315,6 +316,43 @@ class MagnitudeTests(unittest.TestCase):
             s = r.scen[k]
             self.assertAlmostEqual(s.disc["total_bau"], b, delta=2, msg=k)
             self.assertAlmostEqual(s.disc["total_with"], w, delta=2, msg=k)
+
+
+class PriceCrossCheckTests(unittest.TestCase):
+    """Cost of not acting with other published prices (a text on Notes)."""
+
+    def test_official_paths_by_hand(self):
+        one, two = exr.official_price_paths(INPUTS)
+        defl = 1.031 * 1.031 * 1.023
+        self.assertAlmostEqual(one[0], 79.7 / 1.031, places=9)
+        self.assertAlmostEqual(one[2], 89.6 / defl, places=9)
+        self.assertAlmostEqual(two[2], 55.1 / defl, places=9)
+        self.assertAlmostEqual(two[9], 62.0 / (defl * 1.02), places=9)
+        self.assertEqual(two[:2], (0.0, 0.0))
+        k = 128.75 / 123.15
+        self.assertAlmostEqual(one[4], 110 * k, places=9)
+        self.assertAlmostEqual(one[7], 128 * k, places=9)
+        self.assertAlmostEqual(one[9], 140 * k, places=9)
+
+    def test_values_recomputed_outside_the_project(self):
+        want = {"Off": (("GCAM", 2161588, 599683),
+                        ("MESSAGEix-GLOBIOM", 1771800, 574308),
+                        ("official", 4229576, 390489)),
+                "On": (("GCAM", 2837429, 661169),
+                       ("MESSAGEix-GLOBIOM", 2391748, 626661),
+                       ("official", 8068039, 1050021))}
+        for state, rows in want.items():
+            got = exr.price_cross_check(INPUTS, state)
+            for (a, b, c), (x, y, z) in zip(got, rows):
+                self.assertEqual(a, x)
+                self.assertAlmostEqual(b, y, delta=2, msg=(state, a))
+                self.assertAlmostEqual(c, z, delta=2, msg=(state, a))
+
+    def test_scenarios_do_not_use_the_cross_check_inputs(self):
+        ov = tuple(r for r in INPUTS if not r.id.startswith("Cross_"))
+        a = exr.compute_exposure(ov, "Market-based", "Central", "Off")
+        b = exr.compute_exposure(INPUTS, "Market-based", "Central", "Off")
+        self.assertEqual(a.scen["NDC"].cum, b.scen["NDC"].cum)
 
 
 if __name__ == "__main__":

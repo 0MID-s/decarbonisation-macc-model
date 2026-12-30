@@ -357,6 +357,8 @@ The other two models of the same phase give far lower prices for the NDCs scenar
 | GCAM 6.0 NGFS, EU-15 (run 114) | 8.13581919900001 | 56.7923920609091 | 61.9230143618182 | 84.0586935910909 | 90.785555433 | 95.8115394982636 | 102.162720720927 |
 | MESSAGEix-GLOBIOM 2.0-M-R12-NGFS, Western Europe (run 121) | 0.0 | 52.2669122986155 | 56.509289420143 | 60.7516665416704 | 64.9940436631979 | 69.2364207847254 | 73.4787979062528 |
 
+The NGFS database also has country rows made by downscaling. In the NDCs scenario the row for Belgium equals the region used here in each of the three models (2030: 203.73, 56.79 and 52.27).
+
 Licence: NGFS Phase 5 Scenario Explorer licence, adapted from CC BY 4.0 (https://data.ene.iiasa.ac.at/ngfs/#/license). The clauses quoted here were copied from that page on 2026-10-19: users may "reproduce and Share parts of the Licensed Material, as long as this does not constitute a reproduction of a substantial portion of the Licensed Material". IIASA's record of the data set (https://pure.iiasa.ac.at/20281, opened 2026-12-30) says the licence "permits use of the scenario ensemble for scientific research and commercial use, but restricts redistribution of substantial parts of the data". The seven-point series above are a small extract; the download itself is not in the repository.
 
 ## Src_Damodaran
@@ -536,8 +538,26 @@ Evidence for the Phase 4 inputs in `config/inputs_exposure.py`. Retrieved or che
 
 ### Searched, not found
 
-- Official Commission ETS2 price projection: none found (the Commission ETS2 page carries only the EUR 45, 2020-prices stability threshold); no cross-check row (D-03). ETS2 follows the same market-anchored convergence logic as ETS1.
+- An official ETS2 price for the years after 2029: none found. Official values for 2028 and 2029 are in "Price cross-check" below.
 - Belgian/CWE price-setting share of gas plants: not found from ACER, Elia, Ember or JRC. The model therefore uses the Commission factor (Pass_MEF) as an upper bound.
+
+### Price cross-check (Cross_* inputs, added in version 1.1.0)
+
+The Central scenario rests on one model. These published prices show how much the cost of not acting depends on that choice. They feed the section "Price cross-check" on Notes, not a scenario.
+
+| Input | Values | Source and place |
+|---|---|---|
+| Cross_GCAM_Y0, Cross_GCAM_NDC | 8.14 (2025); 56.79 (2030); 61.92 (2035) US$2010 | NGFS Phase V, NDCs, GCAM 6.0 NGFS, region EU-15 (see NGFS Phase V) |
+| Cross_MESSAGE_Y0, Cross_MESSAGE_NDC | 0.00 (2025); 52.27 (2030); 56.51 (2035) US$2010 | NGFS Phase V, NDCs, MESSAGEix-GLOBIOM, region Western Europe (see NGFS Phase V) |
+| Cross_ECB_ETS1 | 79.7; 86.6; 89.6; 92.9 EUR/t for 2026 to 2029 | ECB staff projections, December 2026, technical assumptions |
+| Cross_ECB_ETS2 | 55.1; 62.0 EUR/t for 2028 and 2029 | Same table. A note says that the 2028 value is the Commission's assumption in its autumn forecast of 2026 and that the 2029 value is the price "that would trigger the release of additional allowances" |
+| Cross_ECB_HICP | 3.1; 3.1; 2.3; 2.0% for 2026 to 2029 | Same publication, inflation table |
+| Cross_EC_ETS1 | 110 EUR/t (2030); 140 EUR/t (2035) | SWD(2026) 616 final. Part 4, PDF page 82: "assuming a carbon price of EUR 110 per tonne CO2e in 2030". Part 3, PDF page 247: "This price is assumed to be increasing up to EUR 140 by 2035" |
+
+- ECB page: https://www.ecb.europa.eu/press/projections/html/ecb.projections202612_eurosystemstaff~871a29237f.en.html, read 2026-12-29, sha256 `53a6f7785bdb9667bb3f5b54ad33c842d78b07ffa1b210d98e0a4d359137e478`.
+- SWD(2026) 616 final of 17 July 2026, impact assessment for the revision of the EU ETS (a proposal, not law), read 2026-12-29: [Part 3](https://climate.ec.europa.eu/document/download/63c0103a-6b5f-4151-b117-b3c4b35b5d0e_en?filename=swd_2026_616_part_3_en.pdf), sha256 `aeee7ba34c95215a4bc8732e25c6dc633f2267e30b5613b8c06a1f71566ffe6a`; [Part 4](https://climate.ec.europa.eu/document/download/42652813-1d08-4a09-8194-80a35592e816_en?filename=swd_2026_616_part_4_en.pdf), sha256 `6a88d76461a00a82173950b533eb38185740a9a374b1d81b767eb5dd80a79ea9`.
+- Price year of the 110 and 140: not stated. Table 22 of Part 4 gives the average of 2031 to 2040 (150) in "Eur23/tCO2", so 2023 is used for all.
+- The same Part 4 (PDF page 32) says on carbon costs in power prices: "Applying a marginal emissions factor could reduce ICC by 58% over the 2030-2040 period due to the expected increased contribution of non-fossil sources in setting electricity prices." ICC is the compensation of indirect carbon costs. The model holds its factor flat, so the electricity part of the exposure is an upper bound.
 
 ### Literature cited as text
 

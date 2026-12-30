@@ -14,12 +14,6 @@ from xl.styles import SheetKind
 
 LAST_COL = 8
 WRAP = 130
-PROJ_PREFIX = "Carbon_ETS2_Proj_"
-NO_PROJECTION = (
-    "ETS2 price projection: Not captured: no official projection located on "
-    "allowlisted sources (see RESEARCH 3.11). Carbon prices are applied to "
-    "each exposure channel on the Exposure sheet (D-30).")
-
 ABOUT = (
     "Every number on the Inputs sheet is either sourced to a cited real-world "
     "dataset or labelled as an analyst assumption with its rationale.",
@@ -212,7 +206,10 @@ EXPOSURE_LIMITATIONS = (
     "and it is held flat after 2030. PTR 1.0 is the upper end of the "
     "literature (Fabra and Reguant 2014; Sijm et al. 2006); the range 0.6 "
     "to 1.0 is tested. Both choices make the electricity part of the "
-    "carbon cost an upper bound.",
+    "carbon cost an upper bound. Commission staff expect that a marginal "
+    "factor would lower the compensation of carbon costs in power prices by "
+    "58% over 2030-2040, because plants without fossil fuel set the price "
+    "more often (SWD(2026) 616, Part 4).",
     "Industrial retail tariffs are assumed to pass the wholesale carbon "
     "change through one-for-one on top of a flat real tariff, a "
     "simplification.",
@@ -222,8 +219,9 @@ EXPOSURE_LIMITATIONS = (
     "(LHV) basis.",
     "Carbon costs that a heat supplier passes on are not modelled, which "
     "understates the exposure slightly.",
-    "Central reaches the NGFS price by 2030, a steep 2028-2030 rise above "
-    "market forecasts; change the convergence years to test.",
+    "Central reaches the NGFS price by 2030, a steep rise from 2028 that is "
+    "far above official EU price assumptions (see Price cross-check); change "
+    "the convergence years to test.",
     "ETS2 prices are not lowered for the extra allowances that the law "
     "releases once the price passes the threshold (Carbon_ETS2_StabPrice, "
     "until 2029). Central passes it in 2029. No price floor is modelled.",
@@ -325,6 +323,42 @@ def python_verified_note(inputs):
             _eur(o["hp_share_low"]), _eur(o["hp_share_high"]), hs, hs))
 
 
+CROSS_TITLE = "Price cross-check"
+
+
+def price_cross_check_paras(inputs):
+    """Cost of not acting with other published prices, computed in Python at
+    build time (text, not formulas)."""
+    from checkmodel.exposure_reference import (compute_exposure,
+                                               price_cross_check)
+    c = compute_exposure(inputs, "Market-based", "Central",
+                         "Off").scen["NDC"].cum
+    x = {k: (bau, av) for k, bau, av in price_cross_check(inputs)}
+
+    def e(v):
+        return "EUR %s" % format(round(v), ",")
+    g, m, o = x["GCAM"], x["MESSAGEix-GLOBIOM"], x["official"]
+    return (
+        "Central is one NGFS scenario (Nationally Determined Contributions, "
+        "NDCs) in one model (REMIND-MAgPIE). It is not a forecast: an NGFS "
+        "price is what a model needs to reach an emissions path. The cost of "
+        "not acting depends heavily on that choice.",
+        "Computed at build for the default inputs, not a live cell: over the "
+        "exposure window, undiscounted and with Direct EU ETS off, the cost "
+        "of not acting is %s on the Central path. The same NGFS scenario "
+        "gives %s in the model GCAM and %s in MESSAGEix-GLOBIOM. Official EU "
+        "price assumptions give %s. The measures avoid %s, %s, %s and %s of "
+        "these amounts." % (e(c["total_bau"]), e(g[0]), e(m[0]), e(o[0]),
+                            e(c["avoided"]), e(g[1]), e(m[1]), e(o[1])),
+        "Official assumptions: for EU ETS the ECB staff projections of "
+        "December 2026 up to 2029, deflated with the inflation of the same "
+        "projections, then the values that Commission staff used for 2030 "
+        "and 2035 (SWD(2026) 616). For ETS2 the ECB staff values for 2028 "
+        "and 2029, then the same level, because no official value for later "
+        "years was found. The inputs are the Cross_ rows on Inputs.",
+    )
+
+
 EXCLUSIONS = (
     "Scope 3 is excluded: no official sector-level Scope 3 intensity for "
     "Belgian chemicals was found and no synthetic figure is used (D-13).",
@@ -358,19 +392,6 @@ class _N(object):
             self.r += 1
             self.cells.text(self.ws, self.r, LABEL_COL, ln,
                             self.styles.get("label"))
-
-
-def ets2_projection_line(inputs, sources):
-    ids = [r.id for r in inputs if r.id.startswith(PROJ_PREFIX)]
-    if not ids:
-        return NO_PROJECTION
-    ds = ""
-    for s in sources:
-        if s.id == "Src_ETS2Projection":
-            ds = s.dataset
-    return ("Official ETS2 price projection captured as data: "
-            + ", ".join(ids) + " (" + ds + "); it is not used in the model "
-            "calculations (D-30).")
 
 
 def carbon_notes(sources):
@@ -417,7 +438,6 @@ def build_notes(wb, styles, cells, dataset, cfg):
     for t in EXCLUSIONS:
         n.para(t)
     n.section("Carbon price notes")
-    n.para(ets2_projection_line(dataset.inputs, dataset.sources))
     if not dataset.synthetic:
         for t in carbon_notes(dataset.sources):
             n.para(t)
@@ -438,6 +458,9 @@ def build_notes(wb, styles, cells, dataset, cfg):
         for t in EXPOSURE_LIMITATIONS:
             n.para(t)
         n.para(python_verified_note(dataset.inputs))
+        n.section(CROSS_TITLE)
+        for t in price_cross_check_paras(dataset.inputs):
+            n.para(t)
         n.section("Method choices")
         for t in METHOD_CHOICES:
             n.para(t)
