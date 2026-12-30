@@ -69,8 +69,8 @@ def _selector_band(ws, styles, cells, state=("Market-based", "Central"),
          "Default Central; drives the carbon value and MACC reference line"),
         (8, "Sel_Basis", "Emissions basis for Scope 2 electricity "
          "(GHG Protocol Scope 2 Guidance)", state[0], "=List_Basis",
-         "Select basis", "Default Market-based (CSRD/ESRS headline basis); "
-         "location-based is one click away"),
+         "Select basis", "Default Market-based. Both bases have to be "
+         "reported; the Dashboard shows the other one beside it"),
         (9, "Sel_DirectETS", "Direct EU ETS1 on stationary fuels (default "
          "Off: average fuel load about 3 MW is far below the 20 MW rated "
          "thermal input threshold of Directive 2003/87/EC Annex I; see the "

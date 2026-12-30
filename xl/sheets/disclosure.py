@@ -5,8 +5,8 @@ text, =Name links to existing outputs and internal links. Requirements are
 paraphrased (D-04); every row carries a strength and a verification status.
 """
 from checkmodel.outputs_reference import linked_value
-from config.disclosure import (CORRECTIONS, DISCLOSURE_ROWS, NONE, FLAG_1563,
-                               OUTPUT_UNITS, STD_REFS, STRENGTHS, value_name)
+from config.disclosure import (DISCLOSURE_ROWS, NONE, NUMBERING, OUTPUT_UNITS,
+                               STD_REFS, STRENGTHS, value_name)
 from config.security import host_allowed
 from xl.layout import setup_sheet
 from xl.selector import direct_ets_state, selector_state
@@ -31,14 +31,17 @@ KEY_LINES = (
     "Supports: the model gives inputs or partial evidence that a reporter "
     "would build on, but not the disclosure itself.",
     "Not covered: the model deliberately does not address this requirement.",
+    "A firm of this size has no duty to report: Directive (EU) 2026/470 "
+    "limits it to undertakings above EUR 450 million net turnover and 1,000 "
+    "employees. The map shows what the model could feed into a report.",
     "Maison Veritas is a representative firm built from sector averages, so "
     "most company-specific disclosures can only be Supported.",
     "The Value column shows the first single-cell output named; ranges are "
     "reached through the link.",
 )
-CORRECTIONS_HEAD = ("Hypothesis", "Official finding", "Action")
+NUMBERING_HEAD = ("Topic", "First set (2023/2772)", "Revised (2026/1563)")
 LINE_H = 12.75
-CORR_COLS = (4, 8, 9)
+NUM_COLS = (4, 8, 9)
 
 
 def _height(pairs):
@@ -155,22 +158,19 @@ def build_disclosure(wb, styles, cells, dataset, cfg):
         ws.set_row(r, _height([(ref.ref_id, 1), (ref.publisher, 2),
                                (ref.title, 4), (ref.edition, 5),
                                (ref.status_note, 8), (ref.licence_note, 9)]))
-    r += 1
-    cells.text(ws, r, 1, "Flag on the revised ESRS legal basis: " + FLAG_1563
-               + ". Cited as Commission Delegated Regulation (EU) 2026/1563.",
-               lbl)
 
-    # --- corrections to the working hypotheses
+    # --- numbering of the two versions of ESRS E1
     r += 2
-    cells.text(ws, r, 1, "Corrections to working hypotheses", sec)
+    cells.text(ws, r, 1, "ESRS E1 numbering: the same number means different "
+               "topics in the two versions", sec)
     for c in range(2, LAST_COL + 1):
         cells.blank(ws, r, c, sec)
     r += 1
-    for h, c in zip(CORRECTIONS_HEAD, CORR_COLS):
+    for h, c in zip(NUMBERING_HEAD, NUM_COLS):
         cells.text(ws, r, c, h, hdr)
-    for vals in CORRECTIONS:
+    for vals in NUMBERING:
         r += 1
-        for v, c in zip(vals, CORR_COLS):
+        for v, c in zip(vals, NUM_COLS):
             cells.text(ws, r, c, v, txt)
-        ws.set_row(r, _height(list(zip(vals, CORR_COLS))))
+        ws.set_row(r, _height(list(zip(vals, NUM_COLS))))
     return {"header_row": hdr_row, "first_row": first, "last_row": last}

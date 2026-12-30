@@ -1,27 +1,21 @@
-"""Disclosure mapping data (plan 05-06, D-01 to D-06).
+"""Disclosure mapping data.
 
 Static text only: which model outputs support which IFRS S2 paragraph or
-revised ESRS E1 disclosure requirement, how strongly, and how the reference was
-verified. Stdlib only; imported by xl.sheets.disclosure and the tests, never
+revised ESRS E1 disclosure requirement, how strongly, and where the reference
+was read. Stdlib only; imported by xl.sheets.disclosure and the tests, never
 importing them.
 
-Requirements are paraphrases (no quotation, at most 160 characters; D-04).
-Strengths are analyst classifications (RESEARCH A1), not claims of compliance.
-Set 1 equivalents show the disclosure requirement and its verified paragraph
-range only; sub-paragraph letters were not read and are left out.
+Requirements are paraphrases (no quotation, at most 160 characters).
+Strengths are analyst classifications, not claims of compliance. The first-set
+equivalents show the disclosure requirement and its paragraph range.
 """
 from dataclasses import dataclass
 from typing import Dict, Tuple
 
 STRENGTHS = ("Direct", "Supports", "Not covered")
-STATUSES = ("Verified", "Verified (amendment summary only)",
-            "Partly verified, flagged", "Reference not verified", "n/a")
+STATUSES = ("Verified", "Verified (amendment summary only)", "n/a")
 
 NONE = "\u2013"  # en dash: no value (a plain hyphen is a formula prefix)
-
-FLAG_1563 = ("OJ number checked via EUR-Lex listing and two secondary "
-             "sources; EUR-Lex page not machine-readable")
-
 
 @dataclass(frozen=True)
 class DisclosureRow:
@@ -49,15 +43,16 @@ class StdRef:
     status_note: str
 
 
+_EU = "EU legal text; reuse with source acknowledged"
 STD_REFS = {
     "Std_IFRS_S2": StdRef(
         "Std_IFRS_S2", "IFRS Foundation (ISSB)",
         "IFRS S2 Climate-related Disclosures (HTML text)",
         "https://www.ifrs.org/content/dam/ifrs/publications/html-standards-"
         "issb/english/2023/issued/issbs2.html",
-        "June 2023 issued text", "2026-10-25",
+        "June 2023 issued text", "2026-12-30",
         "IFRS Foundation copyright; requirements paraphrased",
-        "Open HTML page read in full on the stated date; no login needed"),
+        "Open HTML page read; no login needed"),
     "Std_IFRS_S2_Amend2025": StdRef(
         "Std_IFRS_S2_Amend2025", "IFRS Foundation (ISSB)",
         "ISSB issues targeted amendments to IFRS S2 (news item)",
@@ -68,40 +63,39 @@ STD_REFS = {
         "Amendment text behind login, not read; summary lists four relief "
         "items, none on 29(a)(v), 29(e), 29(f)"),
     "Std_ESRS_Rev2026": StdRef(
-        "Std_ESRS_Rev2026", "EFRAG",
-        "Revised ESRS E1 Climate change, delegated-act view "
-        "(Knowledge Hub)",
-        "https://knowledgehub.efrag.org/eng/interactive/simplified-esrs/"
-        "esrs-e1/delegated-act",
-        "Commission Delegated Regulation (EU) 2026/1563 of 3 July 2026, "
-        "OJ 21 Sep 2026", "2026-10-25",
-        "EFRAG Knowledge Hub free plan; requirements paraphrased",
-        FLAG_1563),
+        "Std_ESRS_Rev2026", "European Commission (Official Journal)",
+        "ESRS E1 Climate change as revised: Commission Delegated Regulation "
+        "(EU) 2026/1563 of 3 July 2026",
+        "https://data.europa.eu/eli/reg_del/2026/1563/oj",
+        "OJ L, 2026/1563, 21.9.2026; in force since 10 November 2026",
+        "2026-12-29", _EU,
+        "Applies to financial years from 1 January 2027, by choice for 2026. "
+        "Official Journal text read; every paragraph number in the table "
+        "was checked against it"),
     "Std_ESRS_Set1": StdRef(
-        "Std_ESRS_Set1", "EFRAG",
-        "ESRS Set 1 E1 Climate change (Knowledge Hub)",
-        "https://knowledgehub.efrag.org/eng/interactive/esrs-set-1/"
-        "esrs-e1-climate-change/2025-11-10-quick-fix/objective",
-        "Delegated Regulation (EU) 2023/2772, quick fix of 10 Nov 2025 "
-        "(label in URL)", "2026-10-25",
-        "EFRAG Knowledge Hub free plan; requirements paraphrased",
-        "Hub rendering read; the regulation itself was not readable on "
-        "EUR-Lex"),
-    "Std_EC_Adoption": StdRef(
-        "Std_EC_Adoption", "European Commission",
-        "Commission adopts revised sustainability reporting standards",
-        "https://finance.ec.europa.eu/news/commission-adopts-revised-"
-        "sustainability-reporting-standards-2026-07-03_en",
-        "3 July 2026", "2026-10-25",
-        "European Commission reuse policy",
-        "Press page read directly; confirms adoption date, not the OJ number"),
-    "Std_EURLex_1563": StdRef(
-        "Std_EURLex_1563", "Publications Office of the EU (EUR-Lex)",
-        "Commission Delegated Regulation (EU) 2026/1563 (ELI link)",
-        "https://eur-lex.europa.eu/eli/reg_del/2026/1563/oj",
-        "OJ 21 Sep 2026", "2026-10-25",
-        "EU legal text, reuse per Commission decision",
-        FLAG_1563),
+        "Std_ESRS_Set1", "European Commission (Official Journal)",
+        "ESRS E1 Climate change, first set: Commission Delegated Regulation "
+        "(EU) 2023/2772 of 31 July 2023",
+        "https://data.europa.eu/eli/reg_del/2023/2772/oj",
+        "OJ L, 2023/2772, 22.12.2023", "2026-12-30", _EU,
+        "Official Journal text read for the paragraph ranges"),
+    "Std_Dir2026_470": StdRef(
+        "Std_Dir2026_470", "European Parliament and Council",
+        "Directive (EU) 2026/470 of 24 February 2026 as regards certain "
+        "corporate sustainability reporting requirements",
+        "https://data.europa.eu/eli/dir/2026/470/oj",
+        "OJ L, 2026/470, 26.2.2026", "2026-12-30", _EU,
+        "Limits the duty to report to undertakings above EUR 450 million "
+        "net turnover and 1,000 employees"),
+    "Std_GHGP_Scope2": StdRef(
+        "Std_GHGP_Scope2", "Greenhouse Gas Protocol (WRI and WBCSD)",
+        "GHG Protocol Scope 2 Guidance",
+        "https://ghgprotocol.org/sites/default/files/2023-03/"
+        "Scope%202%20Guidance.pdf",
+        "2015", "2026-12-30",
+        "World Resources Institute copyright; paraphrased",
+        "Section 1.5.1 asks firms in markets with contractual instruments to "
+        "report Scope 2 twice, location-based and market-based"),
 }  # type: Dict[str, StdRef]
 
 # Single-cell defined names the Value column can show -> number-format role.
@@ -131,14 +125,9 @@ def _s2(ref, set1, req, names, strength, gap, status="Verified",
 
 
 def _es(ref, set1, req, names, strength, gap):
-    # WR-04: the paragraph content was read, but the legal-basis reference
-    # (2026/1563) carries FLAG_1563, so the row status is never stronger
-    # than its source's status.
     return DisclosureRow("ESRS E1 (rev.)", ref, set1, req, tuple(names),
-                         strength, gap, "Partly verified, flagged",
-                         "paragraph content read on the EFRAG Knowledge Hub "
-                         "rendering of the adopted text; regulation number "
-                         "flagged (see Std_ESRS_Rev2026)",
+                         strength, gap, "Verified",
+                         "paragraph read in the Official Journal text",
                          "Std_ESRS_Rev2026")
 
 
@@ -210,13 +199,13 @@ DISCLOSURE_ROWS = (
         ("BL_S2_LB", "BL_S2_MB", "M_RC_AvgtSel"), "Direct",
         "Strongest fit: the basis selector exists for this paragraph", _V,
         _AMEND),
-    _s2("29(b)", "E1-9 (64-69)", "Amount and share of assets or activities "
+    _s2("29(b)", "E1-9 (64-70)", "Amount and share of assets or activities "
         "exposed to transition risk", ("Expo_CumBAU_Sel",), "Supports",
         "Gives cost exposure, not the asset or revenue share asked for"),
-    _s2("29(c)", "E1-9 (64-69)", "Amount and share of assets or activities "
+    _s2("29(c)", "E1-9 (64-70)", "Amount and share of assets or activities "
         "exposed to physical risk", (), "Not covered",
         "Deliberate restraint: no physical risk analysis"),
-    _s2("29(d)", "E1-9 (64-69)", "Amount and share of assets or activities "
+    _s2("29(d)", "E1-9 (64-70)", "Amount and share of assets or activities "
         "aligned with climate opportunities", ("M_Portfolio_NPV",),
         "Supports", "NPV of measures, not an asset or revenue share"),
     _s2("29(e)", "E1-1 (14-17)", "Capital expenditure, financing or "
@@ -236,12 +225,9 @@ DISCLOSURE_ROWS = (
     _s2("33-36", "E1-4 (30-34)", "Climate targets: metric, scope, period and "
         "base year, including any Scope 3 targets", (), "Not covered",
         "The model sets no targets, so Scope 3 targets are also absent"),
-    _s2("6 (governance)", NONE, "Governance bodies "
-        "overseeing climate-related risks and opportunities", (),
-        "Not covered", "Governance is outside the model",
-        "Reference not verified",
-        "Paragraph number is an analyst recollection; it was not in the list "
-        "of paragraphs read on the IFRS page, so treat as unconfirmed"),
+    _s2("6(a)-(b)", NONE, "Governance body and management roles "
+        "in overseeing climate-related risks and opportunities", (),
+        "Not covered", "Governance is outside the model"),
     # ---- revised ESRS E1 -------------------------------------------------
     _es("E1-1 paras 11-13", "E1-1 (14-17)", "Transition plan: decarbonisation "
         "levers, key actions, investments and funding, assumptions",
@@ -286,14 +272,14 @@ DISCLOSURE_ROWS = (
     _es("E1-10 para 37(b)", "E1-8 (62-63)", "Average carbon price per tonne "
         "for each internal pricing scheme", ("Carbon_ICP_Level",), "Direct",
         "One scheme: a shadow price"),
-    _es("E1-11 paras 39-40", "E1-9 (64-69)", "Carrying amount and share of "
+    _es("E1-11 paras 39-40", "E1-9 (64-70)", "Carrying amount and share of "
         "assets and net revenue at material physical or transition risk", (),
         "Not covered", "Needs balance-sheet and revenue data a sector-average "
         "firm lacks; carbon cost is shown instead (see S2 15(b))"),
-    _es("E1-11 para 41", "E1-9 (64-69)", "Methodology, scope, assumptions "
+    _es("E1-11 para 41", "E1-9 (64-70)", "Methodology, scope, assumptions "
         "and limits of the financial-effects quantification",
         ("Sens_Grid",), "Supports", "Method on Notes; ranges on Sensitivity"),
-    _es("E1-11 para 42", "E1-9 (64-69)", "Assets or revenue related to "
+    _es("E1-11 para 42", "E1-9 (64-70)", "Assets or revenue related to "
         "climate opportunities", ("M_Portfolio_NPV",), "Supports",
         "NPV, not an asset or revenue amount"),
     # ---- assurance ---------------------------------------------------------
@@ -315,26 +301,18 @@ def value_names():
     return tuple(seen)
 
 
-# (hypothesis, official finding, action), recorded on Notes (D-01).
-CORRECTIONS = (
-    ("Revised E1-5 = energy",
-     "Revised E1-7 is Energy consumption and mix (paras 25-28); revised "
-     "E1-5 is Actions and resources (paras 21-22)",
-     "Use E1-7 for energy"),
-    ("Revised GHG row not yet numbered",
-     "Revised E1-8 is Gross scope 1, 2, 3 GHG emissions (paras 29-31)",
-     "Use E1-8 for GHG emissions"),
-    ("E1-8 = internal carbon price and E1-9 = financial effects",
-     "That is the Set 1 numbering; the revised numbering is E1-10 (carbon "
-     "pricing, paras 36-37) and E1-11 (financial effects, paras 38-42)",
-     "Show the revised number with the Set 1 equivalent beside it"),
-    ("Revised ESRS regulation is 2026/1560 or 2026/1563",
-     "2026/1563 is the revised ESRS; 2026/1560 is the voluntary standard "
-     "(EUR-Lex listing, two secondary sources)",
-     "Cite 2026/1563 and keep the flag: " + FLAG_1563),
-    ("Disclosure source IDs come from the Sources register (D-03)",
-     "Sources holds input provenance only; validate_provenance rejects a "
-     "source no input uses",
-     "Standards are cited in the Disclosure standards register (Std_* IDs), "
-     "not config/sources.py"),
+# Numbering of ESRS E1: (topic, first set, revised text). Shown on the
+# Disclosure sheet, because the same number stands for different topics.
+NUMBERING = (
+    ("Transition plan", "E1-1 (paras 14-17)", "E1-1 (paras 11-13)"),
+    ("Actions and resources", "E1-3 (paras 26-29)", "E1-5 (paras 21-22)"),
+    ("Targets", "E1-4 (paras 30-34)", "E1-6 (paras 23-24)"),
+    ("Energy consumption and mix", "E1-5 (paras 35-43)",
+     "E1-7 (paras 25-28)"),
+    ("Scope 1, 2 and 3 emissions", "E1-6 (paras 44-55)",
+     "E1-8 (paras 29-31)"),
+    ("Internal carbon pricing", "E1-8 (paras 62-63)",
+     "E1-10 (paras 36-37)"),
+    ("Anticipated financial effects", "E1-9 (paras 64-70)",
+     "E1-11 (paras 38-42)"),
 )  # type: Tuple[Tuple[str, str, str], ...]

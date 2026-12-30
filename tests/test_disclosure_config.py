@@ -26,16 +26,17 @@ class DisclosureConfig(unittest.TestCase):
             self.assertIn(r.strength, ("Direct", "Supports", "Not covered"), r)
             self.assertIn(r.status, d.STATUSES, r)
 
-    def test_flagged_reference_never_bare_verified(self):
-        # WR-04: a row is never more verified than its source
-        flagged = [r for r in d.DISCLOSURE_ROWS
-                   if r.ref_id in d.STD_REFS
-                   and d.STD_REFS[r.ref_id].status_note == d.FLAG_1563]
-        self.assertGreaterEqual(len(flagged), 1)
-        for r in flagged:
-            self.assertEqual(r.status, "Partly verified, flagged", r.reference)
-        self.assertIn("Partly verified, flagged",
-                      {r.status for r in d.DISCLOSURE_ROWS})
+    def test_every_reference_was_read(self):
+        """The regulation was read in the Official Journal, so no row is
+        flagged any more; only the 2025 amendments of IFRS S2 were read as a
+        summary."""
+        for r in d.DISCLOSURE_ROWS:
+            if r.standard.startswith("ESRS"):
+                self.assertEqual(r.status, "Verified", r.reference)
+                self.assertIn("Official Journal", r.status_note)
+            if r.status == "Verified (amendment summary only)":
+                self.assertTrue(r.reference.startswith("29(a)"), r.reference)
+        self.assertIn("6(a)-(b)", [r.reference for r in d.DISCLOSURE_ROWS])
 
     def test_ref_ids(self):
         for r in d.DISCLOSURE_ROWS:
@@ -45,7 +46,7 @@ class DisclosureConfig(unittest.TestCase):
                 self.assertIn(r.ref_id, d.STD_REFS, r)
         for ref in d.STD_REFS.values():
             self.assertTrue(host_allowed(ref.url), ref.url)
-            self.assertEqual(ref.retrieved, "2026-10-25")
+            self.assertRegex(ref.retrieved, r"^2026-1[02]-\d\d$")
 
     def test_required_references_present(self):
         s2 = [r.reference for r in d.DISCLOSURE_ROWS
@@ -91,18 +92,34 @@ class DisclosureConfig(unittest.TestCase):
             for n in d.value_names():
                 linked_value(n, st)
 
-    def test_legal_basis_flag(self):
+    def test_legal_basis_is_the_official_journal(self):
         ref = d.STD_REFS["Std_ESRS_Rev2026"]
-        self.assertIn("2026/1563", ref.edition)
-        self.assertIn("EUR-Lex page not machine-readable", ref.status_note)
-        self.assertIn("EUR-Lex page not machine-readable",
-                      d.STD_REFS["Std_EURLex_1563"].status_note)
+        self.assertIn("2026/1563", ref.title)
+        self.assertTrue(ref.url.startswith("https://data.europa.eu/eli/"))
+        self.assertNotIn("not machine-readable", ref.status_note)
+        self.assertIn("twice, location-based and market-based",
+                      d.STD_REFS["Std_GHGP_Scope2"].status_note)
 
-    def test_corrections(self):
-        txt = " ".join(" ".join(c) for c in d.CORRECTIONS)
-        for s in ("E1-7", "E1-8", "E1-10", "E1-11", "2026/1560", "2026/1563",
-                  "Std_"):
-            self.assertIn(s, txt)
+    def test_numbering_agrees_with_the_rows(self):
+        """Ranges in the numbering table hold the paragraphs used in the
+        rows. The last range of the first set ends at 70, not 69."""
+        first = {t[1].split(" ")[0]: t[1] for t in d.NUMBERING}
+        self.assertEqual(first["E1-9"], "E1-9 (paras 64-70)")
+        for r in d.DISCLOSURE_ROWS:
+            dr = r.set1_equivalent.split(" ")[0]
+            if dr in first:
+                self.assertEqual(r.set1_equivalent.replace("(", "(paras "),
+                                 first[dr], r.reference)
+        rev = {t[2].split(" ")[0]: [int(x) for x in t[2].split("paras ")[1]
+                                    .rstrip(")").split("-")]
+               for t in d.NUMBERING}
+        for r in d.DISCLOSURE_ROWS:
+            if not r.standard.startswith("ESRS E1"):
+                continue
+            dr, par = r.reference.split(" ")[0], r.reference.split(" ")[2]
+            if dr in rev:
+                num = int(par.split("(")[0].split("-")[0])
+                self.assertTrue(rev[dr][0] <= num <= rev[dr][1], r.reference)
 
     def test_no_e1_5_energy(self):
         for r in d.DISCLOSURE_ROWS:

@@ -4,7 +4,6 @@ Prose carries no figures that are also input values; it refers to input ids.
 Lists are generated from the dataset (transcribed inputs, ETS2 projection).
 """
 from config.build_config import EXCEL_RECORD, VERSION_LOG
-from config.disclosure import CORRECTIONS
 from config.schema import Status
 from xl.layout import LABEL_COL, setup_sheet
 from xl.sheets.carbon import (
@@ -293,13 +292,12 @@ LIMITATIONS_P5 = (
     "heat-share cases are note-only values calculated in Python at build "
     "and are not live cells.",
 )
-CORRECTIONS_TITLE = "Disclosure and Dashboard corrections"
-DASHBOARD_CORRECTION = (
-    "Dashboard wording: the cost-of-not-acting tile and the exposure-by-"
-    "scenario chart use Expo_CumBAU_Sel and the Expo_Cum* series, which are "
-    "cumulative and undiscounted; the discounted figure (Expo_DiscBAU_Sel) "
-    "is shown as a sub-line. Context decisions D-07 and D-08 called this "
-    "series discounted; the labels follow the workbook.")
+WORDING_TITLE = "Dashboard wording"
+DASHBOARD_WORDING = (
+    "The cost-of-not-acting tile and the exposure-by-scenario chart use "
+    "Expo_CumBAU_Sel and the Expo_Cum* series, which are cumulative and "
+    "undiscounted; the discounted figure (Expo_DiscBAU_Sel) is shown as a "
+    "sub-line.")
 
 
 def _eur(x):
@@ -446,16 +444,8 @@ def build_notes(wb, styles, cells, dataset, cfg):
         n.section("Limitations (Phase 5)")
         for t in LIMITATIONS_P5:
             n.para(t)
-        n.section(CORRECTIONS_TITLE)
-        n.r += 1
-        for c, h in zip((LABEL_COL, LABEL_COL + 1, LABEL_COL + 2),
-                        ("Hypothesis", "Official finding", "Action")):
-            cells.text(ws, n.r, c, h, styles.get("header"))
-        for row in CORRECTIONS:
-            n.r += 1
-            for c, t in zip((LABEL_COL, LABEL_COL + 1, LABEL_COL + 2), row):
-                cells.text(ws, n.r, c, t, styles.get("label"))
-        n.para(DASHBOARD_CORRECTION)
+        n.section(WORDING_TITLE)
+        n.para(DASHBOARD_WORDING)
     n.section("Version log")
     n.r += 1
     for c, h in zip((LABEL_COL, LABEL_COL + 1, LABEL_COL + 2),

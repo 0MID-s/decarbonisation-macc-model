@@ -150,7 +150,7 @@ class Notes(unittest.TestCase):
     def test_phase5_sections(self):
         vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]
         for h in ("Method choices", "Limitations (Phase 5)",
-                  "Disclosure and Dashboard corrections",
+                  "Dashboard wording",
                   "Excel verification record"):
             self.assertIn(h, vals)
         t = " ".join(self._text().split())
@@ -239,10 +239,15 @@ class Notes(unittest.TestCase):
                   "(EF_ResidualMB, AIB) is CO2 only"):
             self.assertIn(w, t)
 
-    def test_corrections_rendered(self):
-        from config.disclosure import CORRECTIONS
-        vals = [c.value for row in self.wb["Notes"].iter_rows() for c in row]
-        for row in CORRECTIONS:
+    def test_no_working_hypotheses(self):
+        """The ESRS numbering table stands on the Disclosure sheet only."""
+        vals = [str(c.value) for row in self.wb["Notes"].iter_rows()
+                for c in row]
+        self.assertNotIn("Hypothesis", vals)
+        vals = [c.value for row in self.wb["Disclosure"].iter_rows()
+                for c in row]
+        from config.disclosure import NUMBERING
+        for row in NUMBERING:
             for cell in row:
                 self.assertIn(cell, vals)
 

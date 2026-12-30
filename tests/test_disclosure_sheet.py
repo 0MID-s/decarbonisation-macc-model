@@ -81,8 +81,10 @@ class DisclosureSheet(unittest.TestCase):
     def test_flag_visible(self):
         text = " ".join(str(c.value) for c in self.cells)
         self.assertIn("2026/1563", text)
-        self.assertIn("EUR-Lex page not machine-readable", text)
-        self.assertIn("Reference not verified", text)
+        self.assertIn("paragraph read in the Official Journal text", text)
+        self.assertIn("no duty to report", text)
+        for old in ("Hypothesis", "not machine-readable", "not verified"):
+            self.assertNotIn(old, text)
         self.assertIn("amendment text not read", text)
 
     def test_dashboard_link(self):
