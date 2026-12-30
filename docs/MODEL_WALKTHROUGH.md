@@ -1,6 +1,6 @@
 # Maison Veritas model walkthrough
 
-This note consolidates the model into one reading. It supersedes the reading order of `docs/walkthroughs/02-real-data-baseline.md`, `03-measures-macc.md` and `04-carbon-exposure-sensitivity.md`. Those three stay unchanged as phase records. Read this one first.
+This note explains the whole model (version 1.1.0) in one reading. Three longer notes go step by step through the parts: `docs/walkthroughs/02-real-data-baseline.md`, `03-measures-macc.md` and `04-carbon-exposure-sensitivity.md`. Read this one first.
 
 It assumes you know nothing about Excel or carbon finance. Plain words come first, then the formula, then the cell or name to click. Every number quoted below is read from the workbook in its default state (Market-based, Central, direct ETS Off) and is listed in the "Figures quoted" table at the end. A test rebuilds the workbook and fails if any quoted number drifts or if an unlisted number appears. Money is in real 2025 euros.
 
@@ -30,12 +30,12 @@ The workbook answers two questions. First, which of six decarbonisation measures
 The six measures are LED lighting, variable-speed drives, rooftop solar, a renewable electricity contract, a high-temperature heat pump and fleet electrification. Each gets an NPV, IRR, payback and a levelised abatement cost, and they are ranked on a MACC.
 
 The headline results, in the default state:
-- The six measures abate `Dash_AbatedSel` = 3,219 tCO2e a year on average, which is `Dash_Share` = 39.2% of Scope 1 and 2 emissions (`BL_S12_MB` = 8,204 tCO2e).
-- On cash alone the portfolio NPV is `Dash_NPVFin` = -EUR 72,399, slightly negative. Adding the value of the avoided carbon cost lifts it to `Dash_NPVIncl` = EUR 2,519,250.
-- Doing nothing costs `Dash_CostNotActingDisc` = EUR 10,076,534 in discounted carbon cost over the window, against `Expo_DiscWith_Sel` = EUR 9,019,888 after acting. The saving is `Expo_DiscAvoided_Sel` = EUR 1,056,646.
-- The answer depends far more on which carbon price path comes true than on any technical input.
+- Market-based, the six measures abate `Dash_AbatedSel` = 2,747 tCO2e a year on average over 2027 to 2055, which is `Dash_Share` = 35.5% of Scope 1 and 2 emissions (`BL_S12_MB` = 7,732 tCO2e). The renewable electricity contract alone makes up `Dash_ContractShare` = 62.1% of that. Location-based, where the contract counts for nothing, the cut is `Dash_ShareLB` = 12.7% (`M_Total_tLB` = 1,021 tCO2e of `BL_S12_LB` = 8,012 tCO2e). Both have to be quoted together.
+- On cash alone the portfolio NPV is `Dash_NPVFin` = -EUR 286,055, so the measures cost more than they save. Adding the value of the avoided carbon cost lifts it to `Dash_NPVIncl` = EUR 1,947,767.
+- Doing nothing costs `Dash_CostNotActing` = EUR 13,058,330 in carbon cost over 2026 to 2035, undiscounted. The six measures avoid only `Dash_CostAvoided` = EUR 1,351,368 of it, about a tenth: the contract does not change the bill, and the heat pump buys more electricity. Discounted, the figures are `Dash_CostNotActingDisc` = EUR 9,229,088 without and `Expo_DiscWith_Sel` = EUR 8,287,338 with the measures.
+- The answer depends far more on which carbon price path comes true than on any technical input. Central is one NGFS scenario in one model, not a forecast. In the Low scenario the cost of not acting is almost zero (`Expo_CumBAU_CP` = EUR 7,292), in High it is `Expo_CumBAU_NZ50` = EUR 25,832,859. With official EU price assumptions it is about a third of Central (Notes, Price cross-check).
 
-Anyone can click a cell, follow it back to a cited source or an analyst assumption, and change an input to see every result update. There are no macros and no Data Tables, so it works in Excel for the web.
+Anyone can click a cell, follow it back to a cited source or an analyst assumption, and change an input to see every result update. There are no macros and no Data Tables.
 
 ## 2. Sheet-by-sheet tour
 
@@ -43,11 +43,11 @@ The tabs run in this order.
 
 - **Cover**: title, version and the master check flag (`Chk_Master`, reads OK). Contents are hyperlinked.
 - **ReadMe**: the model map and how to use the selectors, with links to trace a number.
-- **Dashboard**: the one-page answer. Tiles for the headline figures (`Dash_NPVFin`, `Dash_NPVIncl`, `Dash_AbatedSel`, `Dash_CostNotActing`), the MACC, a bridge chart and a scenario chart. Click a tile to see its formula; it links to a named result elsewhere.
+- **Dashboard**: the one-page answer. Tiles for the headline figures (`Dash_NPVFin`, `Dash_NPVIncl`, `Dash_AbatedSel`, `Dash_CostNotActing`) with the share on both Scope 2 bases and the contract's part, the MACC, a bridge chart and a scenario chart. Click a tile to see its formula; it links to a named result elsewhere.
 - **Inputs**: the only place with typed numbers. Each row has value, unit, price year, source id and status. The three yellow dropdowns are `Sel_Scenario`, `Sel_Basis` and `Sel_DirectETS`.
 - **Sources**: the register of every source: dataset, URL, edition, retrieval date, licence note.
-- **Baseline**: builds the firm. Firm value added (`BL_FirmVA`) over sector value added (`BL_SectorVA`) gives the scaling ratio `BL_RatioVA`, which shrinks sector energy use to one firm. Then it prices the energy and computes Scope 1 (`BL_Scope1` = 5,800 tCO2e) and Scope 2 on both bases (`BL_S2_LB` = 2,200 tCO2e, `BL_S2_MB` = 2,404 tCO2e).
-- **Rates**: restates money into real 2025 euros using euro-area HICP, and derives the real discount rate `Rate_DiscountReal` = 5.7%.
+- **Baseline**: builds the firm. Firm value added (`BL_FirmVA`) over sector value added (`BL_SectorVA`) gives the scaling ratio `BL_RatioVA`, which shrinks sector energy use to one firm. Then it prices the energy and computes Scope 1 (`BL_Scope1` = 5,800 tCO2e) and Scope 2 on both bases (`BL_S2_LB` = 2,212 tCO2e, `BL_S2_MB` = 1,932 tCO2e).
+- **Rates**: restates money into real 2025 euros using euro-area HICP, and derives the real discount rate `Rate_DiscountReal` = 6.2%.
 - **Carbon**: Low, Central and High price paths to 2055, plus the market anchor and ETS2 parameters.
 - **Measures**: the engine. One block per measure with cash-flow rows, discount factors, NPV, IRR, payback, abated tonnes and levelised cost.
 - **MACC**: the sorted curve, tiers and the levelised reference line.
@@ -62,7 +62,7 @@ The tabs run in this order.
 
 ### NPV
 
-What: all cash flows of a measure shrunk to today and added. The formula in words: each year's net financial cash flow times its discount factor, summed from year 0 (2026) to 2055. The factor for year n is 1 divided by (1 plus the rate) to the power n, and year 0 is not discounted. Click `M_LED_NPV` (= EUR 95,185) and trace its row on Measures. Why: it is the primary decision measure because it values size and timing together. Rate: `Rate_DiscountReal` = 5.7%.
+What: all cash flows of a measure shrunk to today and added. The formula in words: each year's net financial cash flow times its discount factor, summed from year 0 (2026) to 2055. The factor for year n is 1 divided by (1 plus the rate) to the power n, and year 0 is not discounted. Click `M_LED_NPV` (= EUR 49,256) and trace its row on Measures. Why: it is the primary decision measure because it values size and timing together. Rate: `Rate_DiscountReal` = 6.2%.
 
 ### IRR
 
@@ -74,15 +74,15 @@ Simple payback is the year the running total of undiscounted flows turns positiv
 
 ### Levelised abatement cost
 
-In words: minus the NPV divided by the present value of the abated tonnes, using the same discount factors. Click `M_LED_LevCost` (= -EUR 220 per tCO2e) and `M_HP_LevCost` (= EUR 106 per tCO2e). Why levelised: measures with different lives and profiles land on one comparable number.
+In words: minus the NPV divided by the present value of the abated tonnes, using the same discount factors. Click `M_LED_LevCost` (= -EUR 253 per tCO2e) and `M_HP_LevCost` (= EUR 100 per tCO2e). Why levelised: measures with different lives and profiles land on one comparable number.
 
 ### Break-even carbon price
 
-It is the same figure. It is the carbon price at which the measure's NPV including carbon value is exactly zero. It is closed form, so no Goal Seek is needed and it updates live. A check per measure (`M_Check_LED_BreakEven` and the others) recomputes the NPV including carbon value at that constant price from the yearly cash-flow and tonnes rows and confirms it is zero, so a wrong reference in the break-even formula would show as a failed check. Check: the heat pump pays once carbon exceeds about EUR 106 per tonne.
+It is the same figure. It is the carbon price at which the measure's NPV including carbon value is exactly zero. It is closed form, so no Goal Seek is needed and it updates live. A check per measure (`M_Check_LED_BreakEven` and the others) recomputes the NPV including carbon value at that constant price from the yearly cash-flow and tonnes rows and confirms it is zero, so a wrong reference in the break-even formula would show as a failed check. Check: the heat pump pays once carbon exceeds about EUR 100 per tonne.
 
 ### MACC widths and heights
 
-Width is abated tonnes a year on the selected basis; height is levelised cost. Measures are sorted by cost with a RANK-based helper block. The chart is a native Excel area chart on a date-style axis, so the blocks have vertical edges. Click `MACC_TotalAbatement` (= 3,220 tCO2e); a check (`Chk_TileVsMACC`) compares like with like: the MACC width total against the measures shown on the MACC (`MACC_Data_Eligible` = 1), and the Dashboard tile against the net sum of all six. The tile is that net sum, so a measure with negative abatement (for example a fleet with a very high EV consumption) lowers the tile but is left off the MACC, and the master check stays OK. The rule for being shown is one test used for both the flag and the width: a measure is on the MACC only if both the present value of its abated tonnes and its average annual tonnes are above zero (`M_LED_Eligible` and the other flags), so no block can have a negative width.
+Width is abated tonnes a year on the selected basis; height is levelised cost. Measures are sorted by cost with a RANK-based helper block. The chart is a native Excel area chart on a date-style axis, so the blocks have vertical edges. Click `MACC_TotalAbatement` (= 2,748 tCO2e); a check (`Chk_TileVsMACC`) compares like with like: the MACC width total against the measures shown on the MACC (`MACC_Data_Eligible` = 1), and the Dashboard tile against the net sum of all six. The tile is that net sum, so a measure with negative abatement (for example a fleet with a very high EV consumption) lowers the tile but is left off the MACC, and the master check stays OK. The rule for being shown is one test used for both the flag and the width: a measure is on the MACC only if both the present value of its abated tonnes and its average annual tonnes are above zero (`M_LED_Eligible` and the other flags), so no block can have a negative width.
 
 ### Scope 2: LB versus MB selection
 
@@ -94,23 +94,23 @@ The cash carbon price starts at the observed 2025 allowance average (`Carbon_EUA
 
 ### Pass-through netting
 
-Electricity cost from carbon = purchased MWh times the marginal emission factor times the pass-through rate times (ETS1 price minus the embedded 2025 allowance price). Only the change versus what the 2025 power price already holds is new. Under Low it can be negative.
+Electricity cost from carbon = purchased MWh times the official Belgian emission factor for carbon costs in power prices (`Pass_MEF`) times the pass-through rate times (ETS1 price minus the embedded 2025 allowance price). Only the change versus what the 2025 power price already holds is new. Under Low it is negative, because the Low price stays below the 2025 price.
 
 ### Cumulative and discounted exposure
 
-Cumulative adds the undiscounted yearly bills in real 2025 euros (`Dash_CostNotActing` = EUR 13,870,507, undiscounted). Discounted applies the factors first (`Expo_DiscBAU_Sel`, same value as `Dash_CostNotActingDisc`). Use discounted to compare with NPVs. The Dashboard headline tile is the undiscounted cumulative sum over the exposure window only, 2026 to `Expo_LastYear` (2035), not the full timeline to 2055 that the NPVs use. Its label is a live formula that names the window from `Time_FirstYear` and `Expo_LastYear`, so it stays right if the window input changes.
+Cumulative adds the undiscounted yearly bills in real 2025 euros (`Dash_CostNotActing` = EUR 13,058,330, undiscounted). Discounted applies the factors first (`Expo_DiscBAU_Sel`, same value as `Dash_CostNotActingDisc`). Use discounted to compare with NPVs. The Dashboard headline tile is the undiscounted cumulative sum over the exposure window only, 2026 to `Expo_LastYear` (2035), not the full timeline to 2055 that the NPVs use. Its label is a live formula that names the window from `Time_FirstYear` and `Expo_LastYear`, so it stays right if the window input changes.
 
 ### The bridge
 
-It starts at the discounted do-nothing bill and steps down by each measure's discounted avoided cost, ending at "After acting". The heat pump is the biggest step (`Expo_DiscAvoided_HP` = EUR 666,422). A check (`Expo_Check_BridgeSums`) confirms the steps add up.
+It starts at the discounted do-nothing bill and steps down by each measure's discounted avoided cost, ending at "After acting". The heat pump is the biggest step (`Expo_DiscAvoided_HP` = EUR 616,935). A check (`Expo_Check_BridgeSums`) confirms the steps add up.
 
 ### The closed-form sensitivity grid and the tornado
 
-NPV is a straight line in each price. Each grid cell is the centre NPV plus (energy multiplier minus 1) times the present value of energy volume plus (carbon multiplier minus 1) times the present value of gross carbon. The centre cell equals `Sens_PortfolioNPV`; `Sens_Check_GridCentre` confirms it. The rate strip recomputes NPV directly at each rate (`Sens_RateNPV_1` = EUR 3,731,880 at `Sens_Rate_1` = 3.7%). The tornado moves each driver alone and sorts by swing.
+NPV is a straight line in each price. Each grid cell is the centre NPV plus (energy multiplier minus 1) times the present value of energy volume plus (carbon multiplier minus 1) times the present value of gross carbon. The centre cell equals `Sens_PortfolioNPV`; `Sens_Check_GridCentre` confirms it. The rate strip recomputes NPV directly at each rate (`Sens_RateNPV_1` = EUR 2,942,456 at `Sens_Rate_1` = 4.2%). The tornado moves each driver alone and sorts by swing.
 
 ### The ICP lens
 
-Scope 1 and 2 tonnes on the selected basis times the internal price (`Carbon_ICP_Level` = EUR 100). Discounted: do nothing `Expo_ICP_DiscBAU` = EUR 6,475,078, after acting `Expo_ICP_DiscWith` = EUR 4,256,199, avoided `Expo_ICP_DiscAvoided` = EUR 2,218,879. It is never added to cash totals and is not in the NPV.
+Scope 1 and 2 tonnes on the selected basis times the internal price (`Carbon_ICP_Level` = EUR 100). Discounted: do nothing `Expo_ICP_DiscBAU` = EUR 5,983,046, after acting `Expo_ICP_DiscWith` = EUR 4,131,944, avoided `Expo_ICP_DiscAvoided` = EUR 1,851,102. It is never added to cash totals and is not in the NPV.
 
 ### Chk_Master
 
@@ -118,13 +118,13 @@ It reads OK only if every group of checks passes. `Chk_FailCount` counts failure
 
 ## 4. Method choices and rejected alternatives
 
-- **Representative firm, not a real company.** A real firm's report would be a one-off, and gaps in its disclosure would force guesses. A scaled sector firm lets every number be traced to Eurostat; real data can replace the Base inputs without changing a formula. Rejected: Corbion and Belgian listed firms, which are larger or partly outside the EU ETS scope or unread.
+- **Representative firm, not a real company.** A real firm's report would be a one-off, and gaps in its disclosure would force guesses. A scaled sector firm lets every number be traced to Eurostat; real data can replace the Base inputs without changing a formula.
 - **Levelised cost, not an annuity.** The annuity form is kept as an internal check only: equivalent annual cost divided by equivalent annual tonnes, both annualised with one capital recovery factor over the operating years, recomputed from the yearly rows. It equals the levelised cost before subsidy for any profile, so a gap means a broken row. Levelised cost handles replacements and residual values cleanly.
 - **Closed form, not Data Tables.** Data Tables cannot be created in Excel for the web and cannot be authored by the library. Rejected: Goal Seek and Solver for the same reason.
 - **Anchored carbon prices, not raw NGFS.** NGFS values are model shadow prices far from the traded price today. Rejected: using NGFS from year 0, or using the market price flat for ever.
 - **Discounted headline for comparisons, undiscounted for the Dashboard tile.** The tile follows the common reading of "what we pay"; the discounted figure is shown beside it and used wherever NPV is compared.
 - **Incremental capex for heat pump and fleet.** The firm needs a boiler and vans anyway. The full-capex NPV is a memo (`M_HP_NPVFullCapex`).
-- **Real discount rate.** Cash flows are in constant 2025 euros, so the rate is real, derived with the Fisher formula from a nominal cost of capital (`Fin_CoC_ChemSpecialty` = 7.8%) and long-run inflation (`Fin_InflationLongRun` = 2.0%).
+- **Real discount rate.** Cash flows are in constant 2025 euros, so the rate is real, derived with the Fisher formula from a nominal cost of capital (`Fin_CoC_ChemSpecialty` = 7.8%) and the expected inflation inside that same rate (`Fin_InflationLongRun` = 1.5%).
 - **Avoiding new Excel functions.** No XLOOKUP, LET, LAMBDA or dynamic arrays, so older Excel and the web version behave the same.
 
 ## 5. Limitations
@@ -132,13 +132,14 @@ It reads OK only if every group of checks passes. `Chk_FailCount` counts failure
 These mirror the Notes sheet.
 - The firm is representative. Real site data would change every number.
 - Many technology inputs are analyst assumptions, labelled as such on Inputs.
-- The MACC is a screening, not an optimiser. Kesicki and Ekins (2012) argue that MACCs hide barriers, split incentives and interactions, and that negative-cost measures are often not done in practice. The stack applies measures in a fixed order, so the split of electricity tonnes between measures depends on that order.
-- NGFS prices are scenario values, not forecasts. The USD to EUR conversion assumes the dollar kept its 2010 real value; a US-CPI route would give higher prices.
-- The EUA 2025 average is an analyst assumption because the underlying rows were not kept.
-- ETS2 timing is politically uncertain. The model uses the delayed start (`Carbon_ETS2_StartYear` = 2028).
+- The MACC is a screening, not an optimiser. Kesicki and Ekins (2012) criticise cost curves for leaving out interactions, uncertainty over time and non-financial costs. The stack applies measures in a fixed order, so the split of electricity tonnes between measures depends on that order.
+- NGFS prices are scenario values, not forecasts. The USD to EUR conversion assumes the dollar kept its 2010 real value; the route through US consumer prices would give higher prices.
+- Saved electricity is valued at the full average tariff. Part of the network charges and levies may not fall when less power is bought, so the results of solar and the two efficiency measures are upper values.
+- The cost of capital is after tax, the cash flows are before tax.
+- ETS2 was postponed once already. The model uses the start year now in law (`Carbon_ETS2_StartYear` = 2028).
 - Two sensitivities on Notes are computed in Python at build time and are not live cells.
 - The Disclosure sheet maps outputs to requirements; it is not a compliance statement.
-- Excel for the web: not verified. The final Excel review (GATE-B) passed in Excel desktop on 2026-10-26.
+- Version 1.1.0 has not been recalculated in Excel desktop yet (section 7). Excel for the web: not verified.
 
 ## 6. Reviewer questions
 
@@ -146,13 +147,13 @@ These mirror the Notes sheet.
 Year 0 is 2026, when the money is spent; a cash flow today is worth its face value. Operating flows start at the end of year 1 and are discounted from there. See the discount-factor row on Measures.
 
 ### Q2. Why can a negative-cost measure be undone?
-The cost is net of savings but hides barriers: attention, disruption, split incentives (Kesicki and Ekins). VSD (`M_VSD_LevCost` = -EUR 722) and solar (`M_PV_LevCost` = -EUR 591) rest on analyst assumptions. Negative means "worth testing first", not "free".
+The cost is net of energy savings but leaves out staff time, downtime and project risk. VSD (`M_VSD_LevCost` = -EUR 760) and solar (`M_PV_LevCost` = -EUR 740) also value every saved MWh at the full average tariff. Negative means "worth testing first", not "free".
 
 ### Q3. Why does the green contract save no cash?
-The marginal power plant sets the price whatever certificates the firm holds. The contract changes reported MB emissions, not the bill. `Expo_DiscAvoided_RC` is zero and `Expo_Check_ContractZero` enforces it. Its NPV is `M_RC_NPV` = -EUR 368,799 because it costs money for a reporting benefit.
+The marginal power plant sets the price whatever certificates the firm holds. The contract changes reported MB emissions, not the bill. `Expo_DiscAvoided_RC` is zero and `Expo_Check_ContractZero` enforces it. Its NPV is `M_RC_NPV` = -EUR 352,260 because it costs money for a reporting benefit.
 
 ### Q4. Why is the ICP not in the NPV?
-It is a decision lens, not an invoice. Putting it into NPV would count carbon twice, once as cash exposure and once as a shadow price. It is shown separately (`Expo_ICP_DiscAvoided` = EUR 2,218,879).
+It is a decision lens, not an invoice. Putting it into NPV would count carbon twice, once as cash exposure and once as a shadow price. It is shown separately (`Expo_ICP_DiscAvoided` = EUR 1,851,102).
 
 ### Q5. Why levelised rather than annuity?
 Levelised divides the present value of net cost by the present value of tonnes, so replacements, residual values and different lives are handled in one step. The annuity form (equivalent annual cost / equivalent annual tonnes) is a cross-check of the same figure, reached through separate sums.
@@ -161,31 +162,31 @@ Levelised divides the present value of net cost by the present value of tonnes, 
 Replace the Base inputs (value added, energy use, fleet). Nothing else changes: every formula flows from them. Measure sizing, the stack and exposure all re-run.
 
 ### Q7. Why is the NPV excluding carbon negative while the NPV with carbon is positive?
-Cash only: `Dash_NPVFin` = -EUR 72,399. The heat pump alone is `M_HP_NPV` = -EUR 1,177,292 and outweighs the winners. Adding the discounted avoided carbon cost (`Sens_PVCarbon` = EUR 2,591,649) gives `Dash_NPVIncl` = EUR 2,519,250. The case rests on the carbon price.
+Cash only: `Dash_NPVFin` = -EUR 286,055. The heat pump alone is `M_HP_NPV` = -EUR 1,149,740 and outweighs the winners. Adding the discounted avoided carbon cost (`Sens_PVCarbon` = EUR 2,233,822) gives `Dash_NPVIncl` = EUR 1,947,767. The case rests on the carbon price.
 
 ### Q8. Why is the heat pump IRR negative?
-Electricity is dear relative to gas for this firm, so the pump has a negative operating cash flow and a high incremental capex. `M_HP_IRR` = -12.5%. It pays only above a carbon price of about `M_HP_LevCost` = EUR 106 per tonne.
+Electricity is dear relative to gas for this firm, so the pump has a negative operating cash flow and a high incremental capex. `M_HP_IRR` = -12.5%, and even that comes only from the residual value credited in 2055. It pays only above a carbon price of about `M_HP_LevCost` = EUR 100 per tonne.
 
-### Q9. Why can the Low scenario cost of not acting be negative?
-In Low the 2030 allowance price is below the embedded 2025 level, so the pass-through credit on electricity outweighs the fuel cost. See `Expo_DiscBAU_CP` = -EUR 203,756. Read Low as "carbon is nearly free".
+### Q9. Why is the Low scenario cost of not acting almost zero?
+In Low the allowance price stays below the 2025 level that power bills already contain, so the saving on electricity cancels the new cost on fuels. See `Expo_CumBAU_CP` = EUR 7,292 undiscounted and `Expo_DiscBAU_CP` = EUR 27,070 discounted.
 
 ### Q10. Why are LB and MB never added?
-They count the same megawatt-hours in two ways. Adding double counts. The GHG Protocol asks for both side by side. Compare `BL_S2_LB` = 2,200 tCO2e with `BL_S2_MB` = 2,404 tCO2e.
+They count the same megawatt-hours in two ways. Adding double counts. The GHG Protocol asks for both side by side. Compare `BL_S2_LB` = 2,212 tCO2e with `BL_S2_MB` = 1,932 tCO2e.
 
 ### Q11. What does the Disclosure sheet deliberately not claim?
-Compliance. It gives analyst classifications (Direct, Supports, Not covered) of how an output supports a requirement, with a verification status per reference. Unverified references are flagged as such.
+Compliance. It gives analyst classifications (Direct, Supports, Not covered) of how an output supports a requirement. The paragraph numbers were read in the standards. A firm of this size has no duty to report under the CSRD.
 
 ### Q12. How does the 12-state test work?
 Two bases times three scenarios times direct ETS Off or On gives 12 states. The workbook is built in each, and every formula is re-evaluated by an independent evaluator and compared with the reference model. All checks must be TRUE.
 
 ### Q13. Why does the Dashboard show undiscounted cumulative cost?
-It is the plain "what we pay" total (`Dash_CostNotActing` = EUR 13,870,507). The discounted equivalent (`Dash_CostNotActingDisc` = EUR 10,076,534) sits beside it and is the one to compare with NPVs. The label states which is which.
+It is the plain "what we pay" total (`Dash_CostNotActing` = EUR 13,058,330). The discounted equivalent (`Dash_CostNotActingDisc` = EUR 9,229,088) sits beside it and is the one to compare with NPVs. The label states which is which.
 
 ### Q14. Why is the discount rate real?
-Cash flows are in constant 2025 euros. A nominal rate would be inconsistent and penalise long-lived projects. `Rate_DiscountReal` = 5.7%.
+Cash flows are in constant 2025 euros. A nominal rate would be inconsistent and penalise long-lived projects. `Rate_DiscountReal` = 6.2%.
 
-### Q15. Why use the ECB target rather than current inflation?
-Recent inflation is an energy-driven spike. A long-run model needs a long-run rate (`Fin_InflationLongRun` = 2.0%). The spike is a sensitivity.
+### Q15. Why take out this inflation rate and not current inflation?
+The cost of capital comes from a table that contains its own expected euro inflation (`Fin_InflationLongRun` = 1.5%). Exactly that has to come out to get a real rate. Current inflation is shown on Rates as context only.
 
 ### Q16. Why are NGFS prices anchored to the market?
 NGFS values are shadow prices. The path starts at `Carbon_EUA_Avg2025` = EUR 73 and converges to NGFS by 2030, so early years match what allowances trade at.
@@ -197,7 +198,7 @@ Never both (`Expo_Check_ETSExclusive`). A normal manufacturer pays through its f
 NPV is linear in prices, so each cell is the centre plus a multiplier times a present value, in plain formulas. The centre cell equals `Sens_PortfolioNPV`.
 
 ### Q19. What is the biggest uncertainty?
-The carbon price path. Compare `Expo_DiscBAU_CP` = -EUR 203,756 with `Expo_DiscBAU_NZ50` = EUR 17,105,634 for do-nothing cost across the Low and High paths.
+The carbon price path. Compare `Expo_DiscBAU_CP` = EUR 27,070 with `Expo_DiscBAU_NZ50` = EUR 17,730,330 for do-nothing cost across the Low and High paths.
 
 ### Q20. What is wrong with the IRR for LED, VSD and Fleet?
 Several sign changes mean the IRR may not be unique; the sheet flags it. For Fleet it is only `M_Fleet_IRR` = 0.7%. NPV is the decision measure.
@@ -214,10 +215,7 @@ See section 7: an independent Python re-implementation, a formula-string evaluat
 - **compare_cached.** A small evaluator re-computes every workbook formula from its literal inputs and compares with the cached value. It refuses, rather than guesses, where Excel and Python differ (text in arithmetic, ranges as scalars, chained comparisons).
 - **Lint and scan.** Tests check write discipline (no typed numbers outside Inputs), unit vocabulary, internal links and a security scan.
 - **12 states.** The same comparison in all selector combinations, with every check TRUE.
-- **Excel desktop scripted check.** Recorded in `docs/EXCEL_CHECKS.md` and on Notes: Phase 3 default and six states, Phase 4 twelve states, no mismatches and no error values.
-- **GATE-B.** On 2026-10-26, 12 states were recalculated in Excel desktop with no mismatches and the master flag OK, and the author approved the visual review in Excel desktop. Excel for the web: not verified.
-- **Post-review rebuild.** The code review fixes (like-for-like tile check, live exposure-window label, reference-model cached check values, ReadMe trace, wording and disclosure status) changed formulas and labels. The rebuilt workbook was re-verified on 2026-10-26 by the scripted Excel desktop check in all 12 states (no mismatches, master flag OK). The author then reviewed the changed labels in Excel desktop on 2026-10-26 and approved them.
-- **Phase 3 review fixes.** A second code review of the measures engine and MACC led to one eligibility rule for the MACC (no negative bar width), an autoscaled x-axis on the full MACC and its Dashboard copy, a break-even check recomputed from the yearly rows, and new Notes lines on the electricity valuation and the CO2-only residual mix. The rebuilt workbook was re-verified on 2026-10-26 by the scripted Excel desktop check in all 12 states (no mismatches, master flag OK). This was a script check only; the changed labels and the autoscaled chart have not been reviewed visually.
+- **Excel desktop scripted check.** Every version up to 1.0.1 was recalculated by script in Excel for Mac in all 12 states, with no mismatches and no error values (`docs/EXCEL_CHECKS.md`). Version 1.1.0 has not been through this check yet. Its stored values come from the reference model and agree with the separate formula evaluator in all 12 states, and Excel recalculates the file by itself when it opens it.
 - **This document.** A test rebuilds the workbook and checks every number below against it.
 
 ## Figures quoted
@@ -226,52 +224,57 @@ Rule: eur0 = thousands separators, no decimals, prefixed "EUR " (minus sign firs
 
 | Name | Value as written | Rule |
 |---|---|---|
-| `Dash_NPVFin` | -EUR 72,399 | eur0 |
-| `Dash_NPVIncl` | EUR 2,519,250 | eur0 |
-| `Sens_PVCarbon` | EUR 2,591,649 | eur0 |
-| `Dash_CostNotActing` | EUR 13,870,507 | eur0 |
-| `Dash_CostNotActingDisc` | EUR 10,076,534 | eur0 |
-| `Expo_DiscWith_Sel` | EUR 9,019,888 | eur0 |
-| `Expo_DiscAvoided_Sel` | EUR 1,056,646 | eur0 |
-| `Dash_CostAvoided` | EUR 1,473,267 | eur0 |
-| `Dash_Share` | 39.2% | pct1 |
-| `Dash_AbatedSel` | 3,219 tCO2e | t0 |
-| `MACC_TotalAbatement` | 3,220 tCO2e | t0 |
-| `BL_S12_MB` | 8,204 tCO2e | t0 |
-| `BL_S12_LB` | 8,000 tCO2e | t0 |
+| `Dash_NPVFin` | -EUR 286,055 | eur0 |
+| `Dash_NPVIncl` | EUR 1,947,767 | eur0 |
+| `Sens_PVCarbon` | EUR 2,233,822 | eur0 |
+| `Dash_CostNotActing` | EUR 13,058,330 | eur0 |
+| `Dash_CostNotActingDisc` | EUR 9,229,088 | eur0 |
+| `Expo_DiscWith_Sel` | EUR 8,287,338 | eur0 |
+| `Expo_DiscAvoided_Sel` | EUR 941,750 | eur0 |
+| `Dash_CostAvoided` | EUR 1,351,368 | eur0 |
+| `Dash_Share` | 35.5% | pct1 |
+| `Dash_AbatedSel` | 2,747 tCO2e | t0 |
+| `Dash_ContractShare` | 62.1% | pct1 |
+| `Dash_ShareLB` | 12.7% | pct1 |
+| `M_Total_tLB` | 1,021 tCO2e | t0 |
+| `Expo_CumBAU_CP` | EUR 7,292 | eur0 |
+| `Expo_CumBAU_NZ50` | EUR 25,832,859 | eur0 |
+| `MACC_TotalAbatement` | 2,748 tCO2e | t0 |
+| `BL_S12_MB` | 7,732 tCO2e | t0 |
+| `BL_S12_LB` | 8,012 tCO2e | t0 |
 | `BL_Scope1` | 5,800 tCO2e | t0 |
-| `BL_S2_MB` | 2,404 tCO2e | t0 |
-| `BL_S2_LB` | 2,200 tCO2e | t0 |
-| `M_LED_NPV` | EUR 95,185 | eur0 |
-| `M_VSD_NPV` | EUR 156,074 | eur0 |
-| `M_PV_NPV` | EUR 1,296,040 | eur0 |
-| `M_RC_NPV` | -EUR 368,799 | eur0 |
-| `M_HP_NPV` | -EUR 1,177,292 | eur0 |
-| `M_Fleet_NPV` | -EUR 73,606 | eur0 |
+| `BL_S2_MB` | 1,932 tCO2e | t0 |
+| `BL_S2_LB` | 2,212 tCO2e | t0 |
+| `M_LED_NPV` | EUR 49,256 | eur0 |
+| `M_VSD_NPV` | EUR 59,972 | eur0 |
+| `M_PV_NPV` | EUR 1,183,893 | eur0 |
+| `M_RC_NPV` | -EUR 352,260 | eur0 |
+| `M_HP_NPV` | -EUR 1,149,740 | eur0 |
+| `M_Fleet_NPV` | -EUR 77,175 | eur0 |
 | `M_LED_IRR` | 10.0% | pct1 |
-| `M_VSD_IRR` | 42.8% | pct1 |
+| `M_VSD_IRR` | 40.1% | pct1 |
 | `M_PV_IRR` | 18.8% | pct1 |
 | `M_HP_IRR` | -12.5% | pct1 |
 | `M_Fleet_IRR` | 0.7% | pct1 |
-| `M_LED_LevCost` | -EUR 220 | eur0 |
-| `M_VSD_LevCost` | -EUR 722 | eur0 |
-| `M_PV_LevCost` | -EUR 591 | eur0 |
-| `M_RC_LevCost` | EUR 12 | eur0 |
-| `M_HP_LevCost` | EUR 106 | eur0 |
-| `M_Fleet_LevCost` | EUR 148 | eur0 |
-| `Rate_DiscountReal` | 5.7% | pct1 |
+| `M_LED_LevCost` | -EUR 253 | eur0 |
+| `M_VSD_LevCost` | -EUR 760 | eur0 |
+| `M_PV_LevCost` | -EUR 740 | eur0 |
+| `M_RC_LevCost` | EUR 16 | eur0 |
+| `M_HP_LevCost` | EUR 100 | eur0 |
+| `M_Fleet_LevCost` | EUR 153 | eur0 |
+| `Rate_DiscountReal` | 6.2% | pct1 |
 | `Fin_CoC_ChemSpecialty` | 7.8% | pct1 |
-| `Fin_InflationLongRun` | 2.0% | pct1 |
+| `Fin_InflationLongRun` | 1.5% | pct1 |
 | `Carbon_EUA_Avg2025` | EUR 73 | eur0 |
 | `Carbon_ICP_Level` | EUR 100 | eur0 |
 | `Carbon_ETS2_StabPrice` | EUR 45 | eur0 |
-| `Expo_ICP_DiscBAU` | EUR 6,475,078 | eur0 |
-| `Expo_ICP_DiscWith` | EUR 4,256,199 | eur0 |
-| `Expo_ICP_DiscAvoided` | EUR 2,218,879 | eur0 |
-| `Expo_DiscBAU_CP` | -EUR 203,756 | eur0 |
-| `Expo_DiscBAU_NZ50` | EUR 17,105,634 | eur0 |
-| `Expo_DiscAvoided_HP` | EUR 666,422 | eur0 |
-| `Sens_RateNPV_1` | EUR 3,731,880 | eur0 |
-| `Sens_Rate_1` | 3.7% | pct1 |
+| `Expo_ICP_DiscBAU` | EUR 5,983,046 | eur0 |
+| `Expo_ICP_DiscWith` | EUR 4,131,944 | eur0 |
+| `Expo_ICP_DiscAvoided` | EUR 1,851,102 | eur0 |
+| `Expo_DiscBAU_CP` | EUR 27,070 | eur0 |
+| `Expo_DiscBAU_NZ50` | EUR 17,730,330 | eur0 |
+| `Expo_DiscAvoided_HP` | EUR 616,935 | eur0 |
+| `Sens_RateNPV_1` | EUR 2,942,456 | eur0 |
+| `Sens_Rate_1` | 4.2% | pct1 |
 | `Carbon_ETS1_ThermalThresholdMW` | 20 | int |
 

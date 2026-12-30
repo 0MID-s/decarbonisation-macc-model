@@ -1,7 +1,14 @@
 # Excel checks
 
-Scripted and visual checks of the workbook in Excel desktop. Phase 1 results are
-in docs/SPIKE_RESULTS.md.
+Scripted and visual checks of the workbook in Excel desktop. The first chart
+tests are in docs/SPIKE_RESULTS.md.
+
+**Version 1.1.0 (30 December 2026) has not been recalculated in Excel desktop
+yet.** The last section says what was checked instead and how to run the Excel
+check. The sections before it are the record of versions up to 1.0.1 (October
+2026), with the results of those versions. "Phase 3" to "Phase 5" are the
+building steps of that time, GATE-A and GATE-B the two reviews in Excel, and
+labels such as WR-08 the numbers of findings in the code review.
 
 ## Phase 3 (Measures and MACC), Excel desktop
 
@@ -431,3 +438,26 @@ not verified.
 - Final deliverable sha256
   `f2945666ffe1eafc5af3e81937b85bef15150f59e6c0870d9822dc2c3eace698`.
   No dist/excel-check-* folder remains. Excel for the web: not verified.
+
+## Version 1.1.0: not yet recalculated in Excel desktop
+
+- 2026-12-30. Inputs, texts and the Dashboard changed; see
+  docs/CHANGES_1.1.0.md. Excel was not opened for this version.
+- Checked without Excel: every formula cell was evaluated by the separate
+  formula evaluator in `qa/` and equals the stored value from the reference
+  model, in all 12 selector states (12,335 formula cells each). Chk_Master is
+  OK in every state. The package scan and the read-back of the finished file
+  pass.
+- When the file is opened: the stored values are complete and belong to the
+  default settings, so they can be read without a recalculation. The file sets
+  "full calculation on load", so Excel recalculates it by itself.
+- Still to do, on a Mac with Excel:
+
+```
+.venv/bin/python build.py
+.venv/bin/python tools/excel_check.py
+```
+
+  The script recalculates a throwaway copy in all 12 states and compares every
+  formula cell. After that, look at the Dashboard, which has two new note lines
+  and a new small table below the chart data. Excel for the web: not verified.
