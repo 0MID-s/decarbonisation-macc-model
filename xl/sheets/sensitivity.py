@@ -376,10 +376,10 @@ RATIONALE = {
           "volatile (analyst range, see the Low and High inputs)",
     "ev": "Symmetric percentage band: the EV premium is an uncertain cost line "
           "(analyst range, see the Low and High inputs)",
-    "ptr": "Low input taken from the Sijm et al. 60-100% pass-through literature "
-           "range; one-sided: 1.0 is the top of that range",
-    "mef": "Symmetric percentage band intended to cover the GCV-versus-LHV basis "
-           "gap in the marginal emission factor (see the Low and High inputs)",
+    "ptr": "Low input is the lower end of the 60 to 100% range in Sijm et al. "
+           "(2006); one-sided: 1.0 is the top of that range",
+    "mef": "Symmetric percentage band; the factor of a modern gas plant lies "
+           "inside it (see the Low and High inputs)",
     "ets2_delay": "One further year of ETS2 delay (open political risk, "
                   "EPRS); one-sided",
     "ngfs_route": "Eurostat conversion route vs the alternative US-CPI route factor "

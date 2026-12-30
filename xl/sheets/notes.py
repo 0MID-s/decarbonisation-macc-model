@@ -222,8 +222,13 @@ EXPOSURE_METHOD = (
     "stability re-ranks the measures at several hurdle rates.",
 )
 EXPOSURE_LIMITATIONS = (
-    "PTR 1.0 is the upper end of the literature (Fabra and Reguant; Sijm "
-    "et al.); the range 0.6 to 1.0 is tested.",
+    "The emission factor for carbon in power prices (Pass_MEF) is the "
+    "official Commission factor for Belgium, the average CO2 intensity of "
+    "fossil-fuel power. It assumes that fossil plants set the power price, "
+    "and it is held flat after 2030. PTR 1.0 is the upper end of the "
+    "literature (Fabra and Reguant 2014; Sijm et al. 2006); the range 0.6 "
+    "to 1.0 is tested. Both choices make the electricity part of the "
+    "carbon cost an upper bound.",
     "Industrial retail tariffs are assumed to pass the wholesale carbon "
     "change through one-for-one on top of a flat real tariff, a "
     "simplification.",

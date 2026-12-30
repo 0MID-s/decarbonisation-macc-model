@@ -8,6 +8,7 @@ from config.validate import validate_provenance
 from config.sources import SOURCES
 
 IDS = {
+    "Pass_MEF": (0.37, Status.SOURCED),
     "Pass_CCGT_Eff": (0.56, Status.SOURCED), "Pass_PTR": (1.0, Status.ASSUMPTION),
     "Carbon_EUA_AnchorYear": (2025, Status.ASSUMPTION),
     "Carbon_ETS1_ConvYear": (2030, Status.ASSUMPTION),
@@ -52,7 +53,9 @@ class Phase4InputTests(unittest.TestCase):
     def test_rationales_and_hosts(self):
         by = {r.id: r for r in INPUTS}
         self.assertIn("Fabra", by["Pass_PTR"].rationale)
-        self.assertIn("High-Level Commission", by["Carbon_ICP_Level"].rationale)
+        # no benchmark is quoted for the internal price: the two used before
+        # had only been read in search summaries
+        self.assertIn("not taken from a source", by["Carbon_ICP_Level"].rationale)
         for id_ in IDS:
             self.assertNotIn(by[id_].rationale[:1], ("=", "+", "-", "@"))
         for s in SOURCES:

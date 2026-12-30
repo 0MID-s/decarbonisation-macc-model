@@ -99,10 +99,10 @@ class PriceTests(unittest.TestCase):
     def test_ets1_central_path_and_low_not_floored(self):
         r = _res()
         c = [r.scen["NDC"].ets1[YEARS.index(y)] for y in range(2026, 2031)]
-        for got, exp in zip(c, (88, 111, 141, 180, 226)):
-            self.assertAlmostEqual(got / exp, 1.0, delta=0.02)
+        for got, exp in zip(c, (86.57, 107.04, 134.85, 169.98, 212.44)):
+            self.assertAlmostEqual(got, exp, delta=0.005)
         low = r.scen["CP"].ets1
-        self.assertAlmostEqual(low[-1], 24.0, delta=1.5)
+        self.assertAlmostEqual(low[-1], 29.20, delta=0.005)
         self.assertLess(low[YEARS.index(2030)], V["Carbon_EUA_Avg2025"])
 
     def test_carbon_mult_scales_prices_not_embedded(self):
@@ -117,9 +117,17 @@ class PriceTests(unittest.TestCase):
 
     def test_mef(self):
         r = _res()
-        self.assertAlmostEqual(r.mef, V["EF_Gas_NCV"] / V["Pass_CCGT_Eff"],
+        # official Commission factor for Belgium, 2026-2030 (C/2026/196)
+        self.assertEqual(r.mef, 0.37)
+        self.assertEqual(r.mef, V["Pass_MEF"])
+        # the gas-plant figure is a cross-check only, inside the tested band
+        self.assertAlmostEqual(r.mef_gas_plant,
+                               V["EF_Gas_NCV"] / V["Pass_CCGT_Eff"],
                                delta=1e-12)
-        self.assertAlmostEqual(r.mef, 0.3607, delta=5e-5)
+        self.assertLess(abs(r.mef_gas_plant / r.mef - 1.0),
+                        V["Sens_Torn_MEFPct"])
+        r2 = _res(overrides={"Pass_CCGT_Eff": 0.5})
+        self.assertEqual(r2.scen["NDC"].bau_pt, r.scen["NDC"].bau_pt)
 
 
 class ToggleTests(unittest.TestCase):
@@ -280,15 +288,33 @@ class IcpTests(unittest.TestCase):
 
 
 class MagnitudeTests(unittest.TestCase):
-    def test_research_magnitudes(self):
+    """Euro totals for 2026-2035, recomputed outside the project code from the
+    source values (plain arithmetic, no shared functions)."""
+
+    TOTALS = {  # (without measures, with measures)
+        "Off": {"CP": (7292, -410643), "NDC": (13058330, 11663628),
+                "NZ50": (25832859, 23411658)},
+        "On": {"CP": (628360, 161947), "NDC": (14891957, 13237714),
+               "NZ50": (28207087, 25431977)},
+    }
+    DISCOUNTED = {"CP": (26036, -290669), "NDC": (9487643, 8486477),
+                  "NZ50": (18270923, 16576679)}
+
+    def test_undiscounted_totals(self):
+        for direct, exp in self.TOTALS.items():
+            for basis in ("Market-based", "Location-based"):
+                r = _res(basis=basis, direct=direct)
+                for k, (b, w) in exp.items():
+                    s = r.scen[k]
+                    self.assertAlmostEqual(s.cum["total_bau"], b, delta=2)
+                    self.assertAlmostEqual(s.cum["total_with"], w, delta=2)
+
+    def test_discounted_totals(self):
         r = _res(basis="Market-based", direct="Off")
-        exp = {"CP": (-0.20, -0.50), "NDC": (10.08, 9.02),
-               "NZ50": (17.11, 15.48)}
-        for k, (b, w) in exp.items():
+        for k, (b, w) in self.DISCOUNTED.items():
             s = r.scen[k]
-            for got, e in ((s.disc["total_bau"], b), (s.disc["total_with"], w)):
-                tol = max(0.02 * abs(e), 0.006)
-                self.assertAlmostEqual(got / 1e6, e, delta=tol, msg=k)
+            self.assertAlmostEqual(s.disc["total_bau"], b, delta=2, msg=k)
+            self.assertAlmostEqual(s.disc["total_with"], w, delta=2, msg=k)
 
 
 if __name__ == "__main__":

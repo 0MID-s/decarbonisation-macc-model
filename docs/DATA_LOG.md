@@ -507,21 +507,32 @@ Executor session 2026-10-21. New raw files were fetched only through `tools/fetc
 
 Evidence for the Phase 4 inputs in `config/inputs_exposure.py`. Retrieved or checked 2026-10-25.
 
+### Src_ETSStateAid (European Commission, C/2026/196), Pass_MEF
+
+- Document: Commission Communication C/2026/196 of 5 January 2026 (Official Journal, C series), which replaces Annex III of the ETS State aid Guidelines. Identifier https://data.europa.eu/eli/C/2026/196/oj. The text was read on 2026-12-29 from the Publications Office (`https://publications.europa.eu/resource/celex/52026XC00196`), sha256 `6e0d00a3d24cfd6c0f211a5674a919d25b45cbe533f13379380120f341c8f89d`.
+- Annex III, "Maximum regional CO2 emission factors in different geographic areas (tCO2/MWh)", row Belgium: **0,37**. "The CO2 emission factors and the geographic areas set out in Annex III to the Guidelines are updated for 2026-2030".
+- Definition in the same document: "the weighted average of the CO2 intensity of electricity produced from fossil fuels in different geographic areas". It is an average for fossil-fuel plants, not a measured pass-through.
+- The Guidelines of 2020 (CELEX 52020XC0925(01), read the same day) pay compensation as aid intensity x emission factor x allowance price x efficiency benchmark x electricity use. The model uses the same product of factor, price and electricity use. They also point to "the increasingly important price-setting role of climate neutral technologies in Union electricity markets", which is why the factor is an upper bound for later years.
+- Correction in version 1.1.0: versions up to 1.0.1 used the author's own figure, gas emission factor / gas plant efficiency = 0.20199 / 0.56 = 0.3607. That figure is now only a cross-check on the Exposure sheet.
+
 ### Pass_CCGT_Eff (DEA Technology Data for Generation of Electricity and District Heating, version 0019)
 
 - File: `data_raw/Src_DEAElectricity/technology_data_for_el_and_dh_alldatalong.xlsx`, sha256 `edfdb4c773f779c8b9d4e47b42004f09f0dd13e23fa3ef3de9f61fb24fdeb992` (unchanged from the Phase 3 entry; Intro!A3 reads "Version 0019"). Parsed with `.venv/bin/python -W ignore -I tools/parse_xlsx.py` (data only, never opened in Excel). The alldata_long sheet of this file already carries the CCGT rows, so the separate version 0019 datasheet (research hash afb78ded...) was not fetched.
 - Address: sheet `alldata_long`, technology sheet label "05 Gas turb. CC, steam extract." (gas turbine, combined cycle - extraction - natural gas - large), row "Electrical efficiency (net, annual average)", rows 1202-1209. Central (ctrl) values: 2015 **0.55** (row 1202), 2020 **0.56** (row 1203), 2030 **0.58** (row 1204), 2050 0.60 (row 1205). Uncertainty 2020: lower 0.52, upper 0.58 (rows 1206, 1208). Live value equals the research value 0.56; no difference.
-- Basis note: the efficiency basis is assumed LHV (research A1, not stated in the row). If the basis were GCV the marginal emission factor would be 0.326 tCO2/MWh_e instead of 0.361 (0.20199 / 0.56 = 0.3607), which lies inside the Sens_Torn_MEFPct tornado range.
+- Basis note: the efficiency basis is assumed LHV (not stated in the row). The value is used only for the cross-check of Pass_MEF.
 
 ### Searched, not found
 
 - Official Commission ETS2 price projection: none found (the Commission ETS2 page carries only the EUR 45, 2020-prices stability threshold); no cross-check row (D-03). ETS2 follows the same market-anchored convergence logic as ETS1.
-- Belgian/CWE price-setting share of gas plants: not found from ACER, Elia, Ember or JRC; fallback = derived CCGT marginal emission factor, labelled upper-end (D-09).
+- Belgian/CWE price-setting share of gas plants: not found from ACER, Elia, Ember or JRC. The model therefore uses the Commission factor (Pass_MEF) as an upper bound.
 
-### Literature cited as text (read via search summaries only; not downloaded)
+### Literature cited as text
 
-- PTR (carbon cost pass-through to power prices), D-10: Fabra and Reguant, American Economic Review 104(9), 2014, pp. 2872-2899 (pass-through above 80%, about 100% at peak); Sijm, Neuhoff and Chen, Climate Policy 6, 2006, pp. 49-72 (60-100%). A 2026 preprint on Italy suggests lower pass-through. The Pass_PTR row is a labelled analyst assumption; the papers are not Source rows.
-- ICP (internal carbon price), D-12: High-Level Commission on Carbon Prices (2017), USD 40-80 by 2020 and USD 50-100 by 2030; CDP 2021 analysis, median about USD 25, about 10% above USD 100. The Carbon_ICP_Level row is a labelled analyst assumption.
+- Pass-through rate (`Pass_PTR`, an analyst assumption):
+  - Sijm, Neuhoff and Chen (2006), "CO2 cost pass-through and windfall profits in the power sector", Climate Policy 6(1), 49-72, doi:10.1080/14693062.2006.9685588. Abstract read on 2026-12-30 (https://ideas.repec.org/a/taf/tcpoxx/v6y2006i1p49-72.html) and in the authors' preprint at TNO (https://publications.tno.nl/publication/34633214/0RMA53/w06007.pdf): "pass-through rates vary between 60 and 100% of CO2 costs" for Germany and the Netherlands.
+  - Fabra and Reguant (2014), "Pass-Through of Emissions Costs in Electricity Markets", American Economic Review 104(9), 2872-2899. Abstract read on 2026-12-30 (https://www.aeaweb.org/articles?id=10.1257/aer.104.9.2872): "emissions costs are almost fully passed-through to electricity prices".
+- Abatement cost curves: Kesicki and Ekins (2012), "Marginal abatement cost curves: a call for caution", Climate Policy 12(2), 219-236, doi:10.1080/14693062.2011.582347. Abstract read on 2026-12-30 (https://ideas.repec.org/a/taf/tcpoxx/v12y2012i2p219-236.html).
+- The internal carbon price (`Carbon_ICP_Level`) is the author's round figure. Two benchmarks quoted in earlier versions had been read only in search summaries and were removed.
 
 ### Src_CBAM (European Commission, DG Taxation and Customs Union), Carbon_CBAM_InScope
 

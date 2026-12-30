@@ -125,10 +125,15 @@ def build_exposure(wb, styles, cells, dataset, cfg, layouts):
 
     # ---- physical quantities -----------------------------------------
     w.band(nxt(), "Physical quantities (tonnes and MWh)")
-    scalar("Expo_MEF", "Marginal emission factor of the price-setting gas "
-           "plant", "tCO2/MWh", "=EF_Gas_NCV/Pass_CCGT_Eff", ref.mef, "dec5",
-           note="marginal emission factor of the price-setting gas plant, "
-                "tCO2 per MWh of electricity")
+    scalar("Expo_MEF", "Emission factor for carbon costs in Belgian power "
+           "prices", "tCO2/MWh", "=Pass_MEF", ref.mef, "dec5",
+           note="official Commission factor for Belgium, 2026-2030 (average "
+                "intensity of fossil-fuel power)")
+    scalar("Expo_MEF_GasPlant", "Cross-check: emission factor of a modern "
+           "gas plant", "tCO2/MWh", "=EF_Gas_NCV/Pass_CCGT_Eff",
+           ref.mef_gas_plant, "dec5",
+           note="not used in the results; shows that the official factor is "
+                "close to a gas plant")
     scalar("Expo_EmbeddedEUA", "EUA price already inside today's electricity "
            "tariff", "EUR/tCO2", "=Carbon_EUA_Avg2025", ref.embedded_eua,
            "eur2",

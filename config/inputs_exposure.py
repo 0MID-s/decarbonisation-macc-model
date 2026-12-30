@@ -2,9 +2,8 @@
 
 Lint allows only the literals 0 and 1 in formulas, so every year, step, range
 and rate used on the Exposure and Sensitivity sheets is a named row here.
-Literature (Fabra and Reguant 2014, Sijm et al. 2006, High-Level Commission on
-Carbon Prices 2017, CDP 2021) is cited as text inside assumption rationales;
-no allowlist change (04-01 decision).
+Literature (Fabra and Reguant 2014, Sijm et al. 2006) is cited as text inside
+assumption rationales; the abstracts read are listed in docs/DATA_LOG.md.
 """
 import datetime
 from typing import Tuple
@@ -27,6 +26,15 @@ SOURCES = (
            datetime.date(2026, 10, 25),
            "Commission website reuse policy (Decision 2011/833/EU); text "
            "facts only"),
+    Source("Src_ETSStateAid", "European Commission (Official Journal)",
+           "Communication C/2026/196 amending the Guidelines on certain "
+           "State aid measures in the context of the greenhouse gas emission "
+           "allowance trading system post-2021, Annex III: maximum regional "
+           "CO2 emission factors",
+           "https://data.europa.eu/eli/C/2026/196/oj",
+           "OJ C, C/2026/196, 5.1.2026; factors for 2026-2030",
+           datetime.date(2026, 12, 29),
+           "EU legal text; reuse with source acknowledged"),
 )  # type: Tuple[Source, ...]
 
 
@@ -43,20 +51,34 @@ _HURDLE = ("Real hurdle-rate stress test; corporate hurdle rates of 8-10% are "
            "typical and above the 5.70% WACC (D-22, band D-21)")
 
 INPUTS = (
+    scalar("Pass_MEF", _SEC_EXPO,
+           "Emission factor for carbon costs in Belgian power prices, "
+           "2026-2030", 0.37, "tCO2/MWh", "Const_None", "tCO2/MWh", NA,
+           "Src_ETSStateAid", _S,
+           "Official factor that the Commission sets for compensating "
+           "carbon costs in electricity prices: consumption x factor x "
+           "allowance price, the same structure as here. It is the average "
+           "CO2 intensity of fossil-fuel power in Belgium and assumes that "
+           "fossil plants set the price, so it is an upper bound as other "
+           "plants set the price more often. Held flat after 2030",
+           "Annex III, row Belgium: 0,37 tCO2/MWh"),
     scalar("Pass_CCGT_Eff", _SEC_EXPO,
            "Gas CCGT electrical efficiency, net annual average, 2020 "
-           "(price-setting plant)", 0.56, "fraction", "Const_None",
-           "fraction", NA, "Src_DEAElectricity", _S, "",
+           "(cross-check only)", 0.56, "fraction", "Const_None",
+           "fraction", NA, "Src_DEAElectricity", _S,
+           "Cross-check of Pass_MEF: the gas factor divided by this "
+           "efficiency gives the emissions of a modern gas plant",
            "DEA Technology Data for Generation of Electricity and District "
            "Heating, version 0019, sheet '05 Gas turb. CC, steam extract.', "
            "row 'Electrical efficiency (net, annual average)', 2020 column "
-           "(alldata_long row 1203); range 0.52-0.58 (D-09). Basis assumed LHV"),
+           "(alldata_long row 1203); range 0.52-0.58. Basis assumed LHV"),
     _a("Pass_PTR", _SEC_EXPO, "Carbon cost pass-through rate to electricity "
        "price", 1.0, "fraction",
-       "Upper-bound pass-through of the marginal plant's carbon cost in a "
-       "competitive wholesale market (Fabra and Reguant, AER 2014: above 80%, "
-       "about 100% at peak; Sijm, Neuhoff and Chen, Climate Policy 2006: "
-       "60-100%). Tested 0.6 to 1.0 in the tornado (D-10)"),
+       "Upper bound. Sijm, Neuhoff and Chen (2006, Climate Policy 6(1), "
+       "49-72) report rates between 60 and 100% for Germany and the "
+       "Netherlands; Fabra and Reguant (2014, American Economic Review "
+       "104(9), 2872-2899) find that emissions costs are almost fully "
+       "passed through. Tested 0.6 to 1.0 in the tornado"),
     _a("Carbon_EUA_AnchorYear", _SEC_EXPO, "ETS1 anchor year of the observed "
        "EUA average", 2025, "year",
        "Year of the observed EUA average used as the ETS1 anchor (D-02)"),
@@ -72,10 +94,8 @@ INPUTS = (
        "was found (D-03); change it to test a slower convergence"),
     _a("Carbon_ICP_Level", _SEC_EXPO, "Internal carbon price (decision lens)",
        100, "EUR/tCO2e",
-       "Management policy assumption at the upper end of benchmarks: "
-       "High-Level Commission on Carbon Prices (2017) USD 50-100 by 2030; "
-       "CDP 2021 median about USD 25. A non-cash decision lens, never added "
-       "to cash costs (D-12, D-13)", EUR2025_REAL),
+       "A round figure chosen by the author, not taken from a source. A "
+       "non-cash decision lens, never added to cash costs", EUR2025_REAL),
     _a("Carbon_DirectETS_FreeAlloc", _SEC_EXPO, "Free allocation share if "
        "the firm were inside ETS1", 0, "fraction",
        "Conservative: no free allocation if the firm were inside ETS1; only "
@@ -117,11 +137,10 @@ INPUTS = (
           "premium is itself an analyst assumption"),
     _sens("Sens_Torn_PTRLow", "Tornado: low pass-through rate", 0.6,
           "fraction", "Lower end of the pass-through literature range "
-          "(Sijm, Neuhoff and Chen 2006: 60-100%); upper end is Pass_PTR"),
+          "(Sijm, Neuhoff and Chen 2006: 60 to 100%); upper end is Pass_PTR"),
     _sens("Sens_Torn_MEFPct", "Tornado: marginal emission factor change "
-          "(+/-)", 0.15, "fraction", "Tornado range, band D-21: plus or "
-          "minus 15%, covers the GCV-versus-LHV basis gap (MEF 0.326 vs "
-          "0.361)"),
+          "(+/-)", 0.15, "fraction", "Tornado range: plus or minus 15%; the "
+          "factor of a modern gas plant (Expo_MEF_GasPlant) lies inside it"),
     _sens("Sens_ETS2_StartDelay", "Further ETS2 delay tested", 1, "years",
           "One further year of ETS2 delay (open political risk, EPRS)"),
     _sens("Carbon_NGFS_AltRouteFactor", "Alternative NGFS conversion route "

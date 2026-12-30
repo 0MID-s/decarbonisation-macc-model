@@ -45,9 +45,10 @@ class IdentityTests(unittest.TestCase):
 
     def test_expected_magnitudes(self):
         s = _s()
-        self.assertAlmostEqual(s.pv_carbon / 1e6, 2.59, delta=0.03)
-        self.assertAlmostEqual(s.npv_incl / 1e6, 2.52, delta=0.03)
-        self.assertAlmostEqual(s.npv_fin / 1e6, -0.07, delta=0.03)
+        # recomputed outside the project code from the source values
+        self.assertAlmostEqual(s.pv_carbon, 2450712, delta=5)
+        self.assertAlmostEqual(s.npv_incl, 2378341, delta=60)
+        self.assertAlmostEqual(s.npv_fin, -72371, delta=60)
 
     def test_pv_energy_excludes_go(self):
         s = _s()
@@ -65,7 +66,7 @@ class IdentityTests(unittest.TestCase):
         s = _s(scen="Low")
         for k in ("LED", "VSD", "PV"):
             self.assertLess(s.pv_carbon_by_measure[k], 0.0, k)
-        self.assertAlmostEqual(s.pv_carbon / 1e6, 0.60, delta=0.05)
+        self.assertAlmostEqual(s.pv_carbon, 655486, delta=5)
 
 
 class GridTests(unittest.TestCase):
@@ -169,9 +170,9 @@ class TornadoTests(unittest.TestCase):
         self._check("ptr", dict(overrides={"Pass_PTR": V["Sens_Torn_PTRLow"]}),
                     dict())
         p = V["Sens_Torn_MEFPct"]
-        e = V["Pass_CCGT_Eff"]
-        self._check("mef", dict(overrides={"Pass_CCGT_Eff": e / (1 - p)}),
-                    dict(overrides={"Pass_CCGT_Eff": e / (1 + p)}))
+        e = V["Pass_MEF"]
+        self._check("mef", dict(overrides={"Pass_MEF": e * (1 - p)}),
+                    dict(overrides={"Pass_MEF": e * (1 + p)}))
 
     def test_ets2_delay_ngfs_route(self):
         self._check("ets2_delay", dict(), dict(overrides={

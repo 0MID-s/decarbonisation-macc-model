@@ -100,6 +100,7 @@ class ExposureResult:
     w_ets1: Tuple[float, ...]
     w_ets2: Tuple[float, ...]
     mef: float
+    mef_gas_plant: float
     embedded_eua: float
     t_stat_bau: Tuple[float, ...]
     t_fleet_bau: Tuple[float, ...]
@@ -151,7 +152,8 @@ def compute_exposure(inputs, basis, scenario, direct_ets, overrides=None,
     start2 = v["Carbon_ETS2_StartYear"]
     stab = restate_eur2025(v, "Carbon_ETS2_StabPrice", 2020)
     eua0 = v["Carbon_EUA_Avg2025"]
-    mef = v["EF_Gas_NCV"] / v["Pass_CCGT_Eff"]
+    mef = v["Pass_MEF"]
+    mef_gas_plant = v["EF_Gas_NCV"] / v["Pass_CCGT_Eff"]
     ptr = v["Pass_PTR"]
     fa = v["Carbon_DirectETS_FreeAlloc"]
     embedded = eua0
@@ -270,6 +272,7 @@ def compute_exposure(inputs, basis, scenario, direct_ets, overrides=None,
     return ExposureResult(
         basis=basis, scenario=scenario, direct_ets=direct_ets, years=years,
         df=df, window=window, w_ets1=w1, w_ets2=w2, mef=mef,
+        mef_gas_plant=mef_gas_plant,
         embedded_eua=embedded, t_stat_bau=_tup(t_stat_bau),
         t_fleet_bau=_tup(t_fleet_bau), elec_bau=_tup(elec_bau),
         t_stat_with=_tup(t_stat_with), t_fleet_with=_tup(t_fleet_with),
