@@ -61,6 +61,7 @@ The allowlist (`ALLOWED_DOMAINS` in `config/security.py`) is strict on purpose: 
 | aib-net.org | Association of Issuing Bodies: European residual mix (market-based grid factor) |
 | efrag.org | EFRAG: ESRS technical advice and standards |
 | eex.com | European Energy Exchange: EU ETS auction results |
+| eia.gov | US Energy Information Administration: official energy statistics (electricity end uses in the chemical industry, MECS 2022) |
 | ember-energy.org | Ember: recognised research body, EUA price data |
 | energie.wallonie.be | Walloon Region government energy portal (SPW Energie): official 'Valeurs de marche' publication used for the Guarantee-of-Origin price (D-12); exact host only |
 | ens.dk | Danish Energy Agency: technology data catalogues |
