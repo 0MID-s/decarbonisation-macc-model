@@ -101,7 +101,7 @@ Why a bar can go up: a measure that shifts fuel use to electricity (the heat pum
 - **Financial NPV** (`Sens_PortfolioNPV_Fin`): the six measures' cash flows only. Portfolio total: EUR -286,055.
 - **Carbon-inclusive NPV** (`Sens_PortfolioNPV`): financial NPV plus the discounted avoided cash carbon cost. Total: EUR 1,947,767 (carbon adds EUR 2.23 million).
 
-So at a Central carbon path the portfolio turns from negative to clearly positive. This is the number every sensitivity moves.
+So at a Central carbon path the portfolio turns from negative to clearly positive. This is the number every sensitivity moves. With the official EU price assumptions of the price cross-check on Notes it would be only just positive, EUR 262,220. For that figure the last official price is held flat: 2035 for EU ETS, 2029 for ETS2. The reference model computes it; it is not a cell in the workbook.
 
 ## 10. The closed-form grid trick
 

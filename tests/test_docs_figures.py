@@ -5,7 +5,8 @@ import os
 import unittest
 
 import build
-from checkmodel.exposure_reference import compute_exposure
+from checkmodel.exposure_reference import (compute_exposure,
+                                           official_price_paths)
 from checkmodel.measures_reference import compute_measures, energy_part_case
 from checkmodel.outputs_reference import compute_outputs
 from checkmodel.sensitivity_reference import compute_sensitivity
@@ -56,6 +57,16 @@ class DocsFiguresTests(unittest.TestCase):
                   "-€0.29m without and €1.95m with")
         self.assertEqual(_m(self.out.npv_fin), "-€0.29m")
         self.assertEqual(_m(self.out.npv_incl), "€1.95m")
+        npv = {s: compute_outputs(INPUTS, "Market-based", s, "Off").npv_incl
+               for s in ("Low", "High")}
+        x = compute_exposure(INPUTS, "Market-based", "Central", "Off",
+                             paths={"NDC": official_price_paths(INPUTS)})
+        official = self.out.npv_fin + sum(
+            d * a for d, a in zip(x.df, x.scen["NDC"].avoided))
+        self._has(self.readme, "it is %s; Low gives %s and High %s" % (
+            _m(official), _m(npv["Low"]), _m(npv["High"])))
+        self._has(_read("docs", "walkthroughs", PARTS[2]),
+                  "EUR {:,.0f}. For that".format(official))
 
     def test_readme_shows_both_scope2_bases_and_the_contract(self):
         for basis in ("Market-based", "Location-based"):
