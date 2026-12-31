@@ -35,9 +35,11 @@ Money is in real euros of 2025. Default settings: Central scenario, no direct EU
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/cost-curve-dark.png">
-  <img src="docs/images/cost-curve.png" width="100%" alt="The measures that save money are only 5% of the cut. Drawing: the abatement cost curve, one block for each of the six measures, as wide as its tonnes a year and as high as its cost per tonne.">
+  <img src="docs/images/cost-curve.png" width="100%" alt="Without avoided carbon costs, only 5% of the market-based cut saves money. Drawing: the abatement cost curve, one block for each of the six measures, as wide as its tonnes a year and as high as its cost per tonne.">
 </picture>
 </p>
+
+In the model, three measures save money even without the avoided carbon cost: variable-speed drives, rooftop solar and LED lighting. In location-based reporting they are 16% of the cut (164 of 1,021 t a year), mainly because the contract then counts as zero.
 
 ## What the model does
 
