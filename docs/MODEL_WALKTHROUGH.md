@@ -31,7 +31,7 @@ The six measures are LED lighting, variable-speed drives, rooftop solar, a renew
 
 The headline results, in the default state:
 - Market-based, the six measures abate `Dash_AbatedSel` = 2,747 tCO2e a year on average over 2027 to 2055, which is `Dash_Share` = 35.5% of Scope 1 and 2 emissions (`BL_S12_MB` = 7,732 tCO2e). The renewable electricity contract alone makes up `Dash_ContractShare` = 62.1% of that. Location-based, where the contract counts for nothing, the cut is `Dash_ShareLB` = 12.7% (`M_Total_tLB` = 1,021 tCO2e of `BL_S12_LB` = 8,012 tCO2e). Both have to be quoted together.
-- On cash alone the portfolio NPV is `Dash_NPVFin` = -EUR 286,055, so the measures cost more than they save. Adding the value of the avoided carbon cost lifts it to `Dash_NPVIncl` = EUR 1,947,767.
+- Without the avoided carbon cost, the portfolio NPV is `Dash_NPVFin` = -EUR 286,055, so the measures cost more than they save. Adding the value of the avoided carbon cost lifts it to `Dash_NPVIncl` = EUR 1,947,767.
 - Doing nothing costs `Dash_CostNotActing` = EUR 13,058,330 in carbon cost over 2026 to 2035, undiscounted. The six measures avoid only `Dash_CostAvoided` = EUR 1,351,368 of it, about a tenth: the contract does not change the bill, and the heat pump buys more electricity. Discounted, the figures are `Dash_CostNotActingDisc` = EUR 9,229,088 without and `Expo_DiscWith_Sel` = EUR 8,287,338 with the measures.
 - The answer depends far more on which carbon price path comes true than on any technical input. Central is one NGFS scenario in one model, not a forecast. In the Low scenario the carbon cost without the measures is almost zero (`Expo_CumBAU_CP` = EUR 7,292), in High it is `Expo_CumBAU_NZ50` = EUR 25,832,859. With official EU price assumptions it is about a third of Central (Notes, Price cross-check).
 
@@ -78,7 +78,7 @@ In words: minus the NPV divided by the present value of the abated tonnes, using
 
 ### Break-even carbon price
 
-It is the same figure. It is the carbon price at which the measure's NPV including carbon value is exactly zero. It is closed form, so no Goal Seek is needed and it updates live. A check per measure (`M_Check_LED_BreakEven` and the others) recomputes the NPV including carbon value at that constant price from the yearly cash-flow and tonnes rows and confirms it is zero, so a wrong reference in the break-even formula would show as a failed check. Check: the heat pump pays once carbon exceeds about EUR 100 per tonne.
+It is the same figure. It is the carbon price at which the measure's NPV including carbon value is exactly zero. It is closed form, so no Goal Seek is needed and it updates live. A check per measure (`M_Check_LED_BreakEven` and the others) recomputes the NPV including carbon value at that constant price from the yearly cash-flow and tonnes rows and confirms it is zero, so a wrong reference in the break-even formula would show as a failed check. Check: on market-based tonnes valued at one constant carbon price, the heat pump breaks even at about EUR 100 per tonne.
 
 ### MACC widths and heights
 
@@ -161,11 +161,11 @@ Levelised divides the present value of net cost by the present value of tonnes, 
 ### Q6. What would change with real company data?
 Replace the Base inputs (value added, energy use, fleet). Nothing else changes: every formula flows from them. Measure sizing, the stack and exposure all re-run.
 
-### Q7. Why is the NPV excluding carbon negative while the NPV with carbon is positive?
+### Q7. Why is the NPV negative without the avoided carbon cost and positive with it?
 Cash only: `Dash_NPVFin` = -EUR 286,055. The heat pump alone is `M_HP_NPV` = -EUR 1,149,740 and outweighs the winners. Adding the discounted avoided carbon cost (`Sens_PVCarbon` = EUR 2,233,822) gives `Dash_NPVIncl` = EUR 1,947,767. The case rests on the carbon price.
 
 ### Q8. Why is the heat pump IRR negative?
-Electricity is dear relative to gas for this firm, so the pump has a negative operating cash flow and a high incremental capex. `M_HP_IRR` = -12.5%, and even that comes only from the residual value credited in 2055. It pays only above a carbon price of about `M_HP_LevCost` = EUR 100 per tonne.
+Electricity is dear relative to gas for this firm, so the pump has a negative operating cash flow and a high incremental capex. `M_HP_IRR` = -12.5%, and even that comes only from the residual value credited in 2055. On market-based tonnes valued at one constant carbon price, it breaks even at about `M_HP_LevCost` = EUR 100 per tonne.
 
 ### Q9. Why is the carbon cost almost zero in the Low scenario?
 In Low the allowance price stays below the 2025 level that power bills already contain, so the saving on electricity cancels the new cost on fuels. See `Expo_CumBAU_CP` = EUR 7,292 undiscounted and `Expo_DiscBAU_CP` = EUR 27,070 discounted.
@@ -207,7 +207,7 @@ Several sign changes mean the IRR may not be unique; the sheet flags it. For Fle
 No. It ranks by cost per tonne. It ignores budget limits, barriers and interactions beyond the stack. Ranking held at higher hurdle rates in the Sensitivity sheet (`Sens_RankStab_AnyChanged` is 0).
 
 ### Q22. How do you know the workbook is correct?
-See section 7: an independent Python re-implementation, a formula-string evaluator, lint and scan tests, 12 states, and a scripted recalculation in Excel for Mac.
+See section 7: an independent Python re-implementation, a formula-string evaluator, lint and scan tests, and 12 states. Versions up to 1.0.1 were also recalculated by script in Excel for Mac. Versions 1.1.0 and 1.1.1 have not been through that check yet.
 
 ## 7. How the model was verified
 

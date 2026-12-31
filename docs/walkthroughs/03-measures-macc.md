@@ -121,7 +121,7 @@ The result:
 - NPV is -EUR 1,149,740 and the IRR is -12.5%.
 - Abatement cost is +100 EUR/tCO2e (865 tCO2e a year avoided, market-based).
 
-So the heat pump is **not** a negative-cost measure. It only pays off once carbon is priced above about 100 EUR/tCO2e. At the Central reference price of 203.8 it is worth doing; at Low (29.2) it is not. If electricity became cheaper relative to gas, the number would fall quickly. This is the single most price-sensitive result in the model.
+So the heat pump is **not** a negative-cost measure. On market-based tonnes valued at one constant carbon price, it breaks even at about 100 EUR/tCO2e. At the Central reference price of 203.8 it is worth doing; at Low (29.2) it is not. If electricity became cheaper relative to gas, the number would fall quickly. This is the single most price-sensitive result in the model.
 
 ## 8. Reading the MACC chart and the tiers
 
@@ -168,7 +168,7 @@ The MACC is a **screening, not an optimiser**. It ranks by cost per tonne. It do
 
 **9. What are the limits of the stack?** It fixes one order (efficiency, electrification, PV, contract), so the split of electricity tonnes between measures depends on that order and the measures are not fully independent. The totals do not depend on the order.
 
-**10. How do you know the workbook is correct?** An independent Python re-implementation of the whole model computes every result. For each of the twelve selector states (two bases, three scenarios, direct ETS off or on) the workbook is built, and every formula cell on every sheet is re-evaluated by an independent evaluator and compared with the reference value. A mismatch fails the test. Because Excel recalculates on opening, the reviewer sees the same numbers.
+**10. How do you know the workbook is correct?** An independent Python re-implementation of the whole model computes every result. For each of the twelve selector states (two bases, three scenarios, direct ETS off or on) the workbook is built, and every formula cell on every sheet is re-evaluated by an independent evaluator and compared with the reference value. A mismatch fails the test. Excel recalculates the file when it opens. Versions up to 1.0.1 were also recalculated by script in Excel for Mac, with the same numbers. Versions 1.1.0 and 1.1.1 have not been through that check yet.
 
 ## What to do next
 

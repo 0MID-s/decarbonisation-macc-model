@@ -2,7 +2,7 @@
 
 Version 1.1.1 (31 December 2026) changes no value. It cites the 2025 allowance price to the Commission's carbon market report, corrects the licence notes, and renames "Cost of not acting" to "Carbon cost without the measures", because the six measures avoid only a part of that cost.
 
-Every input behind a result was checked again at its source on 29 and 30 December 2026. Several values were wrong or came from the wrong year, region or edition. They are corrected, and the results changed. Money is in real euros of 2025.
+Every sourced input behind a result was checked again on 29 and 30 December 2026. Two of them could only be checked against earlier downloads (see the end). Several values were wrong or came from the wrong year, region or edition. They are corrected, and the results changed. Money is in real euros of 2025.
 
 ## Opening the workbook
 
@@ -41,7 +41,7 @@ Direct EU ETS off. "Without" is the carbon cost without the measures, "avoided" 
 | of which the renewable electricity contract | 2,194 t (68%) | 1,705 t (62%) |
 | Cut in Scope 1 and 2, location-based | 1,039 of 8,000 t (13.0%) | 1,021 of 8,012 t (12.7%) |
 | Cut in Scope 1 | 20.1% | 20.1% |
-| Net present value, without carbon | -72,399 | -286,055 |
+| Net present value, without the avoided carbon cost | -72,399 | -286,055 |
 | Net present value, with avoided carbon cost | 2,519,250 | 1,947,767 |
 
 | Measure (market-based) | NPV 1.0.1 | NPV 1.1.0 | EUR/t 1.0.1 | EUR/t 1.1.0 | IRR 1.1.0 |
