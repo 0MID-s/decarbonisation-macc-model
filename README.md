@@ -28,9 +28,9 @@ Money is in real euros of 2025. Default settings: Central scenario, no direct EU
 
 - **The cut in emissions and the carbon cost do not move together.** The renewable electricity contract makes up most of the market-based cut, but it does not change the power bill. The six measures therefore avoid only a tenth of the Central carbon cost.
 - **Why the Low case is almost zero:** its carbon price (€29 from 2030) stays below the 2025 allowance price (€73) that power bills already contain, so cheaper power cancels the new carbon cost on fuels.
-- **Net present value of the six measures to 2055:** -€0.29m without and €1.95m with the avoided carbon cost (Central). With the official EU price assumptions, held flat after their last year, it is €0.26m; Low gives €0.36m and High €6.03m.
+- **Net present value of the six measures to 2055:** -€0.29m without and €1.95m with the avoided carbon cost (Central). With the official EU price assumptions, held flat after their last year, it is €0.26m; Low gives €0.36m and High €6.03m. Official prices give less than Low because the heat pump replaces gas with electricity: with them the carbon price in power bills rises to €146, while the one on gas stays at €56. In Low both are €29 from 2030.
 - **Rank by abatement cost, market-based:** variable-speed drives, rooftop solar, LED lighting, renewable electricity contract, heat pump, electric vans. The IRR of the five investments runs from -12.5% (heat pump) to 40.1% (variable-speed drives). The contract is a purchase without upfront outlay and has no IRR.
-- **Central is one scenario in one model, not a forecast.** It is the NGFS scenario "Nationally Determined Contributions" in the model REMIND-MAgPIE. The same scenario gives €2.2m in the model GCAM and €1.8m in MESSAGEix-GLOBIOM. Official EU price assumptions (ECB and Commission staff) give €4.2m.
+- **Central is one scenario in one model, not a forecast.** It is the NGFS scenario "Nationally Determined Contributions" in the model REMIND-MAgPIE. For the carbon cost without the measures, the same scenario gives €2.2m in the model GCAM and €1.8m in MESSAGEix-GLOBIOM. Official EU price assumptions (ECB and Commission staff) give €4.2m.
 
 <p>
 <picture>
@@ -64,7 +64,7 @@ The colour key separates inputs, formulas and links. Each result traces back thr
 
 Eurostat (energy prices, energy balances, air emissions, business statistics), European Environment Agency, AIB European Residual Mixes, UK DESNZ conversion factors, JRC PVGIS, Danish Energy Agency technology catalogues, PBL SDE++, RVO, NGFS scenarios (via IIASA), ECB, US Energy Information Administration, Damodaran (NYU Stern), the energy administration of Wallonia, the EU Publications Office and the European Commission. The full register, with editions, URLs and retrieval dates, is on the Sources sheet and in [`docs/DATA_LOG.md`](docs/DATA_LOG.md).
 
-All data and figures belong to their original publishers and are used with attribution. Most publishers allow reuse with credit. There are two exceptions: AIB reserves all rights, and the terms of the Walloon administration were not read because its site did not answer. The model uses one figure from each and names its source. The licence note for each source is on the Sources sheet. Downloaded source files are not redistributed in this repository.
+All data and figures belong to their original publishers and are used with attribution. Most publishers allow reuse with credit. There are two exceptions: AIB reserves all rights, and the terms of the Walloon administration were not read because its site did not answer. The model uses one figure from each and names its source. Eurostat is not responsible for the figures calculated here from its data. The licence note for each source is on the Sources sheet. Downloaded source files are not redistributed in this repository.
 
 ## Licence
 

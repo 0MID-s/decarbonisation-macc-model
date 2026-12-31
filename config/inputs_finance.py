@@ -13,8 +13,9 @@ _SEC = "Finance"
 _S = Status.SOURCED
 _EUROSTAT_LIC = ("Eurostat: reuse for commercial or non-commercial purposes "
                  "is authorised if the source is acknowledged; changes must "
-                 "be stated. Some data, for example of the United States, "
-                 "are not for commercial reuse")
+                 "be stated, and Eurostat is not responsible for them. Some "
+                 "data, for example of the United States, are not for "
+                 "commercial reuse")
 
 SOURCES = (
     Source("Src_EurostatHICP", "Eurostat",

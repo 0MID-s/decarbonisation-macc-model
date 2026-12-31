@@ -66,7 +66,9 @@ SOURCES = (
            "ecb.projections202612_eurosystemstaff~871a29237f.en.html",
            "December 2026", _D,
            "ECB website information: free use if it is accurate and the ECB "
-           "is cited; changes must be stated (prices are deflated here)"),
+           "is cited; changes must be stated (prices are deflated here); "
+           "buyers of a document that is sold must be told that the "
+           "information is free on the ECB website"),
     Source("Src_SWD2026_616", "European Commission",
            "Commission Staff Working Document SWD(2026) 616 final, impact "
            "assessment for the revision of the EU ETS, Parts 3 and 4",
