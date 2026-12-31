@@ -305,8 +305,8 @@ LIMITATIONS_P5 = (
 )
 WORDING_TITLE = "Dashboard wording"
 DASHBOARD_WORDING = (
-    "The cost-of-not-acting tile and the exposure-by-scenario chart use "
-    "Expo_CumBAU_Sel and the Expo_Cum* series, which are cumulative and "
+    "The tile with the carbon cost without the measures and the "
+    "exposure-by-scenario chart use Expo_CumBAU_Sel and the Expo_Cum* series, which are cumulative and "
     "undiscounted; the discounted figure (Expo_DiscBAU_Sel) is shown as a "
     "sub-line.")
 
@@ -340,7 +340,7 @@ CROSS_TITLE = "Price cross-check"
 
 
 def price_cross_check_paras(inputs):
-    """Cost of not acting with other published prices, computed in Python at
+    """Carbon cost with other published prices, computed in Python at
     build time (text, not formulas)."""
     from checkmodel.exposure_reference import (compute_exposure,
                                                price_cross_check)
@@ -354,11 +354,11 @@ def price_cross_check_paras(inputs):
     return (
         "Central is one NGFS scenario (Nationally Determined Contributions, "
         "NDCs) in one model (REMIND-MAgPIE). It is not a forecast: an NGFS "
-        "price is what a model needs to reach an emissions path. The cost of "
-        "not acting depends heavily on that choice.",
+        "price is what a model needs to reach an emissions path. The carbon "
+        "cost depends heavily on that choice.",
         "Computed at build for the default inputs, not a live cell: over the "
-        "exposure window, undiscounted and with Direct EU ETS off, the cost "
-        "of not acting is %s on the Central path. The same NGFS scenario "
+        "exposure window, undiscounted and with Direct EU ETS off, the carbon "
+        "cost without the measures is %s on the Central path. The same NGFS scenario "
         "gives %s in the model GCAM and %s in MESSAGEix-GLOBIOM. Official EU "
         "price assumptions give %s. The measures avoid %s, %s, %s and %s of "
         "these amounts." % (e(c["total_bau"]), e(g[0]), e(m[0]), e(o[0]),

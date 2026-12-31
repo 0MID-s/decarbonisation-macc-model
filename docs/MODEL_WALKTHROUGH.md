@@ -1,6 +1,6 @@
 # Maison Veritas model walkthrough
 
-This note explains the whole model (version 1.1.0) in one reading. Three longer notes go step by step through the parts: `docs/walkthroughs/02-real-data-baseline.md`, `03-measures-macc.md` and `04-carbon-exposure-sensitivity.md`. Read this one first.
+This note explains the whole model (version 1.1.1) in one reading. Three longer notes go step by step through the parts: `docs/walkthroughs/02-real-data-baseline.md`, `03-measures-macc.md` and `04-carbon-exposure-sensitivity.md`. Read this one first.
 
 It assumes you know nothing about Excel or carbon finance. Plain words come first, then the formula, then the cell or name to click. Every number quoted below is read from the workbook in its default state (Market-based, Central, direct ETS Off) and is listed in the "Figures quoted" table at the end. A test rebuilds the workbook and fails if any quoted number drifts or if an unlisted number appears. Money is in real 2025 euros.
 
@@ -33,7 +33,7 @@ The headline results, in the default state:
 - Market-based, the six measures abate `Dash_AbatedSel` = 2,747 tCO2e a year on average over 2027 to 2055, which is `Dash_Share` = 35.5% of Scope 1 and 2 emissions (`BL_S12_MB` = 7,732 tCO2e). The renewable electricity contract alone makes up `Dash_ContractShare` = 62.1% of that. Location-based, where the contract counts for nothing, the cut is `Dash_ShareLB` = 12.7% (`M_Total_tLB` = 1,021 tCO2e of `BL_S12_LB` = 8,012 tCO2e). Both have to be quoted together.
 - On cash alone the portfolio NPV is `Dash_NPVFin` = -EUR 286,055, so the measures cost more than they save. Adding the value of the avoided carbon cost lifts it to `Dash_NPVIncl` = EUR 1,947,767.
 - Doing nothing costs `Dash_CostNotActing` = EUR 13,058,330 in carbon cost over 2026 to 2035, undiscounted. The six measures avoid only `Dash_CostAvoided` = EUR 1,351,368 of it, about a tenth: the contract does not change the bill, and the heat pump buys more electricity. Discounted, the figures are `Dash_CostNotActingDisc` = EUR 9,229,088 without and `Expo_DiscWith_Sel` = EUR 8,287,338 with the measures.
-- The answer depends far more on which carbon price path comes true than on any technical input. Central is one NGFS scenario in one model, not a forecast. In the Low scenario the cost of not acting is almost zero (`Expo_CumBAU_CP` = EUR 7,292), in High it is `Expo_CumBAU_NZ50` = EUR 25,832,859. With official EU price assumptions it is about a third of Central (Notes, Price cross-check).
+- The answer depends far more on which carbon price path comes true than on any technical input. Central is one NGFS scenario in one model, not a forecast. In the Low scenario the carbon cost without the measures is almost zero (`Expo_CumBAU_CP` = EUR 7,292), in High it is `Expo_CumBAU_NZ50` = EUR 25,832,859. With official EU price assumptions it is about a third of Central (Notes, Price cross-check).
 
 Anyone can click a cell, follow it back to a cited source or an analyst assumption, and change an input to see every result update. There are no macros and no Data Tables.
 
@@ -139,7 +139,7 @@ These mirror the Notes sheet.
 - ETS2 was postponed once already. The model uses the start year now in law (`Carbon_ETS2_StartYear` = 2028).
 - Two sensitivities on Notes are computed in Python at build time and are not live cells.
 - The Disclosure sheet maps outputs to requirements; it is not a compliance statement.
-- Version 1.1.0 has not been recalculated in Excel desktop yet (section 7). Excel for the web: not verified.
+- Versions 1.1.0 and 1.1.1 have not been recalculated in Excel desktop yet (section 7). Excel for the web: not verified.
 
 ## 6. Reviewer questions
 
@@ -167,7 +167,7 @@ Cash only: `Dash_NPVFin` = -EUR 286,055. The heat pump alone is `M_HP_NPV` = -EU
 ### Q8. Why is the heat pump IRR negative?
 Electricity is dear relative to gas for this firm, so the pump has a negative operating cash flow and a high incremental capex. `M_HP_IRR` = -12.5%, and even that comes only from the residual value credited in 2055. It pays only above a carbon price of about `M_HP_LevCost` = EUR 100 per tonne.
 
-### Q9. Why is the Low scenario cost of not acting almost zero?
+### Q9. Why is the carbon cost almost zero in the Low scenario?
 In Low the allowance price stays below the 2025 level that power bills already contain, so the saving on electricity cancels the new cost on fuels. See `Expo_CumBAU_CP` = EUR 7,292 undiscounted and `Expo_DiscBAU_CP` = EUR 27,070 discounted.
 
 ### Q10. Why are LB and MB never added?
@@ -215,7 +215,7 @@ See section 7: an independent Python re-implementation, a formula-string evaluat
 - **compare_cached.** A small evaluator re-computes every workbook formula from its literal inputs and compares with the cached value. It refuses, rather than guesses, where Excel and Python differ (text in arithmetic, ranges as scalars, chained comparisons).
 - **Lint and scan.** Tests check write discipline (no typed numbers outside Inputs), unit vocabulary, internal links and a security scan.
 - **12 states.** The same comparison in all selector combinations, with every check TRUE.
-- **Excel desktop scripted check.** Every version up to 1.0.1 was recalculated by script in Excel for Mac in all 12 states, with no mismatches and no error values (`docs/EXCEL_CHECKS.md`). Version 1.1.0 has not been through this check yet. Its stored values come from the reference model and agree with the separate formula evaluator in all 12 states, and Excel recalculates the file by itself when it opens it.
+- **Excel desktop scripted check.** Every version up to 1.0.1 was recalculated by script in Excel for Mac in all 12 states, with no mismatches and no error values (`docs/EXCEL_CHECKS.md`). Versions 1.1.0 and 1.1.1 have not been through this check yet. Their stored values come from the reference model and agree with the separate formula evaluator in all 12 states, and Excel recalculates the file by itself when it opens it.
 - **This document.** A test rebuilds the workbook and checks every number below against it.
 
 ## Figures quoted

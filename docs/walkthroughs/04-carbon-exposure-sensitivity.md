@@ -1,6 +1,6 @@
 # Walkthrough, part 3: carbon cost exposure, scenarios and sensitivity
 
-This note explains the carbon cost exposure of version 1.1.0, in plain words, assuming you know nothing about carbon markets or Excel. Every number below comes from the reference models (`checkmodel/exposure_reference.py` and `checkmodel/sensitivity_reference.py`) in the default state (Market-based, Central scenario, direct ETS1 Off) and equals what the workbook (`dist/maison_veritas.xlsx`) shows in that state. Money is real EUR 2025. Named cells are given so you can click one and check. The exposure window is 2026 to 2035 (`Expo_LastYear`), with 2026 as year 0.
+This note explains the carbon cost exposure of version 1.1.1, in plain words, assuming you know nothing about carbon markets or Excel. Every number below comes from the reference models (`checkmodel/exposure_reference.py` and `checkmodel/sensitivity_reference.py`) in the default state (Market-based, Central scenario, direct ETS1 Off) and equals what the workbook (`dist/maison_veritas.xlsx`) shows in that state. Money is real EUR 2025. Named cells are given so you can click one and check. The exposure window is 2026 to 2035 (`Expo_LastYear`), with 2026 as year 0.
 
 The big question here: **what will the company pay for carbon over the next ten years if it does nothing, what if it carries out the six measures, and how sure are we?**
 
@@ -72,7 +72,7 @@ Take Scope 1 + 2 tonnes on the selected basis and multiply by EUR 100. In 2026 t
 
 Market-based discounted values (Central): do nothing EUR 5.98 million, after acting EUR 4.13 million, avoided EUR 1.85 million. Switch the basis to Location-based and the avoided figure falls to EUR 0.69 million: most of the difference, about EUR 1.2 million, is the renewable contract, which only counts on the market-based basis. That is the "MB contract effect".
 
-## 7. Cost of not acting vs acting
+## 7. Carbon cost without and with the measures
 
 Two ways to total the years:
 - **Cumulative**: add the undiscounted yearly bills (real 2025 euros, no inflation).

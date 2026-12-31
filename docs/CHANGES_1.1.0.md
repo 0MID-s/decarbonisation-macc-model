@@ -1,5 +1,7 @@
 # Changes in version 1.1.0 (30 December 2026)
 
+Version 1.1.1 (31 December 2026) changes no value. It cites the 2025 allowance price to the Commission's carbon market report, corrects the licence notes, and renames "Cost of not acting" to "Carbon cost without the measures", because the six measures avoid only a part of that cost.
+
 Every input behind a result was checked again at its source on 29 and 30 December 2026. Several values were wrong or came from the wrong year, region or edition. They are corrected, and the results changed. Money is in real euros of 2025.
 
 ## Opening the workbook
@@ -21,11 +23,11 @@ Version 1.1.0 has **not** been recalculated in Excel desktop yet. To run that ch
 | Life of variable-speed drives | 15 years | 8 years | Commission Recommendation (EU) 2019/1658 |
 | Inflation taken out of the cost of capital | 2.0% (ECB target) | 1.5% | The euro rate in Damodaran's table contains 1.5%. The real rate rises from 5.70% to 6.22% |
 
-Unchanged values with a better source: the 2025 allowance price (EUR 73.43, now computed from the 213 auctions in the EEX file), the ETS2 rules (read in the texts in force), the LED life, the saving of a drive, and the paragraph numbers on the Disclosure sheet (read in the standards).
+Unchanged values with a better source: the 2025 allowance price (EUR 73.43; source replaced again in version 1.1.1), the ETS2 rules (read in the texts in force), the LED life, the saving of a drive, and the paragraph numbers on the Disclosure sheet (read in the standards).
 
 ## Results before and after
 
-Direct EU ETS off. "Without" is the cost of not acting, "avoided" is what the six measures save.
+Direct EU ETS off. "Without" is the carbon cost without the measures, "avoided" is what the six measures save.
 
 | Carbon cost 2026–2035, undiscounted, EUR | 1.0.1 without | 1.0.1 avoided | 1.1.0 without | 1.1.0 avoided |
 |---|---|---|---|---|
@@ -57,8 +59,8 @@ The market-based cut fell because the residual mix of 2024 is lower than that of
 
 ## New in the workbook
 
-- The Dashboard shows the cut on both Scope 2 bases with tonnes, the part of the renewable electricity contract, and the avoided cost beside the cost of not acting.
-- Notes has a price cross-check. The cost of not acting (Central: EUR 13,058,330) is EUR 2,161,588 with the same NGFS scenario in the model GCAM, EUR 1,771,800 in MESSAGEix-GLOBIOM and EUR 4,229,576 with official EU price assumptions.
+- The Dashboard shows the cut on both Scope 2 bases with tonnes, the part of the renewable electricity contract, and the avoided cost beside the carbon cost without the measures.
+- Notes has a price cross-check. The carbon cost without the measures (Central: EUR 13,058,330) is EUR 2,161,588 with the same NGFS scenario in the model GCAM, EUR 1,771,800 in MESSAGEix-GLOBIOM and EUR 4,229,576 with official EU price assumptions.
 - The same section tests the value of saved electricity. The model uses the full average tariff (161.5 EUR/MWh). With the energy and supply part alone (102.5, Eurostat) rooftop solar is worth EUR 467,015, drives EUR 24,650 and LED lighting EUR -37,872; LED lighting then ranks last.
 - Notes explains that the rank follows the abatement cost only, that the contract has no IRR, and that the IRR of the heat pump comes only from its residual value.
 - The reference model returned 0 or 1 for the number of changed ranks where the sheet counts them. The two now agree in every case.

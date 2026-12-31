@@ -11,8 +11,10 @@ from config.schema import PriceBasis, Source
 _D = datetime.date(2026, 10, 19)
 _SEC = "Finance"
 _S = Status.SOURCED
-_EUROSTAT_LIC = ("Eurostat reuse policy (free reuse with source "
-                 "acknowledged; exact wording not verified)")
+_EUROSTAT_LIC = ("Eurostat: reuse for commercial or non-commercial purposes "
+                 "is authorised if the source is acknowledged; changes must "
+                 "be stated. Some data, for example of the United States, "
+                 "are not for commercial reuse")
 
 SOURCES = (
     Source("Src_EurostatHICP", "Eurostat",
@@ -41,8 +43,8 @@ SOURCES = (
            "https://pages.stern.nyu.edu/~adamodar/pc/datasets/waccEurope.xls",
            "January 2026 update; date updated 2026-01-05; sha256 in "
            "docs/DATA_LOG.md", datetime.date(2026, 12, 29),
-           "Damodaran Online data, free to use with attribution (usage-terms "
-           "wording not verified); only three industry rows are cited"),
+           "Damodaran Online: the author wants the data widely used, with "
+           "no strings attached; acknowledgement is welcome but optional"),
 )  # type: Tuple[Source, ...]
 
 

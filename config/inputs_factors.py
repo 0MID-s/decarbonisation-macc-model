@@ -24,8 +24,8 @@ SOURCES = (
            "sheet CO2",
            "https://www.aib-net.org/facts/european-residual-mix/2024",
            "final results file dated 2025-05-30", _D2,
-           "AIB material copyrighted, all rights reserved, no reuse terms "
-           "stated; a single figure is cited with source, the dataset is "
+           "AIB website: all rights reserved, no reuse permission stated; "
+           "the model uses one figure, with its source, and the dataset is "
            "not republished"),
     Source("Src_DESNZ2026",
            "UK Department for Energy Security and Net Zero (DESNZ) / DEFRA",

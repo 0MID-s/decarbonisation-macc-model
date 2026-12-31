@@ -39,7 +39,8 @@ SOURCES = (
            "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
            "price history file as issued 2026-10-21 (re-issued weekly); "
            "2025 mean of 52 weekly prices", datetime.date(2026, 10, 21),
-           "Terms not stated on the page; figures cited with source"),
+           "European Commission website: CC BY 4.0; credit given, changes "
+           "have to be indicated (the 2025 mean is computed here)"),
 )  # type: Tuple[Source, ...]
 
 ELEC_BANDS = ("IA", "IB", "IC", "ID", "IE", "IF", "IG")

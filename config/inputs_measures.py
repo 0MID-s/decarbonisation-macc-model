@@ -25,9 +25,8 @@ SOURCES = (
            "https://ens.dk/en/analyses-and-statistics/technology-data-industrial-process-heat",
            "datasheet January 2026 (history entry 2026-01-05), catalogue "
            "April 2026; all cost data in 2025 EUR", _D,
-           "Published by the Danish Energy Agency; licence line not found "
-           "in this file (CC BY 4.0 is stated for the sister electricity "
-           "file)"),
+           "CC BY 4.0, stated in the catalogue that belongs to this "
+           "workbook (page 2)"),
     Source(_EL, "Danish Energy Agency (Energistyrelsen)",
            "Technology Data for Generation of Electricity and District "
            "Heating, alldatalong workbook, sheet 22 Rooftop PV "
@@ -40,32 +39,38 @@ SOURCES = (
            "14% loss, south, PVGIS-SARAH3 / ERA5 2005-2023",
            "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc",
            "PVGIS 5.3, retrieved 2026-10-19", _D,
-           "JRC PVGIS; terms of use not read, cited as source"),
+           "European Commission: reuse allowed under Decision 2011/833/EU, "
+           "source acknowledged"),
     Source("Src_RVOEML", "Rijksdienst voor Ondernemend Nederland (RVO)",
            "Erkende Maatregelenlijst (EML) 2023, berekeningen versie 1.4, "
            "sheet Samengevoegde maatregelen",
            "https://www.rvo.nl/onderwerpen/energiebesparingsplicht/eml",
            "v1.4 (March 2025); next EML update due December 2026", _D,
-           "RVO terms not read; figures cited with source"),
+           "RVO: its information is public and may be reused, images "
+           "excluded; naming RVO is not required but done here"),
     Source("Src_PBLSDE2026", "PBL Netherlands Environmental Assessment Agency",
            "OT-model Eindadvies basisbedragen SDE++ 2026",
            "https://www.pbl.nl/sde/datasets-sde-en-sce",
            "final advice 13 Feb 2026, OT-model 20 Feb 2026 (Colofon: "
            "Eindadvies SDE++ 2026 - 1)", _D,
-           "PBL terms not read; figures cited with source"),
+           "PBL: publications or parts of them may be reproduced if author, "
+           "year and PBL are stated; work funded or published by third "
+           "parties is excluded"),
     Source("Src_JRCHeat", "European Commission, Joint Research Centre",
            "Heat and cooling demand and market perspective (EUR 25381 EN, "
            "Pardo et al. 2012), Table 3.2.a",
            "https://publications.jrc.ec.europa.eu/repository/handle/JRC70962",
            "EUR 25381 EN (2012); data year 2009", _D3,
-           "Terms not stated on the page; figures cited with source"),
+           "European Commission: reuse allowed under Decision 2011/833/EU, "
+           "source acknowledged"),
     Source("Src_WalloniaMarket", "Service public de Wallonie, Energie",
            "Valeurs de marche applicables en 2026 (regime CPMA)",
            "https://energie.wallonie.be/files/Soutiens%20financiers/"
            "%c3%a9lectricit%c3%a9%20verte/M%c3%a9canismes%20de%20soutiens/"
            "R%c3%a9gime%20CPMA/valeurs-de-marche-2026.pdf",
            "values applicable in 2026; GO value is the 2025 average", _D3,
-           "Terms not stated on the page; figures cited with source"),
+           "Terms not read: the site did not answer on 31 December 2026; the "
+           "model uses one figure, with its source"),
     Source("Src_BREFENE", "European Commission, Joint Research Centre "
            "(European IPPC Bureau)",
            "Reference Document on Best Available Techniques for Energy "
@@ -74,7 +79,8 @@ SOURCES = (
            "default/files/2019-11/ENE_Adopted_02-2009.pdf",
            "February 2009; read in the copy held by the French institute "
            "INERIS because the JRC server was closed", _D4,
-           "No reuse terms found in the document; figures cited with source"),
+           "European Commission: reuse allowed under Decision 2011/833/EU, "
+           "source acknowledged; content of third parties excluded"),
     Source("Src_ECLifetimes", "European Commission (Official Journal)",
            "Commission Recommendation (EU) 2019/1658 on transposing the "
            "energy savings obligations under the Energy Efficiency "
@@ -88,7 +94,8 @@ SOURCES = (
            "https://www.eia.gov/consumption/manufacturing/data/2022/pdf/"
            "Table5_2.pdf",
            "survey year 2022, released August 2025", _D4,
-           "Terms not read; figures cited with source"),
+           "US government data in the public domain; acknowledgement with "
+           "the publication date asked for"),
 )  # type: Tuple[Source, ...]
 
 

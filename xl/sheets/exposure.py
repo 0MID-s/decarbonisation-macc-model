@@ -276,9 +276,9 @@ def _results_layer(w, ws, cells, styles, ref, dataset, rows, cur, nxt, a, h,
     def reg(name, r):
         rows.append((name, r))
 
-    # ---- (A) cost of not acting vs acting ------------------------------
-    w.band(nxt(), "Cost of not acting vs acting, 2026 to Expo_LastYear "
-           "(EUR 2025)")
+    # ---- (A) carbon cost without and with the measures -----------------
+    w.band(nxt(), "Carbon cost without and with the measures, 2026 to "
+           "Expo_LastYear (EUR 2025)")
     r = nxt()
     w.line(r, "Scenario")
     for col, txt in ((3, "Low"), (4, "Central"), (5, "High"),

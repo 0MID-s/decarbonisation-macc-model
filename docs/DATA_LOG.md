@@ -16,10 +16,11 @@ Every source behind a result was read again for version 1.1.0. Values that were 
 | Source | Result |
 |---|---|
 | Eurostat sbs_sc_ovw, nrg_pc_205, nrg_pc_203, prc_hicp_aind, ert_bil_eur_a | identical values |
-| Eurostat nrg_bal_c, 2024 (edition of 17 December 2026) | revised: total 163,365.707 TJ (model 162,119.849), electricity 49,505.4 (48,458.52), natural gas 62,440.214 (62,515.885); heat, LPG and naphtha unchanged. Effect in the Central case: cost of not acting +0.9%, share of emissions cut +0.2 percentage points |
+| Eurostat nrg_bal_c, 2024 (edition of 17 December 2026) | revised: total 163,365.707 TJ (model 162,119.849), electricity 49,505.4 (48,458.52), natural gas 62,440.214 (62,515.885); heat, LPG and naphtha unchanged. Effect in the Central case: carbon cost without the measures +0.9%, share of emissions cut +0.2 percentage points |
 | Eurostat env_ac_ainah_r2, 2024 (edition of 30 November 2026) | the imputed values were replaced by reported ones: C20 9,568,394.4 t (model 9,173,823.08), C21 332,987.17 t (238,898.76). Cross-check only, no result depends on them |
 | DESNZ 2026 factors, DEA process heat and electricity catalogues, RVO, PBL | values checked in the stored files; the DESNZ file was fetched again and is identical |
-| EEA grid factor, AIB residual mix, EEX auctions, Damodaran, NGFS, legal texts | fetched again; corrections in the sections below |
+| EEA grid factor, AIB residual mix, Damodaran, NGFS, legal texts | fetched again; corrections in the sections below |
+| 2025 allowance price | read on 31 December 2026 in the Commission's carbon market report; value unchanged |
 | JRC PVGIS (yield) and JRC heat study (temperature split) | checked against the stored originals of 19 and 21 October 2026, whose SHA-256 still match. The JRC servers are closed until 3 January 2027, so they could not be asked again |
 | Walloon GO value | checked in the stored PDF of 21 October 2026; the site did not answer |
 
@@ -187,14 +188,12 @@ Correction in version 1.1.0: versions up to 1.0.1 used 154, the 2022 value of an
 | Item (BE) | 2024 (used) | 2025 (comparison only) | Address |
 |---|---|---|---|
 | Residual mix | **131.72850143914474** | 171.01 | CO2!C4 |
-| Production mix | 104.82090773905628 | 121.86 | CO2!B4 |
-| Supplier mix | 90.03513821153214 | 114.13 | CO2!D4 |
 
 The 2025 file is `aib_residual_mix_2025.xlsx`, sha256 `0933ebb4c348442a238ef7174fcb968516bf1ce7f4e94b0b8548149528fe20f2`, retrieved 2026-10-19 and again 2026-12-29 with the same hash.
 
 Correction in version 1.1.0: versions up to 1.0.1 applied the 2025 residual mix to the 2024 electricity use and called the result the 2024 baseline. The GHG Protocol Scope 2 Guidance (2015, https://ghgprotocol.org/sites/default/files/2023-03/Scope%202%20Guidance.pdf) asks that the generation behind an emission factor "occurs close in time to the reporting period" (quality criterion 4). The model now uses the 2024 mix.
 
-Licence: the AIB site states no reuse terms; one figure is cited with source and edition, and the files are not in the repository.
+Licence: the AIB site says "All rights reserved" and states no permission to reuse (https://www.aib-net.org/disclaimer, read 2026-12-31). The model uses one figure, cited with source and edition; the figure for 2025 is quoted for comparison. The files are not in the repository.
 
 ## Src_DESNZ2026
 
@@ -224,7 +223,7 @@ Derived: GCV/NCV for natural gas = 0.18231 / 0.20199 = 0.90257; NCV/GCV = 1.1079
 - retrieved_utc: 2026-10-19T19:52:09Z (206,481 bytes)
 - Commands: `PX <file> --list-sheets`; `PX <file> --sheet "<sheet>"` for the four sheets below, and `--sheet Index`.
 - Index sheet: "All cost data is in 2025€" (Index!C2); change log entry dated 2026-01-05, sheet "All": "Update and simplification of datasheets on heat pumps ... Adjusted all prices to be 2025 Euro, instead of 2019" (Index!A8).
-- Licence: the Index, Notes and Ref sheets contain no licence line (0 hits for licen/attribution/creative). Licence of this file stays **UNVERIFIED** (same publisher as the electricity file, which states CC BY 4.0). Do not claim a licence in the Source register for this file beyond "published by the Danish Energy Agency".
+- Licence: the workbook itself has no licence line. The catalogue that belongs to it says on page 2: "This work is licensed under Attribution 4.0 International" (https://ens.dk/media/8517/download, read 2026-12-31).
 - Values are the 2025 `ctrl` (central) column (column C); lower/upper range 2025 in columns H, I. Note: sheet `1.2 heat_cool hp 80 C 75 K ` has a trailing space in its name.
 
 | Sheet / parameter | Live value (2025 ctrl) | First reading | Status | Address |
@@ -290,7 +289,7 @@ Note P (!A77): O&M includes regular inverter replacement, annualised over the 15
 | Tilt 35, E_y kWh/kWp/yr | 1,038.15 | 1,038.15 | match | outputs.totals.fixed.E_y |
 | Tilt 35, H(i)_y kWh/m2; SD_y | 1,295.35; 49.78 | 1,295.35; 49.78 | match | outputs.totals.fixed.H(i)_y, SD_y |
 
-Terms of use not read (the server is closed until 3 January 2027); cite as European Commission, Joint Research Centre, PVGIS 5.3.
+Licence: Commission Decision 2011/833/EU allows reuse of documents that the Commission has published, with the source acknowledged (read 2026-12-31). PVGIS's own terms page was closed until 3 January 2027. Cite as European Commission, Joint Research Centre, PVGIS 5.3.
 
 ## Src_RVOEML
 
@@ -390,24 +389,15 @@ Correction in version 1.1.0: versions up to 1.0.1 deflated the euro rate with th
 
 The rate is an after-tax cost of capital ("After-tax Cost of Debt" enters it), while the model's cash flows are before tax.
 
-## Src_EEXAuctions
+## Src_COM2026_596
 
-`Carbon_EUA_Avg2025` = **73.43 EUR/tCO2**, the volume-weighted mean clearing price of all EU ETS auctions of general allowances in 2025.
+`Carbon_EUA_Avg2025` = **73.43 EUR/tCO2**, the average auction price of EU ETS allowances in 2025.
 
-- File: https://public.eex-group.com/eex/eua-auction-report/emission-spot-primary-market-auction-report-2025-data.xlsx, 87,659 bytes, sha256 `37baf2b0175624e3c420f0d6ca265b14da0d6e48f4b3d459a18fcacaf0a2a6d8`, retrieved 2026-12-29. The exchange's auction page (https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions) links the archive of the same reports.
-- Sheet "Primary Market Auction": 213 auctions from 7 January to 15 December 2025, all with status "successful" and contract T3PA. The file holds no aviation allowances and no ETS2 allowances.
-- Method: sum of price x volume over all auctions, divided by the sum of volumes. Result 73.4319. Simple mean: 73.4525. Last auction (15 December 2025): 84.60.
-
-| Auction | Number | Volume (t) | Mean price (EUR/t) |
-|---|---|---|---|
-| EU | 142 | 461,902,500 | 73.3701 |
-| Germany | 45 | 73,503,500 | 73.8604 |
-| Poland | 25 | 52,532,500 | 73.3164 |
-| Northern Ireland | 1 | 796,500 | 77.3900 |
-
-- The rows themselves are not in the repository, because the terms of the exchange were not read.
-- Later data, not used: the 2026 file (214 successful auctions to 14 December 2026) gives 79.56 EUR/t. The model's price base is 2025, so the 2025 average stays.
-- Correction in version 1.1.0: the value is the same as before, but it was marked as an assumption because the file behind it had not been kept.
+- Document: European Commission, COM(2026) 596 final, "Report from the Commission to the European Parliament and the Council on the functioning of the European carbon market in 2025", 9 November 2026. https://climate.ec.europa.eu/document/download/55aa1fb6-55a5-4ba7-b375-77ab6423980c_en?filename=com_2026_596_en.pdf, 1,372,686 bytes, sha256 `bef387d33bbe3e28097c43def289a3a0ecc7e947b31bcd9ae2ba6dba76b0e319`, retrieved 2026-12-31.
+- Section 3.2, "Auction price": "The highest auction price in 2025 of EUR 84.60 was reached on 15 December, the last auction of the year. The lowest price of EUR 59.76 was recorded on 7 April. The average price in 2025 was EUR 73.43, up from EUR 64.74 in 2024."
+- The report does not say how the average is weighted. Its totals fit an average weighted by volume: EUR 43.2 billion of revenue (Table 3) divided by 588,735,000 allowances (Table 2) is EUR 73.4.
+- Licence: Commission Decision 2011/833/EU allows reuse with the source acknowledged.
+- Correction in version 1.1.1: version 1.1.0 computed the same value from the auction file of the exchange EEX. The exchange's terms do not allow its contents to be published without written approval, so the figures from that file were taken out.
 
 ## Legal texts
 
@@ -547,7 +537,7 @@ Evidence for the inputs in `config/inputs_exposure.py`.
 
 ### Price cross-check (Cross_* inputs, added in version 1.1.0)
 
-The Central scenario rests on one model. These published prices show how much the cost of not acting depends on that choice. They feed the section "Price cross-check" on Notes, not a scenario. The last row tests the value of saved electricity instead.
+The Central scenario rests on one model. These published prices show how much the carbon cost depends on that choice. They feed the section "Price cross-check" on Notes, not a scenario. The last row tests the value of saved electricity instead.
 
 | Input | Values | Source and place |
 |---|---|---|

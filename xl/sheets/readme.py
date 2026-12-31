@@ -70,7 +70,7 @@ TRACES = (
      "measure ranks first on Measures (variable-speed drives in every "
      "selector state with the shipped inputs) -> that measure's capex and "
      "energy input rows on Inputs"),
-    ("Cost of not acting", "Dash_CostNotActing",
+    ("Carbon cost without the measures", "Dash_CostNotActing",
      "Dashboard tile -> Expo_CumBAU_Sel -> ETS2 row on Exposure -> carbon "
      "path on Carbon -> NGFS input on Inputs"),
     ("Share of Scope 1 and Scope 2", "Dash_Share",

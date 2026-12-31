@@ -1,6 +1,6 @@
 # Walkthrough, part 2: the measures and the MACC
 
-This note explains the six measures of version 1.1.0, in plain words. Every number below comes from the reference model (`checkmodel/measures_reference.py`) in the default state (market-based, Central scenario), and equals what the workbook (`dist/maison_veritas.xlsx`) shows in that state. Euro amounts are real EUR 2025. Named cells are given so you can click and check.
+This note explains the six measures of version 1.1.1, in plain words. Every number below comes from the reference model (`checkmodel/measures_reference.py`) in the default state (market-based, Central scenario), and equals what the workbook (`dist/maison_veritas.xlsx`) shows in that state. Euro amounts are real EUR 2025. Named cells are given so you can click and check.
 
 Words used throughout:
 - **Measure**: one decarbonisation action (for example replacing lights with LEDs).

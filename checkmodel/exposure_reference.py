@@ -160,7 +160,7 @@ def official_price_paths(inputs):
 
 
 def price_cross_check(inputs, direct_ets="Off"):
-    """(label, cost of not acting, part avoided) with other published prices,
+    """(label, cost without the measures, part avoided) with other prices,
     undiscounted over the exposure window. Used for a text note only."""
     by = {r.id: r for r in inputs}
     out = []

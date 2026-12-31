@@ -26,8 +26,8 @@ BUILD = BuildConfig(
     subject="Illustrative model, fictitious company, real public data",
     author="0MID-s",
     company="Maison Veritas (fictitious)",
-    version="1.1.0",
-    created=datetime.datetime(2026, 12, 30, 0, 0, 0),
+    version="1.1.1",
+    created=datetime.datetime(2026, 12, 31, 0, 0, 0),
     timeline_start=2026,
     timeline_end=2055,
     macc_technique="A",
@@ -54,6 +54,11 @@ VERSION_LOG = (
      "measures, allowance price); results changed. Dashboard shows both "
      "Scope 2 bases and the contract's part. New price cross-check. Details: "
      "docs/CHANGES_1.1.0.md"),
+    ("1.1.1", "2026-12-31",
+     "Texts and sources only; no value changed. The 2025 allowance price is "
+     "cited to the Commission's carbon market report. Licence notes "
+     "corrected. The label \"Cost of not acting\" now reads \"Carbon cost "
+     "without the measures\""),
 )
 
 # Excel verification record shown on Notes. Only what has happened so far
@@ -62,8 +67,8 @@ EXCEL_RECORD = (
     "Versions up to 1.0.1: recalculated by script in Excel for Mac desktop "
     "(16.114 and 16.114.1, October 2026) in all 12 selector states. Every "
     "formula cell matched the stored value, without error values.",
-    "Version 1.1.0: not yet recalculated in Excel desktop. The stored values "
-    "come from the Python reference model. A separate formula evaluator in "
+    "Versions 1.1.0 and 1.1.1: not yet recalculated in Excel desktop. The "
+    "stored values come from the Python reference model. A separate formula evaluator in "
     "Python gave the same values in all 12 selector states.",
     "Excel recalculates the workbook by itself when it opens it (full "
     "calculation on load is set in the file).",

@@ -16,15 +16,15 @@ _SEC = "Carbon prices"
 _S = Status.SOURCED
 
 SOURCES = (
-    Source("Src_EEXAuctions", "European Energy Exchange (EEX)",
-           "EU ETS1 primary market auction report, 2025 auction data (sheet "
-           "Primary Market Auction)",
-           "https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions",
-           "2025 data: 213 auctions, 7 January to 15 December 2025; file "
-           "address and sha256 in docs/DATA_LOG.md",
-           datetime.date(2026, 12, 29),
-           "Exchange data, terms not read; only an average computed from "
-           "the file is given here, not its rows"),
+    Source("Src_COM2026_596", "European Commission",
+           "Report on the functioning of the European carbon market in 2025, "
+           "COM(2026) 596 final, section 3.2, Auction price",
+           "https://climate.ec.europa.eu/document/download/"
+           "55aa1fb6-55a5-4ba7-b375-77ab6423980c_en"
+           "?filename=com_2026_596_en.pdf",
+           "9 November 2026", datetime.date(2026, 12, 31),
+           "European Commission document; reuse allowed under Decision "
+           "2011/833/EU, source acknowledged"),
     Source("Src_ETSDirective", "European Parliament and Council",
            "Directive 2003/87/EC (EU ETS), consolidated text: Annex I, "
            "Chapter IVa (ETS2) and Annex III",
@@ -64,7 +64,9 @@ SOURCES = (
            "HICP inflation",
            "https://www.ecb.europa.eu/press/projections/html/"
            "ecb.projections202612_eurosystemstaff~871a29237f.en.html",
-           "December 2026", _D, "Terms not read; figures cited with source"),
+           "December 2026", _D,
+           "ECB website information: free use if it is accurate and the ECB "
+           "is cited; changes must be stated (prices are deflated here)"),
     Source("Src_SWD2026_616", "European Commission",
            "Commission Staff Working Document SWD(2026) 616 final, impact "
            "assessment for the revision of the EU ETS, Parts 3 and 4",
@@ -103,18 +105,16 @@ def _scope(id_, desc, flag):
 
 INPUTS = (
     scalar("Carbon_EUA_Avg2025", _SEC,
-           "Observed EU ETS1 allowance price, 2025 volume-weighted mean "
-           "auction clearing price",
+           "Observed EU ETS1 allowance price, average of the auctions in "
+           "2025",
            73.43, "EUR/tCO2", "Const_None", "EUR/tCO2",
-           PriceBasis("EUR", 2025, "nominal"), "Src_EEXAuctions",
+           PriceBasis("EUR", 2025, "nominal"), "Src_COM2026_596",
            _S,
-           "Computed from the exchange's file of all auctions of general "
-           "allowances in 2025 (142 for the EU, 45 for Germany, 25 for "
-           "Poland, 1 for Northern Ireland), each weighted by its volume. "
+           "Stated in the Commission's report on the carbon market in 2025. "
            "It is the start of the cash price paths and the carbon price "
            "taken as already contained in the 2025 power price",
-           "Simple mean of the same 213 auctions: 73.45 EUR/t; last auction "
-           "of 2025 (15 December): 84.60"),
+           "Report, Auction price: \"The average price in 2025 was EUR "
+           "73.43\". Lowest auction price of the year 59.76, highest 84.60"),
     _legal("Carbon_ETS2_StartYear",
            "First year of ETS2 (after the postponement)", 2028, "year",
            "Regulation (EU) 2026/667, Article 2",

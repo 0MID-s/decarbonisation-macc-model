@@ -132,12 +132,12 @@ def compute_outputs(inputs, basis, scenario, direct_ets, overrides=None):
         "other_basis": "Share abated on the %s basis" % other.lower(),
         "npv_incl": "Including carbon cash savings, %s scenario, %s basis"
                     % (scenario, basis),
-        "cost": "Cost of not acting, %s scenario" % scenario,
+        "cost": "Carbon cost without the measures, %s scenario" % scenario,
         # the cumulative tiles sum the exposure window only
         "cost_window": "Cash carbon cost %d to %d (exposure window), "
                        "undiscounted, real EUR 2025" % (
                            expo.years[0], int(mv["Expo_LastYear"])),
-        "scen_chart": "Cost of not acting by scenario: BAU vs with measures "
+        "scen_chart": "Carbon cost by scenario: BAU vs with measures "
                       "(%s basis, Direct ETS %s)" % (basis, direct_ets),
         "selectors": {"Sel_Scenario": scenario, "Sel_Basis": basis,
                       "Sel_DirectETS": direct_ets},

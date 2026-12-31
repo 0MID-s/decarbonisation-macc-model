@@ -6,7 +6,7 @@ All downloads go through tools.fetch_raw.fetch (host allowlist, suffix
 allowlist, 50 MB cap, sha256 manifest). Idempotent: existing targets are
 skipped. Not fetched here (docs/DATA_LOG.md says how each one was read):
   - legal texts and staff working documents (Publications Office, EUR-Lex);
-  - the EEX auction file (inside a .zip archive);
+  - the Commission's carbon market report (one sentence is quoted);
   - the Damodaran file (old .xls format);
   - the NGFS scenario data (needs a login).
 """

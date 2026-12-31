@@ -319,7 +319,7 @@ class MagnitudeTests(unittest.TestCase):
 
 
 class PriceCrossCheckTests(unittest.TestCase):
-    """Cost of not acting with other published prices (a text on Notes)."""
+    """Carbon cost with other published prices (a text on Notes)."""
 
     def test_official_paths_by_hand(self):
         one, two = exr.official_price_paths(INPUTS)

@@ -103,9 +103,10 @@ class OutputsReference(unittest.TestCase):
             self.assertEqual(lb["npv_incl"],
                              "Including carbon cash savings, %s scenario, %s "
                              "basis" % (scen, basis))
-            self.assertEqual(lb["cost"], "Cost of not acting, %s scenario" % scen)
+            self.assertEqual(lb["cost"], "Carbon cost without the measures, "
+                             "%s scenario" % scen)
             self.assertEqual(lb["scen_chart"],
-                             "Cost of not acting by scenario: BAU vs with "
+                             "Carbon cost by scenario: BAU vs with "
                              "measures (%s basis, Direct ETS %s)" % (basis, ets))
             self.assertEqual(lb["selectors"], {
                 "Sel_Scenario": scen, "Sel_Basis": basis, "Sel_DirectETS": ets})

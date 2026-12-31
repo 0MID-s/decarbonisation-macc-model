@@ -43,8 +43,8 @@ def cross_check_note(inputs):
     build for the default inputs (details on Notes)."""
     cost = [c for k, c, _ in price_cross_check(inputs) if k == "official"][0]
     return ("Central is one NGFS scenario in one model, not a forecast. With "
-            "official EU price assumptions the cost of not acting would be "
-            "EUR %.1f million (default inputs, computed at build; see Notes, "
+            "official EU price assumptions the carbon cost without the "
+            "measures would be EUR %.1f million (default inputs, computed at build; see Notes, "
             "Price cross-check)." % (cost / 1e6))
 
 
@@ -141,9 +141,9 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
               ref.share_other, "pct")
     label(t + 6, c, None, "Both bases have to be reported (GHG Protocol "
           "Scope 2 Guidance, ESRS E1)")
-    # (4) cost of not acting
+    # (4) carbon cost without the measures, and the part they avoid
     c = 4
-    label(t, c, '="Cost of not acting, "&Sel_Scenario&" scenario"',
+    label(t, c, '="Carbon cost without the measures, "&Sel_Scenario&" scenario"',
           lab["cost"])
     tile_cell(t + 1, c, "Dash_CostNotActing", "=Expo_CumBAU_Sel",
               ref.cum_bau_sel, "eur")
@@ -157,7 +157,8 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     label(t + 4, c, None, "Carbon cost avoided by the measures (undiscounted)")
     tile_cell(t + 5, c, "Dash_CostNotActingDisc", "=Expo_DiscBAU_Sel",
               ref.disc_bau_sel, "eur")
-    label(t + 6, c, None, "Same window, discounted at the real rate")
+    label(t + 6, c, None, "Without the measures, same window, discounted at the "
+          "real rate")
     # (5) model checks
     c = 5
     label(t, c, None, "Model checks")
@@ -183,7 +184,7 @@ def build_dashboard(wb, styles, cells, dataset, cfg, out):
     for cc in range(2, LAST_COL + 1):
         cells.blank(ws, d, cc, sec)
     cells.formula(ws, d + 1, 1,
-                  '="Cost of not acting by scenario: BAU vs with measures ("'
+                  '="Carbon cost by scenario: BAU vs with measures ("'
                   '&Sel_Basis&" basis, Direct ETS "&Sel_DirectETS&")"',
                   styles.get("calc"), value=lab["scen_chart"])
     cells.define_name("Dash_ScenChartTitle",

@@ -70,7 +70,7 @@ class VersionLogTests(unittest.TestCase):
     def test_version_log(self):
         import datetime
         from config.build_config import BUILD, VERSION_LOG
-        self.assertEqual(len(VERSION_LOG), 7)
+        self.assertEqual(len(VERSION_LOG), 8)
         self.assertEqual(VERSION_LOG[-1][0], BUILD.version)
         self.assertEqual(VERSION_LOG[-1][1],
                          BUILD.created.date().isoformat())

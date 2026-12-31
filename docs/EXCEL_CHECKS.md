@@ -3,8 +3,8 @@
 Scripted and visual checks of the workbook in Excel desktop. The first chart
 tests are in docs/SPIKE_RESULTS.md.
 
-**Version 1.1.0 (30 December 2026) has not been recalculated in Excel desktop
-yet.** The last section says what was checked instead and how to run the Excel
+**Versions 1.1.0 and 1.1.1 (30 and 31 December 2026) have not been recalculated
+in Excel desktop yet.** The last section says what was checked instead and how to run the Excel
 check. The sections before it are the record of versions up to 1.0.1 (October
 2026), with the results of those versions. "Phase 3" to "Phase 5" are the
 building steps of that time, GATE-A and GATE-B the two reviews in Excel, and
@@ -439,10 +439,12 @@ not verified.
   `f2945666ffe1eafc5af3e81937b85bef15150f59e6c0870d9822dc2c3eace698`.
   No dist/excel-check-* folder remains. Excel for the web: not verified.
 
-## Version 1.1.0: not yet recalculated in Excel desktop
+## Versions 1.1.0 and 1.1.1: not yet recalculated in Excel desktop
 
 - 2026-12-30. Inputs, texts and the Dashboard changed; see
   docs/CHANGES_1.1.0.md. Excel was not opened for this version.
+- 2026-12-31, version 1.1.1. Texts and sources changed, no value. Excel was not
+  opened.
 - Checked without Excel: every formula cell was evaluated by the separate
   formula evaluator in `qa/` and equals the stored value from the reference
   model, in all 12 selector states (12,337 formula cells each). Chk_Master is
