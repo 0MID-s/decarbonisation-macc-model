@@ -4,7 +4,7 @@ An Excel decarbonisation business case for an illustrative European mid-sized ma
 
 <p><img src="docs/images/cover.png" width="100%" alt="One contract is 62% of the emissions cut, or none of it. Drawing: the same six measures as two bars, 2,747 tonnes a year market-based and 1,021 tonnes location-based, with a dashed hole where the contract was."></p>
 
-**One renewable electricity contract, which buys Guarantees of Origin, makes 62% of the emissions cut in market-based reporting and none of it in location-based reporting. It avoids no carbon cost.** The company is made up, and the 62% follows from the assumption that the contract covers all the electricity it still buys.
+**One renewable electricity contract, which buys Guarantees of Origin, makes 62% of the emissions cut in market-based reporting and none of it in location-based reporting. It avoids no carbon cost.** The company is synthetic, and the 62% follows from the assumption that the contract covers all the electricity it still buys.
 
 "Maison Veritas" is a fictitious company. The data is real. The baseline is a representative Belgian chemicals manufacturer (NACE C20) built from official Eurostat sector statistics. Every input is either cited to an official source or labelled as an analyst assumption with its rationale.
 
